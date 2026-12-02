@@ -7,12 +7,12 @@
 
 ## v2.7.x
 - [ ] Creating custom commands within the application
+- [ ] Wiki via Web Feature
 
 ## v2.8.x
 - [ ] Access to 400+ commands
 
 ## Future
-- [ ] Image support in wikis
 - [ ] Audio system
 - [ ] Linking with a website
 - [ ] Official version release
