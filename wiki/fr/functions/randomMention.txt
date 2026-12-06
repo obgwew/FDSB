@@ -1,0 +1,39 @@
+<dash>
+name: $randomMention
+desc: Choisit un membre al?atoire du serveur et renvoie une mention vers lui.
+category: Al?atoire
+
+<block type="text" title="Comment fonctionne la commande ?">
+text: $randomMention choisit au hasard un membre du serveur actuel et renvoie une vraie mention qui le notifie. Seule, elle publie la mention ; ? l'int?rieur d'une ligne, elle est ins?r?e l? o? vous l'avez tap?e.
+</block>
+
+<block type="list" title="Comment l'utiliser dans l'application">
+item: Ouvrez l'onglet Commandes
+item: Appuyez sur + pour cr?er une nouvelle commande
+item: Donnez-lui un nom dans le champ Nom
+item: D?finissez le champ Pr?fixe sur $randomMention
+item: ?crivez votre script dans l'?diteur
+item: Collez la ligne ci-dessous l? o? vous en avez besoin
+item: Appuyez sur Enregistrer
+</block>
+
+<block type="code" title="Syntaxe">
+text: $randomMention
+</block>
+
+<block type="code" title="Exemple pr?t ? copier">
+text: Spotlight: $randomMention
+</block>
+
+<block type="callout" kind="note">
+text: Elle ne fonctionne qu'? l'int?rieur d'un serveur. La liste des membres doit ?tre en cache, l'intention Server Members doit donc ?tre activ?e.
+</block>
+
+<block type="callout" kind="warning">
+text: Une mention notifie r?ellement le membre. Utilisez-la l? o? une notification est souhait?e.
+</block>
+</dash>
+
+<details>
+syntax: $randomMention
+</details>

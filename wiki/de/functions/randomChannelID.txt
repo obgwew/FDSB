@@ -1,0 +1,36 @@
+<dash>
+name: $randomChannelID
+desc: W?hlt einen zuf?lligen Kanal im Server aus und gibt seine ID zur?ck.
+category: Zufall
+
+<block type="text" title="Wie funktioniert der Befehl?">
+text: $randomChannelID w?hlt zuf?llig einen Kanal aus dem aktuellen Server aus und gibt seine ID als reine Ziffern zur?ck. Kategorien werden bei der Auswahl ausgelassen, sodass du immer einen nutzbaren Kanal erh?ltst.
+text: Alleinstehend postet er die Zahl; innerhalb einer Zeile wird sie dort eingesetzt, wo du sie geschrieben hast.
+</block>
+
+<block type="list" title="So verwendest du es in der App">
+item: ?ffne den Tab Befehle
+item: Tippe auf +, um einen neuen Befehl zu erstellen
+item: Gib im Feld Name einen Namen ein
+item: Setze das Feld Pr?fix auf $randomChannelID
+item: Schreibe dein Skript im Editor
+item: F?ge die Zeile unten dort ein, wo du sie brauchst
+item: Tippe auf Speichern
+</block>
+
+<block type="code" title="Syntax">
+text: $randomChannelID
+</block>
+
+<block type="code" title="Kopierfertiges Beispiel">
+text: Random channel: $randomChannelID
+</block>
+
+<block type="callout" kind="note">
+text: Er funktioniert nur innerhalb eines Servers, da ein privater Chat keine Kanalliste zum Ausw?hlen hat. Wenn der Server keine Kan?le hat, wird das gemeldet.
+</block>
+</dash>
+
+<details>
+syntax: $randomChannelID
+</details>

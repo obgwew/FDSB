@@ -1,0 +1,39 @@
+<dash>
+name: $sort
+desc: نمبرز کی فہرست کو ترتیب دیتا ہے اور سب یا صرف چند اوپر والے واپس کرتا ہے۔
+category: ریاضی اور اعداد
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: $sort کو نمبرز کی فہرست دیں، سمت بتائیں، اور چاہیں تو بتائیں کتنی ویلیوز واپس کرنی ہیں۔ کمانڈ نمبرز کو ترتیب دے کر فہرست کی صورت میں واپس کرتی ہے۔
+text: `asc` بڑھتے ہوئے ترتیب دیتا ہے، `desc` گھٹتے ہوئے۔ اگر تعداد نہ دی جائے تو تمام نمبرز واپس آتے ہیں۔
+</block>
+
+<block type="list" title="ایپ میں کیسے استعمال کریں">
+item: Commands ٹیب کھولیں
+item: نئی کمانڈ بنانے کے لیے + پر ٹیپ کریں
+item: Name فیلڈ میں نام دیں
+item: Prefix فیلڈ کو !sort پر سیٹ کریں
+item: نیچے دیا گیا کوڈ ایڈیٹر میں پیسٹ کریں
+item: Save پر ٹیپ کریں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $sort[numbers; type; (returnAmount; separator)]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $sendMessage[$sort[5 2 9 1; asc; ; , ]]
+</block>
+
+<block type="callout" kind="note">
+text: ان پٹ فہرست میں نمبرز اسپیس سے الگ ہوتے ہیں۔ نتیجے کا جداکار الگ سے دیا جا سکتا ہے۔
+</block>
+</dash>
+
+<details>
+syntax: $sort[numbers; type; (returnAmount; separator)]
+param: numbers|text|Required|اسپیس سے الگ کیے گئے نمبرز کی فہرست
+param: type|text|Required|ترتیب کی سمت: asc یا desc
+param: returnAmount|number|Optional|کتنی ویلیوز واپس کرنی ہیں؛ خالی ہو تو سب
+param: separator|text|Optional|نتیجے میں جداکار؛ ڈیفالٹ کوما
+</details>

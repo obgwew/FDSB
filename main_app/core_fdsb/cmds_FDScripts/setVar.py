@@ -10,7 +10,6 @@ from FDCore import _load_ids_data, _save_ids_data
 
 
 def _silent_creation() -> bool:
-    """Editor setting: create new variables silently (no warning, script keeps running)."""
     try:
         from main_app.settings_app import get_silent_var_creation
         return get_silent_var_creation()
@@ -62,23 +61,25 @@ def _apply(args: list[str], ctx: ExecutionContext):
         _save_ids_data(ids_data)
 
         if name not in global_data:
+            global_data[name] = ""
+            _save_data(global_data)
             ctx.log_event(
-                f"setVar [{name}] for user {user_id} ← {_truncate(value)!r} "
-                f"(created — private, no matching global variable)"
+                f"setVar [{name}] for ID {user_id} ← {_truncate(value)!r} "
+                f"(created — global variable created empty, value stored for this ID)"
             )
             if _silent_creation():
                 return None
             return FDEnvironmentError(
-                f"No global variable `{name}` exists. A private variable "
-                f"`{name}` has been created for user `{user_id}` with the "
-                f"provided value. Script stopped — please review the program."
+                f"No global variable `{name}` existed. It has been created, and the "
+                f"provided value was stored for ID `{user_id}`. "
+                f"Script stopped — please review the program."
             )
 
-        ctx.log_event(f"setVar [{name}] for user {user_id} ← {_truncate(value)!r} (persistent)")
+        ctx.log_event(f"setVar [{name}] for ID {user_id} ← {_truncate(value)!r} (persistent)")
         return None
 
     return FDLogicError(
-        "`$setVar` requires 2 or 3 arguments: `$setVar[name; value]` or `$setVar[name; value; user_id]`"
+        "`$setVar` requires 2 or 3 arguments: `$setVar[name; value]` or `$setVar[name; value; id]`"
     )
 
 

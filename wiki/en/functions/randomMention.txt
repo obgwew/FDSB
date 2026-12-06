@@ -1,0 +1,39 @@
+<dash>
+name: $randomMention
+desc: Picks a random member of the server and returns a mention of them.
+category: Randomness
+
+<block type="text" title="How does the command work?">
+text: $randomMention picks one member of the current server at random and hands back a real mention that pings them. On its own it posts the mention; inside a line it is filled in wherever you typed it.
+</block>
+
+<block type="list" title="How to use it in the app">
+item: Open the Commands tab
+item: Tap + to start a new command
+item: Give it a name in the Name field
+item: Set the Prefix field to $randomMention
+item: Write your script in the editor
+item: Paste the line below wherever you need it
+item: Tap Save
+</block>
+
+<block type="code" title="Syntax">
+text: $randomMention
+</block>
+
+<block type="code" title="Ready-to-copy Example">
+text: Spotlight: $randomMention
+</block>
+
+<block type="callout" kind="note">
+text: It only works inside a server. The member list has to be cached, so the Server Members intent should be enabled.
+</block>
+
+<block type="callout" kind="warning">
+text: A mention actually pings the member. Use it where a ping is welcome.
+</block>
+</dash>
+
+<details>
+syntax: $randomMention
+</details>

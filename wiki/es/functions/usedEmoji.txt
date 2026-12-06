@@ -1,0 +1,36 @@
+<dash>
+name: $usedEmoji
+desc: Da el emoji que activ? el evento $onReaction en ejecuci?n.
+category: Variables
+
+<block type="text" title="?C?mo funciona el comando?">
+text: Cuando se dispara un evento $onReaction, $usedEmoji contiene el emoji con el que reaccion? el miembro, como texto que puedes comparar o enviar. Fuera de ese evento el valor est? vac?o.
+</block>
+
+<block type="list" title="C?mo usarlo en la aplicaci?n">
+item: Abre la pesta?a de comandos
+item: Toca + para crear un comando nuevo
+item: Ponle un nombre en el campo Nombre
+item: Establece el prefijo $onReaction en el campo Prefijo
+item: Escribe tu script en el editor
+item: Usa la l?nea de abajo dentro del evento
+item: Toca Guardar
+</block>
+
+<block type="code" title="Sintaxis">
+text: $usedEmoji
+text: $usedEmoji[]
+</block>
+
+<block type="code" title="Ejemplo listo para copiar">
+text: $sendMessage[You reacted with $usedEmoji]
+</block>
+
+<block type="callout" kind="note">
+text: Solo tiene sentido dentro de un evento $onReaction, donde el emoji vino de una reacci?n real. En un comando normal no devuelve nada.
+</block>
+</dash>
+
+<details>
+syntax: $usedEmoji
+</details>

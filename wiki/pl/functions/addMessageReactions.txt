@@ -1,0 +1,43 @@
+<dash>
+name: $addMessageReactions
+desc: Dodaje jedn? lub wi?cej reakcji emoji do wiadomo?ci na podstawie ID kana?u i ID wiadomo?ci.
+category: Komponenty
+
+<block type="text" title="Jak dzia?a ta komenda?">
+text: $addMessageReactions pobiera wiadomo?? z wskazanego kana?u i dodaje do niej twoje emoji jedno po drugim. Poniewa? sam podajesz ID kana?u i ID wiadomo?ci, mo?e reagowa? na wiadomo?ci, kt?rych bot nie wys?a?, tak?e na wiadomo?ci w innych kana?ach.
+text: Wymie? emoji po dw?ch ID, oddzielaj?c je ?rednikami. Wszystko, co bot potrafi w nich rozwi?za?, zostanie uzupe?nione najpierw.
+</block>
+
+<block type="list" title="Jak u?y? tego w aplikacji">
+item: Otw?rz kart? Komendy
+item: Stuknij +, aby utworzy? now? komend?
+item: Nadaj jej nazw? w polu Nazwa
+item: Ustaw pole Prefiks na $addMessageReactions
+item: Napisz sw?j skrypt w edytorze
+item: Wklej poni?sz? lini? tam, gdzie jej potrzebujesz
+item: Stuknij Zapisz
+</block>
+
+<block type="code" title="Sk?adnia">
+text: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+</block>
+
+<block type="code" title="Przyk?ad gotowy do skopiowania">
+text: $addMessageReactions[$channelID; $messageID; ??; ?]
+</block>
+
+<block type="callout" kind="note">
+text: Bot potrzebuje uprawnie? Wy?wietlanie kana?u, Czytanie historii wiadomo?ci i Dodawanie reakcji na kanale docelowym. W jednym wywo?aniu dodaje co najwy?ej 20 emoji, z kr?tk? przerw? mi?dzy nimi.
+</block>
+
+<block type="callout" kind="warning">
+text: Oba ID musz? by? zwyk?ymi liczbami. Niestandardowe emoji musi pochodzi? z serwera, na kt?rym jest bot, w przeciwnym razie zostanie pomini?te i zg?oszone.
+</block>
+</dash>
+
+<details>
+syntax: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+param: channel_id|snowflake|Required|Kana?, w kt?rym znajduje si? wiadomo??
+param: message_id|snowflake|Required|ID wiadomo?ci, na kt?r? ma zosta? dodana reakcja
+param: emoji|text|Required|Jedno lub wi?cej emoji, oddzielonych ?rednikami
+</details>

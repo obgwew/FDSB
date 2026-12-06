@@ -435,6 +435,10 @@ ENGLISH_DICT = {
     'editor_stats_desc':     (1398, 'Show the counter above the editor'),
     'silent_var_label':      (1399, 'Silent variable creation'),
     'silent_var_desc':       (1400, 'Create new variables without a warning and keep the script running'),
+    'editor_autocomplete_label':   (1406, 'Command suggestions'),
+    'editor_autocomplete_desc':    (1407, 'Show command suggestions while typing $'),
+    'editor_auto_brackets_label':  (1408, 'Auto-close brackets'),
+    'editor_auto_brackets_desc':   (1409, 'Insert the closing bracket automatically when typing [ or a quote'),
 
     # ── Bot deletion (loading screen) ─────────────────────────
     'deleting_bot':          (1401, 'Deleting bot…'),
@@ -442,4 +446,56 @@ ENGLISH_DICT = {
     'deleting_bot_token':    (1403, 'Removing the saved token…'),
     'deleting_bot_done':     (1404, 'Bot deleted'),
     'delete_bot_failed':     (1405, 'Could not delete the bot: {error}'),
+
+    # ── Create Bot — layout / consent (FDSB.py) ───────────────
+    'create_bot_failed':          (1410, 'Could not create the bot: {error}'),
+    'import_zip_restore_failed':  (1411, 'The bot was created, but restoring the backup failed: {error}'),
+    'discord_portal_link':        (1412, 'Create a bot in the Discord Developer Portal'),
+    'consent_required_hint':      (1413, 'Turn on both switches to create the bot.'),
+    'creating_bot':               (1414, 'Creating…'),
+    'import_zip_includes':        (1415, 'Restores commands, events, variables and all other bot data from the backup.'),
+    'discord_policy_agree':       (1416, 'I agree to the {link}.'),
+    'discord_policy_link':        (1417, 'Discord Developer Policy'),
+    'privacy_policy_agree':       (1418, 'I have read and agree to the {link}.'),
+    'privacy_policy_link':        (1419, 'FDSB Privacy Policy'),
+    'agreements_title':           (1420, 'Agreements'),
+
+    # ── Community card (main screen) ──────────────────────────
+    'community_title':            (1421, 'Join our community'),
+    'community_subtitle':         (1422, 'Get help, share your bots and follow every update. We have your back.'),
+    'community_join':             (1423, 'Join the Discord server'),
+
+    # ── Bot switcher (dashboard header) ───────────────────────
+    'switch_bot_title':           (1424, 'Switch bot'),
+    'switch_bot_only_one':        (1425, 'You only have one bot for now.'),
+
+    # ── Developer settings (app settings) ─────────────────────
+    'dev_section':                    (1426, 'Developer'),
+    'dev_mode_label':                 (1427, 'Developer mode'),
+    'dev_mode_desc':                  (1428, 'Show advanced restrictions and developer tools.'),
+    'dev_restrictions_title':         (1429, 'Restrictions'),
+    'dev_block_loops_label':          (1430, 'Block loops'),
+    'dev_block_loops_desc':           (1431, 'Disable while/for loops in scripts.'),
+    'dev_block_http_label':           (1432, 'Block HTTP commands'),
+    'dev_block_http_desc':            (1433, 'Disable httpGet, httpPost, httpPut, httpPatch, httpDelete and httpAddHeader.'),
+    'dev_block_scripts_label':        (1434, 'Block script execution'),
+    'dev_block_scripts_desc':         (1435, 'Prevent commands and events from running scripts.'),
+    'dev_inactivity_title':           (1440, 'Auto stop on inactivity'),
+    'dev_inactivity_enable_label':    (1441, 'Stop bot automatically'),
+    'dev_inactivity_enable_desc':     (1442, 'Stop the bot after the selected period without any activity.'),
+    'dev_inactivity_duration_label':  (1443, 'Inactivity duration'),
+    'dev_inactivity_duration_desc':   (1444, 'Choose between 30 minutes and 6 hours.'),
+    'dev_translation_title':          (1445, 'Translation IDs'),
+    'dev_translation_ids_label':      (1446, 'Show translation numbers'),
+    'dev_translation_ids_desc':       (1447, 'Display the numeric ID next to every translated text.'),
+    'dev_blocked_command':            (1448, 'Command "{name}" is blocked in developer mode.'),
+    'dev_blocked_loops':              (1449, 'Loops are disabled in developer mode.'),
+    'dev_blocked_scripts':            (1450, 'Script execution is blocked in developer mode.'),
+    'dev_duration_min':               (1451, '{n} min'),
+    'dev_duration_hour':              (1452, '{n} h'),
+    'dev_inactivity_stopped':         (1453, 'Bot stopped automatically after {minutes} minutes of inactivity.'),
+
+    # ── Archived bot (token missing after reinstall) ──────────
+    'token_archived_badge':           (1454, 'Token needed'),
+    'token_archived_banner':          (1455, 'This bot was archived in your storage before. Please re-enter the token to be able to use it.'),
 }

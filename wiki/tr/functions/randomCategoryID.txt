@@ -1,0 +1,43 @@
+<dash>
+name: $randomCategoryID
+desc: Bir sunucudan rastgele bir kategori se?er ve kimli?ini d?nd?r?r.
+category: Rastgelelik
+
+<block type="text" title="Komut nas?l ?al???r?">
+text: $randomCategoryID, sunucunun kategorilerinden rastgele birini se?er ve kimli?ini d?z rakamlar olarak geri verir. Tek ba??na kullan?ld???nda say?y? g?nderir; bir sat?r?n i?inde yazd???n?z her yere de?eri yerle?tirilir.
+text: Ge?erli sunucuyu kullanmak i?in parantezleri bo? b?rak?n ya da botun i?inde bulundu?u ba?ka bir sunucudan se?mek i?in bir sunucu kimli?i verin.
+</block>
+
+<block type="list" title="Uygulamada nas?l kullan?l?r">
+item: Komutlar sekmesini a??n
+item: Yeni bir komut ba?latmak i?in + simgesine dokunun
+item: ?sim alan?na bir ad verin
+item: Prefix alan?n? $randomCategoryID olarak ayarlay?n
+item: Kodunuzu edit?re yaz?n
+item: A?a??daki sat?r? ihtiyac?n?z olan yere yap??t?r?n
+item: Kaydet'e dokunun
+</block>
+
+<block type="code" title="S?z dizimi">
+text: $randomCategoryID
+text: $randomCategoryID[(guild_id)]
+</block>
+
+<block type="code" title="Kopyalamaya haz?r ?rnek">
+text: Random category: $randomCategoryID
+text: $randomCategoryID[$guildID]
+</block>
+
+<block type="callout" kind="note">
+text: Kimlik verilmezse ge?erli sunucuyu kullan?r. ?zel sohbette sunucu olmad??? i?in bir kimlik vermeniz gerekir.
+</block>
+
+<block type="callout" kind="warning">
+text: Sunucuda en az bir kategori olmal?d?r ve verilen kimlik, botun i?inde bulundu?u bir sunucuya ait olmal?d?r.
+</block>
+</dash>
+
+<details>
+syntax: $randomCategoryID[(guild_id)]
+param: guild_id|snowflake|Optional|Se?im yap?lacak sunucu. Ge?erli sunucu i?in bo? b?rak?n
+</details>

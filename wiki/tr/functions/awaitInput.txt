@@ -1,0 +1,44 @@
+<dash>
+name: $awaitInput
+desc: Birinin bir sonraki yanıtını dinler ve yanıt geldiğinde ikinci bir betik çalıştırır.
+category: Akış Kontrolü
+
+<block type="text" title="Komut nasıl çalışır?">
+text: $awaitInput bir bekleme kurar ve kendi başına hiçbir şey göndermez. Seçtiğiniz bir ad alır ve bundan sonra bot eşleşen bir sonraki mesajı izleyerek ilk satırı `$awaitedCommand[that name]` olan betiği çalıştırır.
+text: Varsayılan olarak komutu çalıştıran kişiyi, komutun çalıştığı kanalda dinler. Belirli bir üyeyi beklemek için bir kullanıcı ID'si veya herkesten gelecek bir sonraki yanıtı kabul etmek için everyone kelimesini geçin. Yanıtın başka bir kanaldan gelmesi gerekiyorsa en sona bir kanal ID'si geçin.
+</block>
+
+<block type="list" title="Uygulamada nasıl kullanılır">
+item: Komutlar sekmesini aç
+item: Yeni bir komut başlatmak için + simgesine dokun
+item: Ad alanına bir ad ver
+item: Önek alanını !ask olarak ayarla
+item: Aşağıdaki satırı düzenleyiciye yaz
+item: Kaydet'e dokun
+item: Yanıt için ikinci bir betik oluştur, bkz. $awaitedCommand
+</block>
+
+<block type="code" title="Sözdizimi">
+text: $awaitInput[name; (userID/everyone); (channelID)]
+</block>
+
+<block type="code" title="Kopyalamaya Hazır Örnek">
+text: $sendMessage[How old are you?]
+text: $awaitInput[age]
+</block>
+
+<block type="callout" kind="note">
+text: Ad yalnızca harf, rakam, alt çizgi ve tire kullanabilir ve büyük/küçük harf dikkate alınmadan eşleştirilir. Bir bekleme bir kez kullanılır, bu yüzden yanıt betiğini tek sefer çalıştırır ve ardından bot her zamanki gibi dinlemeye geri döner.
+</block>
+
+<block type="callout" kind="warning">
+text: Kanal ve üye çifti başına bir bekleme tutulur. Aynı üye için aynı kanalda tekrar sorulursa eski adın yerini yenisi alır, bu yüzden ilk soru artık yanıt beklemez. Hem kullanıcı hem de kanal düz sayısal ID'ler olmalıdır; yalnızca kullanıcı kısmı everyone kelimesi olabilir.
+</block>
+</dash>
+
+<details>
+syntax: $awaitInput[name; (userID/everyone); (channelID)]
+param: name|text|Required|Bekleme adı; eşleşen $awaitedCommand betiği aynı adı kullanır
+param: userID|snowflake|Optional|Hangi üyenin dinleneceği ya da herkes için everyone. Komutu çalıştıran kişi için boş bırakın
+param: channelID|snowflake|Optional|Yanıtın gönderilmesi gereken kanal. Geçerli kanal için boş bırakın
+</details>

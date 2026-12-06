@@ -1,0 +1,43 @@
+<dash>
+name: $randomCategoryID
+desc: يختار فئة عشوائية من خادم ويعيد معرّفها.
+category: العشوائية
+
+<block type="text" title="كيف يعمل الأمر؟">
+text: يختار $randomCategoryID إحدى فئات الخادم عشوائيًا ويعيد معرّفها كأرقام مجردة. وحده ينشر الرقم؛ وداخل سطر يُملأ حيث كتبته.
+text: اترك الأقواس لاستخدام الخادم الحالي، أو مرّر معرّف خادم ليسحب من خادم آخر يوجد فيه البوت.
+</block>
+
+<block type="list" title="كيف تستخدمه في التطبيق">
+item: افتح تبويب الأوامر
+item: اضغط على + لبدء أمر جديد
+item: امنحه اسمًا في حقل الاسم
+item: اضبط حقل البادئة على $randomCategoryID
+item: اكتب سكربتك في المحرر
+item: الصق السطر أدناه في المكان الذي تحتاجه
+item: اضغط على حفظ
+</block>
+
+<block type="code" title="الصيغة">
+text: $randomCategoryID
+text: $randomCategoryID[(guild_id)]
+</block>
+
+<block type="code" title="مثال جاهز للنسخ">
+text: Random category: $randomCategoryID
+text: $randomCategoryID[$guildID]
+</block>
+
+<block type="callout" kind="note">
+text: بدون معرّف يستخدم الخادم الحالي. وفي محادثة خاصة لا يوجد خادم، فعليك تمرير واحد.
+</block>
+
+<block type="callout" kind="warning">
+text: يجب أن يملك الخادم فئة واحدة على الأقل، والمعرّف المعطى يجب أن ينتمي إلى خادم يوجد فيه البوت.
+</block>
+</dash>
+
+<details>
+syntax: $randomCategoryID[(guild_id)]
+param: guild_id|snowflake|اختياري|الخادم الذي تسحب منه. اتركه فارغًا للخادم الحالي
+</details>

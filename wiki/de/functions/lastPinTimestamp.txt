@@ -1,0 +1,37 @@
+<dash>
+name: $lastPinTimestamp
+desc: Gibt den Zeitstempel der neuesten angehefteten Nachricht im aktuellen Kanal zur?ck.
+category: Variablen
+
+<block type="text" title="Wie funktioniert der Befehl?">
+text: $lastPinTimestamp sieht sich die angehefteten Nachrichten des aktuellen Kanals an und gibt die Zeit der neuesten Anheftung als Unix-Zeitstempel in Sekunden zur?ck. Alleinstehend postet er diese Zahl; innerhalb einer Zeile wird sie dort eingesetzt, wo du sie geschrieben hast.
+text: Wenn der Kanal keine angehefteten Nachrichten hat, ist der Wert leer.
+</block>
+
+<block type="list" title="So verwendest du es in der App">
+item: ?ffne den Tab Befehle
+item: Tippe auf +, um einen neuen Befehl zu erstellen
+item: Gib im Feld Name einen Namen ein
+item: Setze das Feld Pr?fix auf $lastPinTimestamp
+item: Schreibe dein Skript im Editor
+item: F?ge die Zeile unten dort ein, wo du sie brauchst
+item: Tippe auf Speichern
+</block>
+
+<block type="code" title="Syntax">
+text: $lastPinTimestamp
+text: $lastPinTimestamp[]
+</block>
+
+<block type="code" title="Kopierfertiges Beispiel">
+text: Last pin: $lastPinTimestamp[]
+</block>
+
+<block type="callout" kind="note">
+text: Er liest nur den aktuellen Kanal und ben?tigt Kanal anzeigen und Nachrichtenverlauf lesen. Schreibe ihn mit leeren Klammern, damit der Wert geladen werden kann, bevor die Zeile ausgef?hrt wird.
+</block>
+</dash>
+
+<details>
+syntax: $lastPinTimestamp
+</details>

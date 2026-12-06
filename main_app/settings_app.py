@@ -14,13 +14,12 @@ import flet as ft
 
 from main_app.langs._translations import Translations
 from main_app.theme.theme_engine import ThemeEngine, DEFAULT_THEME
+from main_app.version import get_app_version as _read_project_version
 
 
 # ══════════════════════════════════════════════════════════════════════════════
 #  Platform & storage
 # ══════════════════════════════════════════════════════════════════════════════
-
-APP_VERSION = "v2.5.0"
 
 def _get_app_icon_b64() -> str | None:
     current_dir  = os.path.dirname(os.path.abspath(__file__))
@@ -91,18 +90,10 @@ def _read_b64(path: str) -> str | None:
     return None
 
 def _get_app_version() -> str:
-    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for fname in ('version.json', 'version.txt'):
-        p = os.path.join(base_dir, fname)
-        if os.path.exists(p):
-            try:
-                with open(p, 'r', encoding='utf-8') as f:
-                    if fname.endswith('.json'):
-                        return str(json.load(f).get('version', APP_VERSION))
-                    return f.read().strip() or APP_VERSION
-            except Exception:
-                pass
-    return APP_VERSION
+    try:
+        return _read_project_version()
+    except Exception:
+        return "2.5.1"
 
 def is_mobile() -> bool:
     return os.getenv('FLET_PLATFORM', '').lower() in ('android', 'ios')
@@ -167,12 +158,73 @@ def get_show_editor_stats() -> bool:
 def set_show_editor_stats(enabled: bool):
     save_settings({'show_editor_stats': bool(enabled)})
 
+def get_editor_autocomplete() -> bool:
+    """Command suggestions popup while typing "$" (persisted, default: on)."""
+    return bool(load_settings().get('editor_autocomplete', True))
+
+def set_editor_autocomplete(enabled: bool):
+    save_settings({'editor_autocomplete': bool(enabled)})
+
+def get_editor_auto_brackets() -> bool:
+    """Auto-insert the closing bracket / quote when typing [ ( { ' " (persisted, default: on)."""
+    return bool(load_settings().get('editor_auto_brackets', True))
+
+def set_editor_auto_brackets(enabled: bool):
+    save_settings({'editor_auto_brackets': bool(enabled)})
+
 def get_silent_var_creation() -> bool:
     """Create new variables silently: no warning, script keeps running (default: off)."""
     return bool(load_settings().get('silent_var_creation', False))
 
 def set_silent_var_creation(enabled: bool):
     save_settings({'silent_var_creation': bool(enabled)})
+
+# ── Developer settings ────────────────────────────────────────────────────────
+
+def get_developer_mode() -> bool:
+    """Master switch for the developer section (persisted, default: off)."""
+    return bool(load_settings().get('developer_mode', False))
+
+def set_developer_mode(enabled: bool):
+    save_settings({'developer_mode': bool(enabled)})
+
+def get_developer_option(key: str, default: bool = False) -> bool:
+    return bool(load_settings().get(key, default))
+
+def set_developer_option(key: str, enabled: bool):
+    save_settings({key: bool(enabled)})
+
+def get_inactivity_config() -> tuple:
+    """(enabled, minutes) — minutes is clamped to 30..360 (default: 60)."""
+    data = load_settings()
+    enabled = bool(data.get('dev_inactivity_enabled', False))
+    try:
+        minutes = int(data.get('dev_inactivity_minutes', 60))
+    except (TypeError, ValueError):
+        minutes = 60
+    return enabled, max(30, min(360, minutes))
+
+def set_inactivity_enabled(enabled: bool):
+    save_settings({'dev_inactivity_enabled': bool(enabled)})
+
+def set_inactivity_minutes(minutes: int):
+    try:
+        value = int(minutes)
+    except (TypeError, ValueError):
+        value = 60
+    save_settings({'dev_inactivity_minutes': max(30, min(360, value))})
+
+def get_show_translation_ids() -> bool:
+    return bool(load_settings().get('show_translation_ids', False))
+
+def set_show_translation_ids(enabled: bool):
+    enabled = bool(enabled)
+    save_settings({'show_translation_ids': enabled})
+    Translations.show_debug_ids = enabled
+
+def init_app_settings():
+    """Apply persisted app-wide preferences that are not theme-related."""
+    Translations.show_debug_ids = get_show_translation_ids()
 
 def get_current_lang() -> str:
     return (load_settings().get('lang', 'en') or 'en').lstrip('_') or 'en'
@@ -457,6 +509,7 @@ class SettingsAppScreen:
                     self._build_language_section(),
                     self._build_design_section(),
                     self._build_editor_section(),
+                    self._build_developer_section(),
                     ft.Container(height=24),
                 ],
                 spacing=20,
@@ -727,12 +780,125 @@ class SettingsAppScreen:
                                 get_show_editor_stats(), set_show_editor_stats),
                             ft.Divider(color=_c('divider'), height=1),
                             self._switch_row(
+                                _t('editor_autocomplete_label'), _t('editor_autocomplete_desc'),
+                                get_editor_autocomplete(), set_editor_autocomplete),
+                            ft.Divider(color=_c('divider'), height=1),
+                            self._switch_row(
+                                _t('editor_auto_brackets_label'), _t('editor_auto_brackets_desc'),
+                                get_editor_auto_brackets(), set_editor_auto_brackets),
+                            ft.Divider(color=_c('divider'), height=1),
+                            self._switch_row(
                                 _t('silent_var_label'), _t('silent_var_desc'),
                                 get_silent_var_creation(), set_silent_var_creation),
                         ],
                         spacing=10,
                     ),
                 ),
+            ],
+            spacing=8,
+        )
+
+    # ── Developer ─────────────────────────────────────────────────────────────
+
+    def _on_developer_mode_change(self, enabled: bool):
+        set_developer_mode(enabled)
+        self._rebuild()
+
+    def _on_developer_option_change(self, key: str, enabled: bool):
+        set_developer_option(key, enabled)
+        self._page.update()
+
+    def _on_show_translation_ids_change(self, enabled: bool):
+        set_show_translation_ids(enabled)
+        self._rebuild()
+
+    def _on_inactivity_duration_select(self, e: ft.ControlEvent):
+        set_inactivity_minutes(e.control.value)
+        self._page.update()
+
+    def _duration_label(self, minutes: int) -> str:
+        if minutes % 60 == 0:
+            return _t('dev_duration_hour').format(n=minutes // 60)
+        return _t('dev_duration_min').format(n=minutes)
+
+    def _build_inactivity_duration_row(self) -> ft.Control:
+        _, minutes = get_inactivity_config()
+        options = [30, 60, 120, 180, 240, 300, 360]
+
+        return ft.Row(
+            [
+                ft.Column(
+                    [
+                        ft.Text(_t('dev_inactivity_duration_label'), size=13,
+                                color=_c('text'), weight=ft.FontWeight.W_500),
+                        ft.Text(_t('dev_inactivity_duration_desc'), size=11,
+                                color=_c('text_dim')),
+                    ],
+                    spacing=2, expand=True,
+                ),
+                ft.Dropdown(
+                    value=str(minutes),
+                    width=110,
+                    dense=True,
+                    border_color=_c('card_border'),
+                    focused_border_color=_c('accent'),
+                    bgcolor=_c('card_bg'),
+                    color=_c('text'),
+                    text_style=ft.TextStyle(color=_c('text'), size=13),
+                    options=[
+                        ft.DropdownOption(key=str(m), text=self._duration_label(m))
+                        for m in options
+                    ],
+                    on_select=self._on_inactivity_duration_select,
+                ),
+            ],
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        )
+
+    def _build_developer_section(self) -> ft.Control:
+        dev_on = get_developer_mode()
+        rows: list = [
+            self._switch_row(
+                _t('dev_mode_label'), _t('dev_mode_desc'),
+                dev_on, self._on_developer_mode_change),
+        ]
+
+        if dev_on:
+            rows += [
+                ft.Divider(color=_c('divider'), height=1),
+                ft.Text(_t('dev_restrictions_title'), size=12,
+                        weight=ft.FontWeight.BOLD, color=_c('text_dim')),
+                self._switch_row(
+                    _t('dev_block_loops_label'), _t('dev_block_loops_desc'),
+                    get_developer_option('dev_block_loops'),
+                    lambda v: self._on_developer_option_change('dev_block_loops', v)),
+                self._switch_row(
+                    _t('dev_block_http_label'), _t('dev_block_http_desc'),
+                    get_developer_option('dev_block_http'),
+                    lambda v: self._on_developer_option_change('dev_block_http', v)),
+                self._switch_row(
+                    _t('dev_block_scripts_label'), _t('dev_block_scripts_desc'),
+                    get_developer_option('dev_block_scripts'),
+                    lambda v: self._on_developer_option_change('dev_block_scripts', v)),
+                ft.Divider(color=_c('divider'), height=1),
+                ft.Text(_t('dev_inactivity_title'), size=12,
+                        weight=ft.FontWeight.BOLD, color=_c('text_dim')),
+                self._switch_row(
+                    _t('dev_inactivity_enable_label'), _t('dev_inactivity_enable_desc'),
+                    get_inactivity_config()[0], set_inactivity_enabled),
+                self._build_inactivity_duration_row(),
+                ft.Divider(color=_c('divider'), height=1),
+                ft.Text(_t('dev_translation_title'), size=12,
+                        weight=ft.FontWeight.BOLD, color=_c('text_dim')),
+                self._switch_row(
+                    _t('dev_translation_ids_label'), _t('dev_translation_ids_desc'),
+                    get_show_translation_ids(), self._on_show_translation_ids_change),
+            ]
+
+        return ft.Column(
+            [
+                _section_title(_t('dev_section'), ft.Icons.BUG_REPORT_ROUNDED),
+                _card_container(ft.Column(rows, spacing=10)),
             ],
             spacing=8,
         )

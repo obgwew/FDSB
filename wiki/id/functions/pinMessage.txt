@@ -1,0 +1,41 @@
+<dash>
+name: $pinMessage
+desc: Menyematkan sebuah pesan menggunakan ID kanal dan ID pesan.
+category: Pesan
+
+<block type="text" title="Bagaimana cara kerja perintah?">
+text: $pinMessage mengambil pesan yang Anda tunjuk dan menyematkannya di kanalnya. Berikan ID kanal terlebih dahulu dan ID pesan kedua, keduanya sebagai angka biasa.
+</block>
+
+<block type="list" title="Cara menggunakannya di aplikasi">
+item: Buka tab Perintah
+item: Ketuk + untuk membuat perintah baru
+item: Beri nama di kolom Nama
+item: Atur kolom Awalan ke $pinMessage
+item: Tulis skrip Anda di editor
+item: Tempel baris di bawah di mana pun Anda perlu
+item: Ketuk Simpan
+</block>
+
+<block type="code" title="Sintaks">
+text: $pinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="Contoh siap salin">
+text: $pinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: Bot memerlukan Kelola Pesan (atau Sematkan Pesan) di kanal.
+</block>
+
+<block type="callout" kind="warning">
+text: Sebuah kanal dapat menampung paling banyak 250 pesan yang disematkan. Menyematkan saat penuh akan mengembalikan error, dan kedua ID harus berupa angka biasa.
+</block>
+</dash>
+
+<details>
+syntax: $pinMessage[channel_id; message_id]
+param: channel_id|snowflake|Wajib|Kanal yang berisi pesan
+param: message_id|snowflake|Wajib|ID pesan yang akan disematkan
+</details>

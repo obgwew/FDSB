@@ -52,7 +52,6 @@ class Entry(NamedTuple):
 # ---------------------------------------------------------------------------
 
 def _raw_values(var_type: str, name: str, guild_id: str) -> dict:
-    """Return {id: stored_value} for the requested scope."""
     if var_type == "user":
         out = {}
         for key, val in _load_scoped_var(_get_user_vars_dir(), name).items():
@@ -158,7 +157,6 @@ def _log_skipped(ctx: ExecutionContext, cmd: str, name: str, skipped: int) -> No
 # ---------------------------------------------------------------------------
 
 def _name_for(ctx: ExecutionContext, var_type: str, id_: str, guild_id: str) -> str:
-    """Best-effort display name from the bot's cache; falls back to the raw ID."""
     if not id_.isdigit():
         return id_
     n = int(id_)

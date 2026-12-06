@@ -1,0 +1,37 @@
+<dash>
+name: $lastPinTimestamp
+desc: 返回当前频道中最新置顶消息的时间戳。
+category: 变量
+
+<block type="text" title="命令如何工作？">
+text: $lastPinTimestamp 会查看当前频道的置顶消息，并以 Unix 时间戳（秒）返回最近一次置顶的时间。单独使用时它会发布该数字；在行内使用时它会填入你输入的位置。
+text: 如果频道没有置顶消息，则该值为空。
+</block>
+
+<block type="list" title="如何在应用中使用">
+item: 打开命令选项卡
+item: 点按 + 创建新命令
+item: 在名称字段中为其命名
+item: 将前缀字段设为 $lastPinTimestamp
+item: 在编辑器中编写你的脚本
+item: 将下方行粘贴到你需要的任何位置
+item: 点按保存
+</block>
+
+<block type="code" title="语法">
+text: $lastPinTimestamp
+text: $lastPinTimestamp[]
+</block>
+
+<block type="code" title="可复制示例">
+text: Last pin: $lastPinTimestamp[]
+</block>
+
+<block type="callout" kind="note">
+text: 它只读取当前频道，需要查看频道和读取消息历史权限。请使用空方括号书写，以便在行运行前加载该值。
+</block>
+</dash>
+
+<details>
+syntax: $lastPinTimestamp
+</details>

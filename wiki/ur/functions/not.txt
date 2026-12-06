@@ -1,0 +1,38 @@
+<dash>
+name: $not
+desc: کسی شرط کو الٹ دیتا ہے: true کو false اور false کو true بنا دیتا ہے۔
+category: فلو کنٹرول
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: $not ایک شرط لیتا ہے اور اس کا الٹ نتیجہ واپس کرتا ہے۔ کوئی ایسا موازنہ یا شرط دیں جو true/false دے، اور آپ کو اس کا الٹ ملے گا۔
+text: یہ $if کے اندر اس وقت مفید ہے جب آپ صرف اس صورت میں کچھ کرنا چاہیں کہ شرط پوری نہ ہو۔
+</block>
+
+<block type="list" title="ایپ میں کیسے استعمال کریں">
+item: Commands ٹیب کھولیں
+item: نئی کمانڈ بنانے کے لیے + پر ٹیپ کریں
+item: Name فیلڈ میں نام دیں
+item: Prefix فیلڈ کو !not پر سیٹ کریں
+item: نیچے دیا گیا کوڈ ایڈیٹر میں پیسٹ کریں
+item: Save پر ٹیپ کریں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $not[condition]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $if[$not[$isAdmin]]
+text: $sendMessage[آپ کے پاس ایڈمن اجازت نہیں ہے۔]
+text: $endif
+</block>
+
+<block type="callout" kind="note">
+text: یہ کسی بھی ایسے اظہار کے ساتھ کام کرتا ہے جو true یا false واپس کرے۔
+</block>
+</dash>
+
+<details>
+syntax: $not[condition]
+param: condition|text|Required|وہ شرط یا چیک جس کا نتیجہ الٹنا ہے
+</details>

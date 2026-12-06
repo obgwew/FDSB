@@ -1,0 +1,44 @@
+<dash>
+name: $editEmbed
+desc: Botun daha önce gönderdiği bir embed'in başlığını, açıklamasını, alt bilgisini veya rengini yeniden yazar.
+category: Embed Oluşturucu
+
+<block type="text" title="Komut nasıl çalışır?">
+text: Bir mesaj kimliği (ID) ve değiştirmek istediğiniz en az bir bölüm verin; bot o mesajdaki embed'i günceller. Boş bıraktığınız bölümler olduğu gibi kalır, bu yüzden yalnızca yeni bir başlık vermeniz yeterlidir.
+text: Mesaj mevcut kanalda veya $useChannel ile geçilen kanalda aranır. Yalnızca botun kendisinin gönderdiği mesajlar düzenlenebilir ve mesajda zaten bir embed bulunmalıdır. Renk, #FF5733 gibi bir hex değeri veya adlandırılmış bir renk kabul eder.
+</block>
+
+<block type="list" title="Uygulamada nasıl kullanılır">
+item: Commands sekmesini açın
+item: Yeni bir komut başlatmak için + simgesine dokunun
+item: Name alanına bir ad verin
+item: Prefix alanını !editEmbed olarak ayarlayın
+item: Aşağıdaki kodu düzenleyiciye yapıştırın
+item: Save düğmesine dokunun
+</block>
+
+<block type="code" title="Sözdizimi">
+text: $editEmbed[messageID; (title); (description); (footer); (color)]
+</block>
+
+<block type="code" title="Kopyalanmaya hazır örnek">
+text: $editEmbed[$lastBotMessageID; Güncellenmiş başlık]
+</block>
+
+<block type="callout" kind="note">
+text: Bir bölümü atlamak için sadece noktalı virgül bırakın; örneğin açıklama ve alt bilgi olmadan yeni başlık ve renk: $editEmbed[123; Yeni başlık; ; ; #00FF00]. Mesaj ID'si $lastBotMessageID'den veya kayıtlı herhangi bir değerden alınabilir.
+</block>
+
+<block type="callout" kind="warning">
+text: Bot yalnızca kendi mesajlarını düzenleyebilir ve o kanalda Read Message History iznine ihtiyaç duyar. Embed içermeyen veya botun göndermediği bir mesaj değiştirilmez, hata olarak bildirilir.
+</block>
+</dash>
+
+<details>
+syntax: $editEmbed[messageID; (title); (description); (footer); (color)]
+param: messageID|snowflake|Required|Embed'i düzenlenecek mesaj
+param: title|text|Optional|Yeni başlık; eskiyi korumak için boş bırakın
+param: description|text|Optional|Yeni gövde metni; eskiyi korumak için boş bırakın
+param: footer|text|Optional|Yeni alt bilgi satırı; eskiyi korumak için boş bırakın
+param: color|text|Optional|#FF5733 gibi bir hex değeri veya adlandırılmış renk
+</details>

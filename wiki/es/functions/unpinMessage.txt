@@ -1,0 +1,41 @@
+<dash>
+name: $unpinMessage
+desc: Quita el fijado de un mensaje mediante su ID de canal y de mensaje.
+category: Mensajes
+
+<block type="text" title="?C?mo funciona el comando?">
+text: $unpinMessage obtiene el mensaje al que apuntas y le quita el fijado en su canal. Pasa primero el ID del canal y segundo el ID del mensaje, ambos como n?meros simples.
+</block>
+
+<block type="list" title="C?mo usarlo en la aplicaci?n">
+item: Abre la pesta?a de comandos
+item: Toca + para crear un comando nuevo
+item: Ponle un nombre en el campo Nombre
+item: Establece el prefijo $unpinMessage en el campo Prefijo
+item: Escribe tu script en el editor
+item: Pega la l?nea de abajo donde la necesites
+item: Toca Guardar
+</block>
+
+<block type="code" title="Sintaxis">
+text: $unpinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="Ejemplo listo para copiar">
+text: $unpinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: El bot necesita Gestionar mensajes en el canal.
+</block>
+
+<block type="callout" kind="warning">
+text: Ambos IDs deben ser n?meros simples, y un mensaje que no est? fijado devuelve un error.
+</block>
+</dash>
+
+<details>
+syntax: $unpinMessage[channel_id; message_id]
+param: channel_id|snowflake|Obligatorio|El canal que contiene el mensaje
+param: message_id|snowflake|Obligatorio|El ID del mensaje al que quitar el fijado
+</details>

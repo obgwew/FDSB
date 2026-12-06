@@ -1,0 +1,43 @@
+<dash>
+name: $url
+desc: Codifica texto para usarlo en una URL o decodifica texto codificado para URL de vuelta.
+category: Utilidades de texto
+
+<block type="text" title="?C?mo funciona el comando?">
+text: $url convierte texto a una forma segura para URL, o lo vuelve a convertir. Elige encode para escapar espacios y caracteres especiales para que el texto pueda ir dentro de un enlace, o decode para leer una cadena codificada para URL de vuelta como texto normal.
+text: El primer argumento es el modo, que debe ser encode o decode. Todo lo que va despu?s del primer punto y coma se trata como el texto y se rellena primero.
+</block>
+
+<block type="list" title="C?mo usarlo en la aplicaci?n">
+item: Abre la pesta?a de comandos
+item: Toca + para crear un comando nuevo
+item: Ponle un nombre en el campo Nombre
+item: Establece el prefijo $url en el campo Prefijo
+item: Escribe tu script en el editor
+item: Pega la l?nea de abajo donde la necesites
+item: Toca Guardar
+</block>
+
+<block type="code" title="Sintaxis">
+text: $url[mode; text]
+</block>
+
+<block type="code" title="Ejemplo listo para copiar">
+text: $url[encode; Hello world!!]
+text: $url[decode; Hello+world%21%21]
+</block>
+
+<block type="callout" kind="note">
+text: encode da una forma segura dentro de una cadena de consulta, donde un espacio se convierte en un signo m?s. ?salo antes de poner texto del usuario en una URL de httpGet o httpPost.
+</block>
+
+<block type="callout" kind="warning">
+text: El modo debe ser encode o decode; de lo contrario obtienes un error. Decodificar texto que no es una codificaci?n URL v?lida puede dar una salida inesperada.
+</block>
+</dash>
+
+<details>
+syntax: $url[mode; text]
+param: mode|text|Obligatorio|Ya sea encode o decode
+param: text|text|Obligatorio|El texto a convertir. Los valores dentro de ?l se rellenan primero
+</details>

@@ -1,0 +1,43 @@
+<dash>
+name: $addMessageReactions
+desc: يضيف تفاعلًا أو أكثر بإيموجي إلى رسالة عبر معرّف القناة ومعرّف الرسالة.
+category: المكونات
+
+<block type="text" title="كيف يعمل الأمر؟">
+text: يجلب $addMessageReactions رسالة من القناة التي تسمّيها ويضع عليها إيموجيك واحدة تلو الأخرى. ولأنك تمرّر معرّف القناة ومعرّف الرسالة بنفسك، يستطيع التفاعل مع رسائل لم يرسلها البوت، بما في ذلك الرسائل في قنوات أخرى.
+text: اكتب الإيموجي بعد المعرّفين، مفصولة بفواصل منقوطة. وكل ما يستطيع البوت استخراجه داخلها يُملأ أولًا.
+</block>
+
+<block type="list" title="كيف تستخدمه في التطبيق">
+item: افتح تبويب الأوامر
+item: اضغط على + لبدء أمر جديد
+item: امنحه اسمًا في حقل الاسم
+item: اضبط حقل البادئة على $addMessageReactions
+item: اكتب سكربتك في المحرر
+item: الصق السطر أدناه في المكان الذي تحتاجه
+item: اضغط على حفظ
+</block>
+
+<block type="code" title="الصيغة">
+text: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+</block>
+
+<block type="code" title="مثال جاهز للنسخ">
+text: $addMessageReactions[$channelID; $messageID; 👍; ✨]
+</block>
+
+<block type="callout" kind="note">
+text: يحتاج البوت إلى عرض القناة وقراءة سجل الرسائل وإضافة التفاعلات في القناة المستهدفة. ويضيف 20 إيموجي كحد أقصى في الاستدعاء الواحد، مع وقفة قصيرة بينها.
+</block>
+
+<block type="callout" kind="warning">
+text: يجب أن يكون المعرّفان أرقامًا مجردة. والإيموجي المخصّص يجب أن يأتي من خادم يوجد فيه البوت، وإلا يُتجاوز ويُبلّغ عنه.
+</block>
+</dash>
+
+<details>
+syntax: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+param: channel_id|snowflake|مطلوب|القناة التي تحوي الرسالة
+param: message_id|snowflake|مطلوب|معرّف الرسالة المراد التفاعل معها
+param: emoji|text|مطلوب|إيموجي واحد أو أكثر، مفصولة بفواصل منقوطة
+</details>

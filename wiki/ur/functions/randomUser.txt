@@ -1,0 +1,36 @@
+<dash>
+name: $randomUser
+desc: سرور کا کوئی تصادفی ممبر چنتا ہے اور ان کا نام واپس کرتا ہے۔
+category: تصادفی
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: $randomUser موجودہ سرور کے ایک ممبر کو تصادفی طور پر چنتا ہے اور ان کا نام سادہ متن کی صورت میں، بغیر پنگ، واپس کرتا ہے۔ اکیلا استعمال ہو تو نام چھاپتا ہے؛ کسی سطر کے اندر، جہاں آپ نے اسے لکھا ہو وہاں بھر دیا جاتا ہے۔
+text: ممبر کی ID کے لیے اس کی بجائے $randomUserID استعمال کریں؛ کام کرنے والے منشن کے لیے $randomMention استعمال کریں۔
+</block>
+
+<block type="list" title="ایپ میں اسے کیسے استعمال کریں">
+item: کمانڈز کا ٹیب کھولیں
+item: نئی کمانڈ شروع کرنے کے لیے + پر دبائیں
+item: نام کے خانے میں اسے کوئی نام دیں
+item: پریفکس کا خانہ $randomUser پر مقرر کریں
+item: اپنا اسکرپٹ ایڈیٹر میں لکھیں
+item: نیچے دی گئی لائن جہاں ضرورت ہو وہاں چسپاں کریں
+item: محفوظ پر دبائیں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $randomUser
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: The lucky member is $randomUser!
+</block>
+
+<block type="callout" kind="note">
+text: یہ صرف سرور کے اندر کام کرتا ہے۔ ممبر فہرست کیش ہونا ضروری ہے، اس لیے Server Members intent فعال ہونا چاہیے۔
+</block>
+</dash>
+
+<details>
+syntax: $randomUser
+</details>

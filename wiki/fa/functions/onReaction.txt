@@ -1,0 +1,42 @@
+<dash>
+name: $onReaction
+desc: اسکریپت شما را وقتی کسی با ایموجی‌ای که $awaitReactions منتظرش بوده واکنش دهد اجرا می‌کند.
+category: رویداد
+
+<block type="text" title="این رویداد چگونه کار می‌کند؟">
+text: به یک دستور فیلد پیشوند $onReaction[name] را بدهید و برنامه آن را برای شما به‌عنوان یک رویداد علامت‌گذاری می‌کند. وقتی شخصی که انتظار را شروع کرده با ایموجی‌ای که در $awaitReactions به آن نام پیوند داده شده به پیام ربات واکنش دهد، اجرا می‌شود.
+text: فقط کاربری که دستور را اجرا کرده می‌تواند آن را فعال کند و یک واکنش کل انتظار را مصرف می‌کند، بنابراین ایموجی‌های دیگر منتظرشده دیگر کار نمی‌کنند.
+</block>
+
+<block type="list" title="نحوه استفاده در برنامه">
+item: تب دستورها را باز کنید
+item: برای شروع یک دستور جدید روی + بزنید
+item: در فیلد نام یک نام به آن بدهید
+item: فیلد پیشوند را روی $onReaction[name] تنظیم کنید
+item: برنامه آن را برای شما به‌عنوان یک رویداد علامت‌گذاری می‌کند
+item: کد زیر را در ویرایشگر جای‌گذاری کنید
+item: روی ذخیره بزنید
+</block>
+
+<block type="code" title="سینتکس">
+text: #PREFIX:$onReaction[name]
+</block>
+
+<block type="code" title="مثال آماده کپی">
+text: #PREFIX:$onReaction[yes]
+text:  sendMessage[You picked yes!]
+</block>
+
+<block type="callout" kind="note">
+text: نام باید با یکی از نام‌هایی که در $awaitReactions استفاده کرده‌اید مطابقت داشته باشد و حروف بزرگ و فاصله‌ها در هر دو طرف نادیده گرفته می‌شوند. انتظارها در حافظه زندگی می‌کنند، بنابراین پس از راه‌اندازی مجدد باقی نمی‌مانند.
+</block>
+
+<block type="callout" kind="important">
+text: داخل اسکریپت، $authorID، $authorName و $mention همان کاربر واکنش‌دهنده هستند، $channelID و $guildID جایی هستند که واکنش رخ داده، $messageID همان پیام واکنش‌داده‌شده و $usedEmoji همان ایموجی استفاده‌شده است. $message خالی است.
+</block>
+</dash>
+
+<details>
+syntax: $onReaction[name]
+param: نام|text|الزامی|نامی که در فراخوانی $awaitReactions مطابق استفاده شده است
+</details>

@@ -1,0 +1,38 @@
+<dash>
+name: $not
+desc: Инвертирует проверку: true превращает в false, а false — в true.
+category: Управление потоком
+
+<block type="text" title="Как работает команда?">
+text: $not принимает одну проверку и возвращает противоположный результат. Передайте сравнение или условие, которое даёт true/false, и получите обратное значение.
+text: Удобно использовать внутри $if, когда нужно выполнить действие только в случае, если условие не выполняется.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку Commands
+item: Нажмите +, чтобы создать новую команду
+item: Дайте ей имя в поле Name
+item: Установите в поле Prefix значение !not
+item: Вставьте код ниже в редактор
+item: Нажмите Save
+</block>
+
+<block type="code" title="Синтаксис">
+text: $not[condition]
+</block>
+
+<block type="code" title="Пример для копирования">
+text: $if[$not[$isAdmin]]
+text: $sendMessage[У вас нет прав администратора.]
+text: $endif
+</block>
+
+<block type="callout" kind="note">
+text: Работает с любым выражением, которое возвращает true или false.
+</block>
+</dash>
+
+<details>
+syntax: $not[condition]
+param: condition|text|Required|Условие или проверка, результат которой нужно инвертировать
+</details>

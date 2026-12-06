@@ -1,0 +1,43 @@
+<dash>
+name: $addMessageReactions
+desc: F?gt einem Nachrichtenbeitrag anhand seiner Kanal- und Nachrichten-ID eine oder mehrere Emoji-Reaktionen hinzu.
+category: Komponenten
+
+<block type="text" title="Wie funktioniert der Befehl?">
+text: $addMessageReactions ruft eine Nachricht aus dem angegebenen Kanal ab und f?gt deine Emojis nacheinander hinzu. Da du die Kanal-ID und die Nachrichten-ID selbst angibst, kann er auch auf Nachrichten reagieren, die der Bot nicht gesendet hat, einschlie?lich Nachrichten in anderen Kan?len.
+text: Liste die Emojis nach den beiden IDs auf, getrennt durch Semikolons. Alles, was der Bot darin aufl?sen kann, wird zuerst eingesetzt.
+</block>
+
+<block type="list" title="So verwendest du es in der App">
+item: ?ffne den Tab Befehle
+item: Tippe auf +, um einen neuen Befehl zu erstellen
+item: Gib im Feld Name einen Namen ein
+item: Setze das Feld Pr?fix auf $addMessageReactions
+item: Schreibe dein Skript im Editor
+item: F?ge die Zeile unten dort ein, wo du sie brauchst
+item: Tippe auf Speichern
+</block>
+
+<block type="code" title="Syntax">
+text: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+</block>
+
+<block type="code" title="Kopierfertiges Beispiel">
+text: $addMessageReactions[$channelID; $messageID; 👍; ✨]
+</block>
+
+<block type="callout" kind="note">
+text: Der Bot ben?tigt im Zielkanal die Berechtigungen Kanal anzeigen, Nachrichtenverlauf lesen und Reaktionen hinzuf?gen. Er f?gt h?chstens 20 Emojis in einem einzigen Aufruf hinzu, mit einer kurzen Pause dazwischen.
+</block>
+
+<block type="callout" kind="warning">
+text: Beide IDs m?ssen reine Zahlen sein. Ein benutzerdefiniertes Emoji muss von einem Server stammen, auf dem sich der Bot befindet, sonst wird es ?bersprungen und gemeldet.
+</block>
+</dash>
+
+<details>
+syntax: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+param: channel_id|snowflake|Erforderlich|Der Kanal, der die Nachricht enth?lt
+param: message_id|snowflake|Erforderlich|Die ID der Nachricht, auf die reagiert werden soll
+param: emoji|text|Erforderlich|Ein oder mehrere Emojis, getrennt durch Semikolons
+</details>

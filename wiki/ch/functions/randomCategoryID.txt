@@ -1,0 +1,43 @@
+<dash>
+name: $randomCategoryID
+desc: 从服务器中随机选择一个类别并返回其 ID。
+category: 随机
+
+<block type="text" title="命令如何工作？">
+text: $randomCategoryID 会随机选择服务器中的一个类别，并以纯数字形式返回其 ID。单独使用时它会发布该数字；在行内使用时它会填入你输入的位置。
+text: 省略方括号以使用当前服务器，或传入服务器 ID 以从机器人所在的另一个服务器中选取。
+</block>
+
+<block type="list" title="如何在应用中使用">
+item: 打开命令选项卡
+item: 点按 + 创建新命令
+item: 在名称字段中为其命名
+item: 将前缀字段设为 $randomCategoryID
+item: 在编辑器中编写你的脚本
+item: 将下方行粘贴到你需要的任何位置
+item: 点按保存
+</block>
+
+<block type="code" title="语法">
+text: $randomCategoryID
+text: $randomCategoryID[(guild_id)]
+</block>
+
+<block type="code" title="可复制示例">
+text: Random category: $randomCategoryID
+text: $randomCategoryID[$guildID]
+</block>
+
+<block type="callout" kind="note">
+text: 不带 ID 时它使用当前服务器。在私信中不存在服务器，因此必须传入一个。
+</block>
+
+<block type="callout" kind="warning">
+text: 服务器必须至少有一个类别，并且给定的 ID 必须属于机器人所在的服务器。
+</block>
+</dash>
+
+<details>
+syntax: $randomCategoryID[(guild_id)]
+param: guild_id|snowflake|Optional|要从中选取的服务器。留空则使用当前服务器
+</details>

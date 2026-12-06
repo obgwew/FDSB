@@ -1,0 +1,42 @@
+<dash>
+name: $onReaction
+desc: Ejecuta tu script cuando alguien reacciona con un emoji esperado por $awaitReactions.
+category: Evento
+
+<block type="text" title="?C?mo funciona el evento?">
+text: Dale a un comando el campo Prefijo $onReaction[name] y la aplicaci?n lo marca como Evento por ti. Se ejecuta cuando la persona que inici? la espera reacciona al mensaje del bot con el emoji vinculado a ese nombre en $awaitReactions.
+text: Solo el usuario que ejecut? el comando puede activarlo, y una reacci?n agota toda la espera, as? que los dem?s emojis esperados dejan de funcionar.
+</block>
+
+<block type="list" title="C?mo usarlo en la aplicaci?n">
+item: Abre la pesta?a de comandos
+item: Toca + para crear un comando nuevo
+item: Ponle un nombre en el campo Nombre
+item: Establece el prefijo $onReaction[name] en el campo Prefijo
+item: La aplicaci?n lo marca como Evento por ti
+item: Pega el c?digo de abajo en el editor
+item: Toca Guardar
+</block>
+
+<block type="code" title="Sintaxis">
+text: #PREFIX:$onReaction[name]
+</block>
+
+<block type="code" title="Ejemplo listo para copiar">
+text: #PREFIX:$onReaction[yes]
+text:  sendMessage[You picked yes!]
+</block>
+
+<block type="callout" kind="note">
+text: El nombre debe coincidir con uno que usaste en $awaitReactions, y se ignoran las may?sculas y los espacios en ambos lados. Las esperas viven en memoria, as? que no sobreviven a un reinicio.
+</block>
+
+<block type="callout" kind="important">
+text: Dentro del script $authorID, $authorName y $mention son el usuario que reaccion?, $channelID y $guildID son donde ocurri? la reacci?n, $messageID es el mensaje reaccionado y $usedEmoji es el emoji usado. $message est? vac?o.
+</block>
+</dash>
+
+<details>
+syntax: $onReaction[name]
+param: name|text|Obligatorio|El nombre usado en la llamada $awaitReactions correspondiente
+</details>

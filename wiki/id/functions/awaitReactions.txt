@@ -1,0 +1,44 @@
+<dash>
+name: $awaitReactions
+desc: Menunggu orang yang menjalankan perintah bereaksi dengan salah satu emoji Anda, lalu menjalankan event yang cocok.
+category: Kontrol Alur
+
+<block type="text" title="Bagaimana cara kerja perintah?">
+text: $awaitReactions mengawasi pesan terakhir yang dikirim bot dan mendengarkan pengguna yang menjalankan perintah bereaksi padanya. Setiap emoji yang Anda daftarkan dikaitkan dengan sebuah nama, dan ketika emoji itu digunakan skrip yang baris pertamanya adalah `$onReaction[name]` akan dijalankan.
+text: Berikan sebuah nama dan sebuah emoji sebagai pasangan. Hanya orang yang menjalankan perintah yang dapat memicu tunggu ini, dan begitu satu emoji digunakan seluruh tunggu selesai, sehingga emoji lain berhenti bekerja.
+</block>
+
+<block type="list" title="Cara menggunakannya di aplikasi">
+item: Buka tab Perintah
+item: Ketuk + untuk membuat perintah baru
+item: Beri nama di kolom Nama
+item: Atur kolom Awalan ke $awaitReactions
+item: Tulis skrip Anda di editor
+item: Tempel baris di bawah di mana pun Anda perlu
+item: Buat event $onReaction yang cocok
+item: Ketuk Simpan
+</block>
+
+<block type="code" title="Sintaks">
+text: $awaitReactions[name1; emoji1; name2; emoji2; ...]
+</block>
+
+<block type="code" title="Contoh siap salin">
+text: $sendMessage[Yes ✅ or No ❌?]
+text: $awaitReactions[yes; ✅; no; ❌]
+</block>
+
+<block type="callout" kind="note">
+text: Bot harus sudah mengirim pesan dalam eksekusi ini, karena itulah pesan yang diawasi. Tunggu disimpan di memori, jadi hilang saat bot dimulai ulang.
+</block>
+
+<block type="callout" kind="warning">
+text: Setiap emoji harus valid dan hanya digunakan sekali dalam daftar. Nama adalah yang dicocokkan event $onReaction, dan huruf besar/kecil diabaikan.
+</block>
+</dash>
+
+<details>
+syntax: $awaitReactions[name1; emoji1; name2; emoji2; ...]
+param: name|text|Wajib|Nama yang didengarkan event $onReaction yang cocok
+param: emoji|text|Wajib|Emoji yang memicu nama ini
+</details>

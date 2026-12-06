@@ -6,6 +6,7 @@
 
 import os
 import json
+import asyncio
 import base64
 import shutil
 import threading
@@ -16,10 +17,10 @@ import flet as ft
 from main_app.settings_bot import BotSettingsTab
 from main_app.settings_app import get_current_lang, is_mobile
 from main_app.load.token_vault import TokenVault
-from main_app.commands_view import BotCommandsTab
+from main_app.commands_view import BotCommandsTab, register_nav_control
 from main_app.langs._translations import Translations
 from main_app.theme.theme_engine import ThemeEngine
-from main_app.variables_view import BotVariablesTab
+from main_app.variables_view import BotVariablesTab, register_nav_control as register_vars_nav_control
 from main_app.wiki_view import BotWikiTab
 from main_app.load.motion import SlideStack, SwipeController
 
@@ -34,7 +35,49 @@ def _t(key: str) -> str:
     return Translations.get(key, get_current_lang())
 
 
+def _tr(key: str, fallback: str) -> str:
+    """Like _t, but falls back to `fallback` (English) when the key is missing
+    in the current language file, so a language that has not been updated yet
+    never shows a raw key."""
+    try:
+        value = _t(key)
+    except Exception:
+        return fallback
+    return fallback if (not value or value == key) else value
+
+
 _CORE_ERR = {'msg': ''}
+
+# Ids of bots whose token is gone from the secure storage (the app data came
+# back after a reinstall) and whose owner has not been told yet. FDSB.py fills
+# it at start-up; the dashboard removes an id the moment it shows the notice,
+# which also makes the yellow badge on the bots list disappear for good.
+TOKEN_NOTICE = {'missing': set()}
+
+
+def token_notice_seen(bot_dir: str) -> bool:
+    """Blocking. True when the user was already told about this bot."""
+    try:
+        with open(os.path.join(bot_dir, 'bot_files', 'config.json'), 'r', encoding='utf-8') as f:
+            return bool(json.load(f).get('token_notice_ack'))
+    except Exception:
+        return False
+
+
+def mark_token_notice_seen(bot_dir: str):
+    bot_id = os.path.basename(os.path.normpath(bot_dir))
+    TOKEN_NOTICE['missing'].discard(bot_id)
+    path = os.path.join(bot_dir, 'bot_files', 'config.json')
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            cfg = json.load(f)
+        cfg['token_notice_ack'] = True
+        tmp = path + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(cfg, f, ensure_ascii=False, indent=2)
+        os.replace(tmp, path)
+    except Exception as e:
+        print(f'[Dashboard] could not save token notice flag: {e}')
 
 def _run_bg(page: ft.Page, fn, *args):
     runner = getattr(page, 'run_thread', None)
@@ -475,6 +518,30 @@ class BotMainTab:
             visible=False,
         )
 
+        self._token_banner_text = ft.Text(
+            _tr('token_archived_banner',
+                'This bot was archived in your storage before. '
+                'Please re-enter the token to be able to use it.'),
+            size=12,
+            color=_c('warning'),
+            expand=True,
+        )
+        self._token_banner = ft.Container(
+            content=ft.Row(
+                [
+                    ft.Icon(ft.Icons.WARNING_AMBER_ROUNDED, size=20, color=_c('warning')),
+                    self._token_banner_text,
+                ],
+                spacing=10,
+                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            ),
+            bgcolor=ft.Colors.with_opacity(0.12, _c('warning')),
+            border=_border_all(1.5, _c('warning')),
+            border_radius=12,
+            padding=ft.Padding(left=14, top=10, right=14, bottom=10),
+            visible=False,
+        )
+
         self._toggle_icon      = ft.Icon(ft.Icons.PLAY_ARROW_ROUNDED, color='#FFFFFF', size=20)
         self._toggle_icon_slot = ft.Container(content=self._toggle_icon,
                                                alignment=ft.Alignment(0, 0))
@@ -905,6 +972,9 @@ class BotMainTab:
         )
         self._intents_warn_text.color = get('warning')
         self._open_dev_portal_btn.bgcolor = get('warning')
+        self._token_banner.bgcolor = ft.Colors.with_opacity(0.12, get('warning'))
+        self._token_banner.border  = _border_all(1.5, get('warning'))
+        self._token_banner_text.color = get('warning')
         self._set_online_state(self._server_online)
         self._page.update()
 
@@ -937,6 +1007,7 @@ class BotMainTab:
                         horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
                     ),
                     self._status_row,
+                    self._token_banner,
                     self._intents_warning_card,
                     ft.Divider(color=_c('divider')),
                     ft.Text(_t('whats_new'), size=15,
@@ -991,7 +1062,31 @@ class BotMainTab:
             self._fetch_guild_count(apply=True)
         self._news_text.value = _read_new_txt()
 
+        self._maybe_show_token_banner(bot_data)
         self._check_privileged_intents_bg()
+
+    def _maybe_show_token_banner(self, bot_data: dict):
+        """Once per archived bot: show the yellow notice for a few seconds, then
+        remember that the user was told (the badge on the bots list goes too)."""
+        bot_dir = bot_data.get('bot_dir', '')
+        if not bot_dir:
+            return
+        if TokenVault.bot_id_from_dir(bot_dir) not in TOKEN_NOTICE['missing']:
+            return
+        mark_token_notice_seen(bot_dir)
+        self._token_banner.visible = True
+        try:
+            self._page.run_task(self._hide_token_banner)
+        except Exception as ex:
+            print(f'[Dashboard] token banner timer failed: {ex}')
+
+    async def _hide_token_banner(self):
+        await asyncio.sleep(10)
+        self._token_banner.visible = False
+        try:
+            self._page.update()
+        except Exception:
+            pass
 
     def _show_change_avatar_dialog(self, _):
         if not self._bot_data.get('bot_dir'):
@@ -1153,7 +1248,8 @@ class BotMainTab:
 # ══════════════════════════════════════════════════════════════════════════════
 
 class BotDashboardScreen:
-    def __init__(self, page: ft.Page, bot_dir: str = '', on_back=None):
+    def __init__(self, page: ft.Page, bot_dir: str = '', on_back=None,
+                 bots_provider=None, on_switch_bot=None):
         self._page    = page
         self._on_back = on_back
         self._active  = 'main'
@@ -1161,6 +1257,13 @@ class BotDashboardScreen:
         self._bot_dir = bot_dir
         self._tab_containers: dict[str, ft.Container] = {}
 
+        # bot switcher: the owner of the screen supplies the list of bots and
+        # what "switch to this bot" means (see FDSB.py -> _show_dashboard)
+        self._bots_provider = bots_provider
+        self._on_switch_bot = on_switch_bot
+
+        # centre title of the header (shown on every tab except "main", where
+        # the bot switcher takes its place)
         self._title_text = ft.Text(
             '', size=16, weight=ft.FontWeight.BOLD,
             color=_c('text'),
@@ -1179,6 +1282,39 @@ class BotDashboardScreen:
             visible=True,
         )
 
+        # ── bot switcher: round avatar button (header, right side) ──────────
+        self._sw_avatar = ft.Container(
+            width=38, height=38, border_radius=19,
+            left=0, top=0,
+            alignment=ft.Alignment(0, 0),
+            clip_behavior=ft.ClipBehavior.HARD_EDGE,
+            border=_border_all(2, _c('accent')),
+        )
+        self._sw_badge_icon = ft.Icon(ft.Icons.SWAP_HORIZ_ROUNDED, size=11,
+                                      color='#FFFFFF')
+        self._sw_badge = ft.Container(
+            content=self._sw_badge_icon,
+            width=17, height=17, border_radius=9,
+            right=0, bottom=0,
+            bgcolor=_c('accent'),
+            alignment=ft.Alignment(0, 0),
+            border=_border_all(1.5, _c('card_bg')),
+        )
+        self._switcher = ft.Container(
+            content=ft.Stack([self._sw_avatar, self._sw_badge],
+                             width=42, height=42),
+            width=42, height=42, border_radius=21,
+            ink=True,
+            on_click=self._open_switcher,
+            tooltip=_tr('switch_bot_title', 'Switch bot'),
+        )
+
+        self._title_box = ft.Container(
+            content=self._title_text,
+            alignment=ft.Alignment(0, 0),
+            padding=ft.Padding(left=48, right=48, top=0, bottom=0),
+        )
+
         self._tab_views: dict = {}
         self._tab_ids = [t[0] for t in _TABS]
 
@@ -1191,17 +1327,160 @@ class BotDashboardScreen:
         )
 
         self._nav_bar = self._build_nav()
+        register_nav_control(self._nav_bar)     # lets the tabs hide it while the keyboard is up
+        register_vars_nav_control(self._nav_bar)
 
         if bot_dir:
             self.load_bot(bot_dir)
         else:
             self._update_title()
+        self._refresh_switcher()
+        self._apply_header_mode()
 
         ThemeEngine.subscribe(self._on_theme)
+
+    def _apply_header_mode(self):
+        """The tab title is always shown; the round bot switcher only on main."""
+        self._switcher.visible = (self._active == 'main')
+        self._title_box.visible = True
 
     def _update_title(self):
         title_key = _TAB_TITLE_KEYS.get(self._active, 'tab_main')
         self._title_text.value = _t(title_key)
+
+    # ── bot switcher ─────────────────────────────────────────────────────────
+
+    @staticmethod
+    def _bot_avatar(img_path: str, size: int) -> ft.Control:
+        """Round avatar for the switcher pill / list (placeholder icon if none)."""
+        if img_path and os.path.isfile(img_path):
+            return ft.Image(src=img_path, width=size, height=size,
+                            fit=ft.BoxFit.COVER)
+        return ft.Icon(ft.Icons.SMART_TOY_ROUNDED, size=int(size * 0.55),
+                       color=_c('text_dim'))
+
+    def _refresh_switcher(self):
+        """Re-read the bot's name / avatar (they can change from the settings tab)."""
+        cfg  = self._read_bot_data() if self._bot_dir else {}
+        name = (cfg.get('name') or '').strip() or _t('default_bot_name')
+
+        self._sw_avatar.content = self._bot_avatar(cfg.get('image', ''), 34)
+        self._sw_avatar.bgcolor = _c('card_border')
+        self._switcher.tooltip  = f"{_tr('switch_bot_title', 'Switch bot')}: {name}"
+
+    def _open_switcher(self, _):
+        provider = self._bots_provider
+        if not callable(provider) or not callable(self._on_switch_bot):
+            return
+        try:
+            bots = list(provider())
+        except Exception as ex:
+            print(f'[Dashboard] could not list bots: {ex}')
+            return
+        if not bots:
+            return
+
+        self._refresh_switcher()
+
+        def _same(path: str) -> bool:
+            if not path or not self._bot_dir:
+                return False
+            return (os.path.normcase(os.path.abspath(path))
+                    == os.path.normcase(os.path.abspath(self._bot_dir)))
+
+        def _make_row(bot: dict) -> ft.Control:
+            is_cur = _same(bot.get('_dir', ''))
+            name   = (bot.get('name') or '').strip() or _t('default_bot_name')
+
+            avatar = ft.Container(
+                content=self._bot_avatar(bot.get('image', ''), 38),
+                width=38, height=38, border_radius=19,
+                bgcolor=_c('card_border'),
+                alignment=ft.Alignment(0, 0),
+                clip_behavior=ft.ClipBehavior.HARD_EDGE,
+            )
+            if is_cur:
+                trailing = ft.Icon(ft.Icons.CHECK_CIRCLE_ROUNDED, size=20,
+                                   color=_c('accent'))
+            else:
+                trailing = ft.Icon(ft.Icons.ARROW_FORWARD_IOS_ROUNDED, size=14,
+                                   color=_c('text_dim'))
+
+            def _pick(_, b=bot, cur=is_cur):
+                self._page.pop_dialog()
+                if not cur:
+                    self._switch_to(b)
+
+            return ft.Container(
+                content=ft.Row(
+                    [
+                        avatar,
+                        ft.Text(name, size=14, weight=ft.FontWeight.BOLD,
+                                color=_c('text'), expand=True,
+                                no_wrap=True, max_lines=1,
+                                overflow=ft.TextOverflow.ELLIPSIS),
+                        trailing,
+                    ],
+                    spacing=12,
+                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                ),
+                padding=ft.Padding(left=12, top=9, right=12, bottom=9),
+                bgcolor=(ft.Colors.with_opacity(0.10, _c('accent'))
+                         if is_cur else _c('card_bg')),
+                border=_border_all(1.5 if is_cur else 1,
+                                   _c('accent') if is_cur else _c('card_border')),
+                border_radius=12,
+                ink=True,
+                on_click=_pick,
+            )
+
+        items = [_make_row(b) for b in bots]
+        if len(bots) == 1:
+            items.append(ft.Text(
+                _tr('switch_bot_only_one', 'You only have one bot for now.'),
+                size=12, color=_c('text_dim'), text_align=ft.TextAlign.CENTER,
+            ))
+
+        height = min(len(bots) * 64 + (30 if len(bots) == 1 else 0), 360)
+
+        def _close(_):
+            self._page.pop_dialog()
+
+        dlg = ft.AlertDialog(
+            modal=False,
+            bgcolor=_c('popup_bg'),
+            shape=ft.RoundedRectangleBorder(radius=16),
+            title=ft.Text(
+                _tr('switch_bot_title', 'Switch bot'),
+                weight=ft.FontWeight.BOLD, color=_c('text'), size=16,
+            ),
+            content=ft.Container(
+                content=ft.Column(items, spacing=8, scroll=ft.ScrollMode.AUTO),
+                width=320, height=height,
+            ),
+            actions=[
+                ft.TextButton(
+                    content=ft.Text(_t('cancel'), color=_c('text_dim')),
+                    on_click=_close,
+                ),
+            ],
+            actions_alignment=ft.MainAxisAlignment.END,
+        )
+        self._page.show_dialog(dlg)
+
+    def _switch_to(self, bot: dict):
+        def _go():
+            try:
+                self._on_switch_bot(bot)
+            except Exception as ex:
+                print(f'[Dashboard] switch bot failed: {ex}')
+
+        # same unsaved-changes guard that tab switching uses
+        guard = getattr(self._tab_views.get(self._active), 'guard_tab_change', None)
+        if callable(guard):
+            guard(_go, lambda: None)
+        else:
+            _go()
 
     def _go_to_wiki_events(self):
         origin = self._active
@@ -1230,6 +1509,10 @@ class BotDashboardScreen:
     def _on_theme(self, data: dict):
         get = lambda k: data.get(k, '#888888')
         self._title_text.color        = get('text')
+        self._sw_avatar.bgcolor       = get('card_border')
+        self._sw_avatar.border        = _border_all(2, get('accent'))
+        self._sw_badge.bgcolor        = get('accent')
+        self._sw_badge.border         = _border_all(1.5, get('card_bg'))
         self._back_btn.bgcolor        = get('accent')
         self._nav_bar.bgcolor         = get('nav_bg')
         self._nav_bar.indicator_color = get('nav_active')
@@ -1238,6 +1521,7 @@ class BotDashboardScreen:
             self._header.border       = ft.Border(bottom=ft.BorderSide(1, get('divider')))
 
         self._update_title()
+        self._refresh_switcher()
         self._nav_bar.destinations = self._build_destinations()
         self._page.update()
 
@@ -1303,6 +1587,7 @@ class BotDashboardScreen:
         self._dispose_tabs()
 
         self._update_title()
+        self._refresh_switcher()
 
         if update_nav:
             self._nav_bar.destinations = self._build_destinations()
@@ -1321,10 +1606,13 @@ class BotDashboardScreen:
         self._header = ft.Container(
             content=ft.Stack(
                 controls=[
+                    self._title_box,
                     ft.Container(
-                        content=self._title_text,
-                        alignment=ft.Alignment(0, 0),
-                        padding=ft.Padding(left=48, right=48, top=0, bottom=0),
+                        content=self._switcher,
+                        alignment=ft.Alignment(1, 0),
+                        right=0,
+                        top=0,
+                        bottom=0,
                     ),
                     ft.Container(
                         content=self._back_btn,
@@ -1338,7 +1626,7 @@ class BotDashboardScreen:
             bgcolor=_c('card_bg'),
             border=ft.Border(bottom=ft.BorderSide(1, _c('divider'))),
             padding=ft.Padding(left=14, top=6, right=14, bottom=6),
-            height=52,
+            height=56,
             shadow=_soft_shadow(blur=10, dy=2, opacity=0.06),
         )
 
@@ -1411,6 +1699,8 @@ class BotDashboardScreen:
         self._nav_bar.selected_index = self._tab_ids.index(tab_id)
         self._back_btn.visible       = (tab_id == 'main')
         self._update_title()
+        self._refresh_switcher()
+        self._apply_header_mode()
         if prev != tab_id:
             self._notify(prev, 'on_hide')
             self._notify(tab_id, 'on_show')

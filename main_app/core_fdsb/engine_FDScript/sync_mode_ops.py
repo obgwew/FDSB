@@ -5,7 +5,7 @@
 
 import discord
 
-print(f"[sync_mode_ops] loaded: {__file__} | syncMode single-message build 3")
+print(f"[sync_mode_ops] loaded: {__file__} | syncMode single-message build 4 + shared view")
 
 
 def _given(value) -> bool:
@@ -27,19 +27,41 @@ def sync_add_text(ctx, text: str, line_no: int | None = None) -> None:
     ctx._sync_used = True
 
 
+def _row_of(item) -> int:
+    row = getattr(item, "row", None)
+    if row is None:
+        row = getattr(item, "_rendered_row", None)
+    return row if row is not None else 0
+
+
 def sync_merge_view(ctx, view) -> None:
     if not _given(view) or not getattr(view, "children", None):
         return
     base = ctx._sync_view
     if base is None or base is view:
         ctx._sync_view = view
+        ctx._sync_used = True
         return
+
+    base_rows = [_row_of(i) for i in base.children]
+    next_row = (max(base_rows) + 1) if base_rows else 0
+
+    groups: dict[int, list] = {}
     for item in list(view.children):
-        try:
-            view.remove_item(item)
-            base.add_item(item)
-        except Exception as e:
-            ctx.log_event(f"warning: syncMode could not merge a component: {e}")
+        groups.setdefault(_row_of(item), []).append(item)
+
+    for old_row in sorted(groups):
+        if next_row >= 5:
+            ctx.log_event(f"warning: syncMode has no room left — {len(groups[old_row])} component(s) dropped")
+            continue
+        for item in groups[old_row]:
+            try:
+                view.remove_item(item)
+                item.row = next_row
+                base.add_item(item)
+            except Exception as e:
+                ctx.log_event(f"warning: syncMode could not merge a component: {e}")
+        next_row += 1
     ctx._sync_used = True
 
 
@@ -99,9 +121,15 @@ class _SyncCollector:
 class SyncModeMixin:
     _SYNC_TIMERS = ("wait", "replyIn")
 
+    _SYNC_FLUSH_FIRST = ("addBotReactions",)
+    _SYNC_RAW = ("addUserReactions",)
+
     async def _flush_sync_batch(self, ctx) -> None:
         pending_embed = any(b.is_set() for b in ctx.embed_builders.values())
-        pending_view = bool(ctx.view and getattr(ctx.view, "children", None))
+        pending_view = any(
+            v is not None and getattr(v, "children", None)
+            for v in (ctx.view, ctx._sync_view)
+        )
         if not (ctx._sync_used or pending_embed or pending_view):
             return
         ctx._sync_flushing = True

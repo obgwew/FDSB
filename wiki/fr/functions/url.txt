@@ -1,0 +1,43 @@
+<dash>
+name: $url
+desc: Encode du texte pour une URL ou d?code du texte encod? en URL.
+category: Utilitaires de texte
+
+<block type="text" title="Comment fonctionne la commande ?">
+text: $url transforme du texte en une forme s?re pour une URL, ou le fait revenir ? l'?tat normal. Choisissez encode pour ?chapper les espaces et les caract?res sp?ciaux afin que le texte puisse figurer dans un lien, ou decode pour relire une cha?ne encod?e en URL comme du texte normal.
+text: Le premier argument est le mode, qui doit ?tre encode ou decode. Tout ce qui suit le premier point-virgule est trait? comme le texte et est d'abord r?solu.
+</block>
+
+<block type="list" title="Comment l'utiliser dans l'application">
+item: Ouvrez l'onglet Commandes
+item: Appuyez sur + pour cr?er une nouvelle commande
+item: Donnez-lui un nom dans le champ Nom
+item: D?finissez le champ Pr?fixe sur $url
+item: ?crivez votre script dans l'?diteur
+item: Collez la ligne ci-dessous l? o? vous en avez besoin
+item: Appuyez sur Enregistrer
+</block>
+
+<block type="code" title="Syntaxe">
+text: $url[mode; text]
+</block>
+
+<block type="code" title="Exemple pr?t ? copier">
+text: $url[encode; Hello world!!]
+text: $url[decode; Hello+world%21%21]
+</block>
+
+<block type="callout" kind="note">
+text: encode donne une forme s?re ? l'int?rieur d'une cha?ne de requ?te, o? un espace devient un signe plus. Utilisez-le avant d'ins?rer du texte utilisateur dans une URL $httpGet ou $httpPost.
+</block>
+
+<block type="callout" kind="warning">
+text: Le mode doit ?tre encode ou decode, sinon vous obtenez une erreur. D?coder un texte qui n'est pas un encodage URL valide peut donner un r?sultat inattendu.
+</block>
+</dash>
+
+<details>
+syntax: $url[mode; text]
+param: mode|text|Requis|Soit encode, soit decode
+param: text|text|Requis|Le texte ? convertir. Les valeurs qu'il contient sont d'abord r?solues
+</details>

@@ -1,0 +1,45 @@
+<dash>
+name: $editEmbedIn
+desc: Belirlenen süre bekler, sonra botun gönderdiği son mesajdaki embed'i düzenler.
+category: Embed Oluşturucu
+
+<block type="text" title="Komut nasıl çalışır?">
+text: Bu, $editEmbed gibi çalışır; ancak mesaj ID'si vermeniz gerekmez. Bot, mevcut kanalda gönderdiği son mesajı alır, belirtilen süre kadar bekler ve ardından embed'ini günceller.
+text: Süre 5s, 1m veya 2h gibi bir sayı ve birimle yazılır. Boş bırakılan bölümler değişmez. Mesaj bot tarafından gönderilmiş olmalı ve bir embed içermelidir.
+</block>
+
+<block type="list" title="Uygulamada nasıl kullanılır">
+item: Commands sekmesini açın
+item: Yeni bir komut başlatmak için + simgesine dokunun
+item: Name alanına bir ad verin
+item: Prefix alanını !editEmbedIn olarak ayarlayın
+item: Aşağıdaki kodu düzenleyiciye yapıştırın
+item: Save düğmesine dokunun
+</block>
+
+<block type="code" title="Sözdizimi">
+text: $editEmbedIn[time; (title); (description); (footer); (color)]
+</block>
+
+<block type="code" title="Kopyalanmaya hazır örnek">
+text: $sendEmbedMessage[Yükleniyor...;;;;;;]
+text: $editEmbedIn[5s; Bitti; İşlem tamamlandı;; #00FF00]
+</block>
+
+<block type="callout" kind="note">
+text: "Yükleniyor → sonuç" efekti için kullanışlıdır. Bot bu kanalda henüz bir şey göndermediyse düzenlenecek mesaj olmaz.
+</block>
+
+<block type="callout" kind="warning">
+text: Gecikme yalnızca bot çevrimiçiyken çalışır. Süre dolmadan bot yeniden başlarsa, ertelenmiş düzenleme gerçekleşmez.
+</block>
+</dash>
+
+<details>
+syntax: $editEmbedIn[time; (title); (description); (footer); (color)]
+param: time|duration|Required|Düzenlemeden önce ne kadar bekleneceği, örn. 5s, 1m, 2h
+param: title|text|Optional|Yeni başlık; eskiyi korumak için boş bırakın
+param: description|text|Optional|Yeni gövde metni; eskiyi korumak için boş bırakın
+param: footer|text|Optional|Yeni alt bilgi satırı; eskiyi korumak için boş bırakın
+param: color|text|Optional|#FF5733 gibi bir hex değeri veya adlandırılmış renk
+</details>

@@ -1,0 +1,39 @@
+<dash>
+name: $randomMention
+desc: Wybiera losowego cz?onka serwera i zwraca jego wzmiank?.
+category: Losowo??
+
+<block type="text" title="Jak dzia?a ta komenda?">
+text: $randomMention losowo wybiera jednego cz?onka bie??cego serwera i zwraca prawdziw? wzmiank?, kt?ra go pinguje. U?yta samodzielnie wysy?a wzmiank?; w linii warto?? jest wstawiana wsz?dzie tam, gdzie j? wpisano.
+</block>
+
+<block type="list" title="Jak u?y? tego w aplikacji">
+item: Otw?rz kart? Komendy
+item: Stuknij +, aby utworzy? now? komend?
+item: Nadaj jej nazw? w polu Nazwa
+item: Ustaw pole Prefiks na $randomMention
+item: Napisz sw?j skrypt w edytorze
+item: Wklej poni?sz? lini? tam, gdzie jej potrzebujesz
+item: Stuknij Zapisz
+</block>
+
+<block type="code" title="Sk?adnia">
+text: $randomMention
+</block>
+
+<block type="code" title="Przyk?ad gotowy do skopiowania">
+text: Spotlight: $randomMention
+</block>
+
+<block type="callout" kind="note">
+text: Dzia?a tylko wewn?trz serwera. Lista cz?onk?w musi by? w pami?ci podr?cznej, wi?c intencja Server Members powinna by? w??czona.
+</block>
+
+<block type="callout" kind="warning">
+text: Wzmianka naprawd? pinguje cz?onka. U?ywaj jej tam, gdzie ping jest mile widziany.
+</block>
+</dash>
+
+<details>
+syntax: $randomMention
+</details>

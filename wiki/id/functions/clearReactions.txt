@@ -1,0 +1,43 @@
+<dash>
+name: $clearReactions
+desc: Menghapus satu reaksi emoji atau semua reaksi dari sebuah pesan.
+category: Komponen
+
+<block type="text" title="Bagaimana cara kerja perintah?">
+text: $clearReactions mengambil sebuah pesan berdasarkan ID kanal dan ID pesannya lalu menghapus reaksi darinya. Berikan satu emoji untuk menghapus hanya itu, atau kata !all untuk menghapus semua reaksi sekaligus.
+</block>
+
+<block type="list" title="Cara menggunakannya di aplikasi">
+item: Buka tab Perintah
+item: Ketuk + untuk membuat perintah baru
+item: Beri nama di kolom Nama
+item: Atur kolom Awalan ke $clearReactions
+item: Tulis skrip Anda di editor
+item: Tempel baris di bawah di mana pun Anda perlu
+item: Ketuk Simpan
+</block>
+
+<block type="code" title="Sintaks">
+text: $clearReactions[channel_id; message_id; emoji/!all]
+</block>
+
+<block type="code" title="Contoh siap salin">
+text: $clearReactions[$channelID; $messageID; ✅]
+text: $clearReactions[$channelID; $messageID; !all]
+</block>
+
+<block type="callout" kind="note">
+text: Gunakan !all untuk menghapus semua reaksi, atau satu emoji untuk menghapus hanya itu. Bot memerlukan Lihat Kanal, Baca Riwayat Pesan, dan Kelola Pesan.
+</block>
+
+<block type="callout" kind="warning">
+text: Kedua ID harus berupa angka biasa. Menghapus reaksi yang tidak ada pada pesan akan mengembalikan error.
+</block>
+</dash>
+
+<details>
+syntax: $clearReactions[channel_id; message_id; emoji/!all]
+param: channel_id|snowflake|Wajib|Kanal yang berisi pesan
+param: message_id|snowflake|Wajib|ID pesan yang akan dibersihkan
+param: emoji|text|Wajib|Emoji yang akan dihapus, atau !all untuk menghapus semuanya
+</details>

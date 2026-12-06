@@ -1,0 +1,44 @@
+<dash>
+name: $awaitReactions
+desc: Waits for the person who ran the command to react with one of your emojis, then runs a matching event.
+category: Flow Control
+
+<block type="text" title="How does the command work?">
+text: $awaitReactions watches the last message the bot sent and listens for the user who ran the command to react to it. Each emoji you list is linked to a name, and when that emoji is used the script whose first line is `$onReaction[name]` runs.
+text: Pass a name and an emoji as a pair. Only the person who ran the command can trigger the wait, and once one emoji is used the whole wait is finished, so the other emojis stop working.
+</block>
+
+<block type="list" title="How to use it in the app">
+item: Open the Commands tab
+item: Tap + to start a new command
+item: Give it a name in the Name field
+item: Set the Prefix field to $awaitReactions
+item: Write your script in the editor
+item: Paste the line below wherever you need it
+item: Create the matching $onReaction event
+item: Tap Save
+</block>
+
+<block type="code" title="Syntax">
+text: $awaitReactions[name1; emoji1; name2; emoji2; ...]
+</block>
+
+<block type="code" title="Ready-to-copy Example">
+text: $sendMessage[Yes ✅ or No ❌?]
+text: $awaitReactions[yes; ✅; no; ❌]
+</block>
+
+<block type="callout" kind="note">
+text: The bot must already have sent a message in this run, because that is the message being watched. Waits are kept in memory, so they are lost when the bot restarts.
+</block>
+
+<block type="callout" kind="warning">
+text: Each emoji must be valid and used only once in the list. The name is what the $onReaction event matches, and capitals are ignored.
+</block>
+</dash>
+
+<details>
+syntax: $awaitReactions[name1; emoji1; name2; emoji2; ...]
+param: name|text|Required|The name the matching $onReaction event listens for
+param: emoji|text|Required|The emoji that triggers this name
+</details>

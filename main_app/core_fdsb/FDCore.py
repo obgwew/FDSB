@@ -194,6 +194,9 @@ class ExecutionContext(ResolverMixin, InlineCmdsMixin, MathOpsMixin):
         self.dm_target: discord.User | discord.Member | None = None
         self._channel_override: discord.abc.Messageable | None = None
         self.current_line_no: int | None = None
+        self.current_col: int | None = None
+        self.script_lines: list[str] = []
+        self._command_origin: tuple | None = None
         self._resolve_root_text: str = ''
         self.text_buffer = ""
         self._pending_inline_actions = []
@@ -368,37 +371,50 @@ class ExecutionContext(ResolverMixin, InlineCmdsMixin, MathOpsMixin):
         return NormalChannelWrapper(self.message.channel, self)
 
     def use_message_reply(self) -> bool:
-        """True when output must go through message.reply() ($reply mode).
-        Under $ephemeral inside an interaction a message reply can't be hidden,
-        so the (ephemeral-aware) interaction wrapper is used instead."""
         if not getattr(self, 'is_global_reply', False):
             return False
         return not (self.ephemeral and self.interaction is not None)
 
-    def set_line(self, line_no: int | None):
+    def set_line(self, line_no: int | None, col: int | None = None):
         self.current_line_no = line_no
+        self.current_col = col
+
+    def source_line(self, line_no: int | None) -> str | None:
+        if line_no is None:
+            return None
+        lines = self.script_lines or []
+        if 1 <= line_no <= len(lines):
+            return lines[line_no - 1]
+        return None
+
+    def locate_error(self, err: _FDError) -> _FDError:
+        line = err.line if err.line is not None else self.current_line_no
+        col = err.col
+        if col is None and line == self.current_line_no:
+            col = self.current_col
+        source_line = err.source_line
+        if source_line is None:
+            source_line = self.source_line(line)
+        return err.set_location(line, col, source_line)
 
     def _abort_with_error(self, err: _FDError, pos: int | None = None):
         line_no = self.current_line_no
-        col = None
+        col = self.current_col
 
         if pos is not None:
             root = self._resolve_root_text or ''
             extra_lines = root.count('\n', 0, pos)
             last_nl = root.rfind('\n', 0, pos)
-            col = pos - last_nl - 1 if last_nl != -1 else pos
+            inline_col = pos - last_nl
             if line_no is not None:
                 line_no = line_no + extra_lines
+            if extra_lines == 0 and col is not None:
+                col = col + inline_col - 1
+            else:
+                col = inline_col
 
-        loc_parts = []
-        if line_no is not None:
-            loc_parts.append(f"Line {line_no}")
-        if col is not None:
-            loc_parts.append(f"Col {col + 1}")
-        if loc_parts:
-            err.msg = f"[{', '.join(loc_parts)}] {err.msg}"
-
-        self.log_event(f"Aborted: {err.msg}")
+        err.set_location(line_no, col, self.source_line(line_no))
+        self.log_event(f"Aborted: {err.formatted()}")
         ch = self.message.channel if getattr(self, "message", None) else None
 
         async def _bg_send():
@@ -411,6 +427,6 @@ class ExecutionContext(ResolverMixin, InlineCmdsMixin, MathOpsMixin):
             loop = asyncio.get_running_loop()
             loop.create_task(_bg_send())
         except RuntimeError:
-            print(f"[FDScript Console Error] {err._category}: {err.msg}")
+            print(f"[FDScript Console Error] {err._category}: {err.formatted()}")
 
         raise FDAbortScript()

@@ -6,17 +6,18 @@
 
 KNOWN_COMMANDS: set[str] = {
     # a
-    "addBotReactions", "addButton", "addSelectMenuOption", "addTimestamp", "addUserReactions",
+    "addBotReactions", "addButton", "addMessageReactions", "addSelectMenuOption", "addTimestamp", "addUserReactions",
     "and", "author", "authorAvatar", "authorIcon", "authorID",
-    "authorName", "authorServerAvatar", "authorURL", "awaitInput",
+    "authorName", "authorServerAvatar", "authorURL", "awaitInput", "awaitReactions",
     # b
     "ban", "blackListRoles", "blackListServer", "blackListUsers", "boostCount",
     "boostLevel", "botID", "botLeave", "botName", "break",
+    "botTyping",
     # c
     "call", "ceil", "changeUsername", "channelExists", "channelID",
-    "channelName", "channelType", "charCount", "checkContains", "clear",
-    "clientTyping", "cloneChannel", "cloneRole", "color", "cooldown",
-    "createChannel", "createRole", "cropText", "customID",
+    "channelName", "channelType", "charCount", "checkContains", "clear", "clearReactions",
+    "cloneChannel", "cloneRole", "color", "cooldown","createChannel",
+    "createRole", "cropText", "customID",
     # d
     "day", "deleteChannels", "deletecommand", "deleteIn", "deleteRole",
     "description", "displayName", "div", "dm",
@@ -44,7 +45,7 @@ KNOWN_COMMANDS: set[str] = {
     # k
     "kick",
     # l
-    "lastBotMessageID", "lastUserMessageID", "lineCount", "log",
+    "lastBotMessageID", "lastUserMessageID", "lineCount", "log", "lastPinTimestamp",
     # m
     "math", "membersCount", "mention", "mentioned", "message", "messageID",
     "minute", "mod", "modifyChannel", "modifyRolePerms", "month",
@@ -55,9 +56,10 @@ KNOWN_COMMANDS: set[str] = {
     "onlyAdmin", "onlyBotPerms", "onlyFor", "onlyIf", "onlyIn",
     "onlyNSFW", "onlyUserPerms", "or",
     # p
-    "ping", "power",
+    "ping", "power", "pinMessage",
     # r
-    "randomint", "randomRoleID", "randomRoleMention", "randomstr", "randomUserID",
+    "randomCategoryID", "randomChannelID", "randomGuildID", "randomint", "randomMention",
+    "randomRoleID", "randomRoleMention", "randomstr", "randomUser", "randomUserID",
     "removeAllComponents", "removeButtons", "removeComponent", "removeLinks", "removeSplitOutElement",
     "repeatMessage", "replaceRegex", "replaceText", "reply", "replyIn",
     "resetGuildVar", "resetUserVar", "return", "returnBotGuildsID", "returnGetReactions", "returnGuildBansID",
@@ -72,8 +74,8 @@ KNOWN_COMMANDS: set[str] = {
     "textCount", "thumbnail", "time", "timeout", "title", "toLowercase",
     "toUppercase", "tts",
     # u
-    "unban", "untimeout", "uptime", "useChannel", "userBanner",
-    "userBannerColor", "userLeaderboard",
+    "unban", "untimeout", "uptime", "useChannel", "usedEmoji", "userBanner",
+    "userBannerColor", "userLeaderboard", "url", "unpinMessage",
     # v
     "var", "voiceUsersLimit",
     # w

@@ -1,0 +1,36 @@
+<dash>
+name: $toLowercase
+desc: متن کو چھوٹے حروف (lowercase) میں بدل دیتا ہے۔
+category: اسٹرنگ یوٹیلیٹیز
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: متن کے ہر بڑے حرف کو چھوٹے حرف میں بدل دیا جاتا ہے، باقی سب ویسا ہی رہتا ہے۔
+text: یہ متن کا موازنہ بغیر کیس کی پرواہ کے کرنے یا یوزر ان پٹ کو نارملائز کرنے کے لیے مفید ہے۔
+</block>
+
+<block type="list" title="ایپ میں کیسے استعمال کریں">
+item: Commands ٹیب کھولیں
+item: نئی کمانڈ بنانے کے لیے + پر ٹیپ کریں
+item: Name فیلڈ میں نام دیں
+item: Prefix فیلڈ کو !lower پر سیٹ کریں
+item: نیچے دیا گیا کوڈ ایڈیٹر میں پیسٹ کریں
+item: Save پر ٹیپ کریں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $toLowercase[text]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $sendMessage[$toLowercase[$message]]
+</block>
+
+<block type="callout" kind="note">
+text: نمبرز، علامات اور ایموجی تبدیل نہیں ہوتے۔
+</block>
+</dash>
+
+<details>
+syntax: $toLowercase[text]
+param: text|text|Required|وہ متن جسے lowercase میں بدلنا ہے
+</details>

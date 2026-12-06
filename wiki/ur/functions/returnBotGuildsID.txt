@@ -1,0 +1,36 @@
+<dash>
+name: $returnBotGuildsID
+desc: ان تمام سرورز کی ID جمع کرتا ہے جن میں بوٹ موجود ہے تاکہ آپ فہرست دوبارہ استعمال کر سکیں۔
+category: ریٹرن کمانڈز
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: یہ کمانڈ ان تمام سرورز سے گزرتی ہے جن میں بوٹ شامل ہے اور ان کی ID ایک فہرست میں جمع کرتی ہے۔ حاصل شدہ فہرست کو دوسری کمانڈز کو دیا جا سکتا ہے، ویری ایبل میں رکھا جا سکتا ہے، یا لوپ میں استعمال کیا جا سکتا ہے۔
+text: بطورِ ڈیفالٹ ID کوما سے الگ ہوتی ہیں، لیکن آپ اپنا جداکار بھی دے سکتے ہیں۔
+</block>
+
+<block type="list" title="ایپ میں کیسے استعمال کریں">
+item: Commands ٹیب کھولیں
+item: نئی کمانڈ بنانے کے لیے + پر ٹیپ کریں
+item: Name فیلڈ میں نام دیں
+item: Prefix فیلڈ کو !guilds پر سیٹ کریں
+item: نیچے دیا گیا کوڈ ایڈیٹر میں پیسٹ کریں
+item: Save پر ٹیپ کریں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $returnBotGuildsID[(separator)]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $sendMessage[بوٹ کے سرورز: $returnBotGuildsID[, ]]
+</block>
+
+<block type="callout" kind="note">
+text: صرف وہی سرورز واپس آتے ہیں جن تک بوٹ کو فی الحال رسائی ہے۔ اگر بوٹ کہیں بھی نہ ہو تو نتیجہ خالی ہوگا۔
+</block>
+</dash>
+
+<details>
+syntax: $returnBotGuildsID[(separator)]
+param: separator|text|Optional|ID کے درمیان جداکار۔ ڈیفالٹ کوما
+</details>

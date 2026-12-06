@@ -15,6 +15,7 @@ import flet as ft
 from main_app.theme.theme_engine import ThemeEngine
 from main_app.langs._translations import Translations
 from main_app.settings_bot import get_current_lang
+from main_app.version import get_app_version
 
 
 def _t(key: str, fallback: str = '') -> str:
@@ -28,7 +29,6 @@ def _c(key: str) -> str:
 
 # ── Config ───────────────────────────────────────────────────────────
 
-APP_VERSION = "2.5.1"
 GITHUB_REPO = "obgwew/FDSB"
 GITHUB_API_URL = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 
@@ -137,7 +137,7 @@ class UpdateOverlay:
                 [
                     ft.Text(
                         f"{_t('app_update_new_version', 'New Version')}: {release.get('tag_name', '')}"
-                        f"   ({_t('app_update_current_version', 'Current')}: {APP_VERSION})",
+                        f"   ({_t('app_update_current_version', 'Current')}: {get_app_version()})",
                         size=13, color=_c('text'),
                     ),
                     ft.Container(
@@ -180,7 +180,7 @@ async def check_for_updates(page: ft.Page, app_data_dir: str, plat: str):
         return
 
     tag = release.get('tag_name', '')
-    if not tag or not is_newer(tag, APP_VERSION):
+    if not tag or not is_newer(tag, get_app_version()):
         return
 
     asset = _select_asset(release.get('assets', []), plat)

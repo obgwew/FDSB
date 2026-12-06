@@ -1,0 +1,37 @@
+<dash>
+name: $lastPinTimestamp
+desc: موجودہ چینل میں سب سے نئے پن شدہ پیغام کا ٹائم اسٹیمپ دیتا ہے۔
+category: متغیرات
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: $lastPinTimestamp موجودہ چینل کے پن شدہ پیغامات کو دیکھتا ہے اور سب سے حالیہ پن کا وقت یونکس ٹائم اسٹیمپ کے طور پر سیکنڈز میں واپس کرتا ہے۔ اکیلا استعمال ہو تو وہی عدد چھاپتا ہے؛ کسی سطر کے اندر، جہاں آپ نے اسے لکھا ہو وہاں بھر دیا جاتا ہے۔
+text: اگر چینل میں کوئی پن نہ ہو تو قیمت خالی ہوتی ہے۔
+</block>
+
+<block type="list" title="ایپ میں اسے کیسے استعمال کریں">
+item: کمانڈز کا ٹیب کھولیں
+item: نئی کمانڈ شروع کرنے کے لیے + پر دبائیں
+item: نام کے خانے میں اسے کوئی نام دیں
+item: پریفکس کا خانہ $lastPinTimestamp پر مقرر کریں
+item: اپنا اسکرپٹ ایڈیٹر میں لکھیں
+item: نیچے دی گئی لائن جہاں ضرورت ہو وہاں چسپاں کریں
+item: محفوظ پر دبائیں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $lastPinTimestamp
+text: $lastPinTimestamp[]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: Last pin: $lastPinTimestamp[]
+</block>
+
+<block type="callout" kind="note">
+text: یہ صرف موجودہ چینل پڑھتا ہے اور View Channel اور Read Message History کی ضرورت رکھتا ہے۔ اسے خالی بریکٹوں کے ساتھ لکھیں تاکہ سطر چلنے سے پہلے قیمت لوڈ ہو سکے۔
+</block>
+</dash>
+
+<details>
+syntax: $lastPinTimestamp
+</details>

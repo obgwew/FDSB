@@ -1,0 +1,43 @@
+<dash>
+name: $randomCategoryID
+desc: یک دسته تصادفی از یک سرور انتخاب می‌کند و شناسه آن را برمی‌گرداند.
+category: تصادفی
+
+<block type="text" title="این دستور چگونه کار می‌کند؟">
+text: $randomCategoryID یکی از دسته‌های سرور را به‌طور تصادفی انتخاب می‌کند و شناسه آن را به‌صورت ارقام ساده برمی‌گرداند. به‌تنهایی همان عدد را ارسال می‌کند؛ داخل یک خط، هر جا آن را تایپ کرده باشید جای‌گذاری می‌شود.
+text: برای استفاده از سرور فعلی براکت‌ها را نگذارید، یا یک شناسه سرور بدهید تا از سرور دیگری که ربات در آن است انتخاب شود.
+</block>
+
+<block type="list" title="نحوه استفاده در برنامه">
+item: تب دستورها را باز کنید
+item: برای شروع یک دستور جدید روی + بزنید
+item: در فیلد نام یک نام به آن بدهید
+item: فیلد پیشوند را روی $randomCategoryID تنظیم کنید
+item: اسکریپت خود را در ویرایشگر بنویسید
+item: خط زیر را هر جا که لازم دارید جای‌گذاری کنید
+item: روی ذخیره بزنید
+</block>
+
+<block type="code" title="سینتکس">
+text: $randomCategoryID
+text: $randomCategoryID[(guild_id)]
+</block>
+
+<block type="code" title="مثال آماده کپی">
+text: Random category: $randomCategoryID
+text: $randomCategoryID[$guildID]
+</block>
+
+<block type="callout" kind="note">
+text: بدون شناسه از سرور فعلی استفاده می‌کند. در گفتگوی خصوصی سروری وجود ندارد، بنابراین باید یکی را بدهید.
+</block>
+
+<block type="callout" kind="warning">
+text: سرور باید حداقل یک دسته داشته باشد و شناسه داده‌شده باید متعلق به سروری باشد که ربات در آن است.
+</block>
+</dash>
+
+<details>
+syntax: $randomCategoryID[(guild_id)]
+param: شناسه سرور|snowflake|اختیاری|سروری که از آن انتخاب می‌شود. برای سرور فعلی خالی بگذارید
+</details>

@@ -1,0 +1,37 @@
+<dash>
+name: $toLowercase
+desc: Zamienia tekst na same ma?e litery.
+category: Narz?dzia tekstowe
+
+<block type="text" title="Jak dzia?a ta komenda?">
+text: Ka?da wielka litera w tek?cie zostaje zamieniona na ma??, a wszystko inne pozostaje bez zmian. Cyfry, spacje, znaki interpunkcyjne i emoji przechodz? bez zmiany.
+text: Przydaje si? do por?wnywania odpowiedzi bez martwienia si? o wielko?? liter albo do uporz?dkowania nazwy. Wynik mo?na wys?a? w osobnej linii lub wple?? w zdanie.
+</block>
+
+<block type="list" title="Jak u?ywa? tego w aplikacji">
+item: Otw?rz kart? Komendy
+item: Stuknij +, aby rozpocz?? now? komend?
+item: Nadaj jej nazw? w polu Nazwa
+item: Ustaw pole Prefiks na $toLowercase
+item: Wpisz sw?j skrypt w edytorze
+item: Wklej poni?sz? lini? tam, gdzie jej potrzebujesz
+item: Stuknij Zapisz
+</block>
+
+<block type="code" title="Sk?adnia">
+text: $toLowercase[text]
+</block>
+
+<block type="code" title="Przyk?ad gotowy do skopiowania">
+text: $toLowercase[HeLLo WoRLD]
+</block>
+
+<block type="callout" kind="note">
+text: Bez podania tekstu bot zg?osi b??d. Dodatkowe argumenty s? najpierw ??czone ?rednikami, wi?c fraza zawieraj?ca ?rednik pozostaje w ca?o?ci.
+</block>
+</dash>
+
+<details>
+syntax: $toLowercase[text]
+param: text|text|Required|Tekst do konwersji; zmienne i placeholdery s? najpierw rozwijane
+</details>

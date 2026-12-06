@@ -1,0 +1,36 @@
+<dash>
+name: $usedEmoji
+desc: يعطيك الإيموجي الذي أطلق حدث $onReaction الجاري.
+category: المتغيرات
+
+<block type="text" title="كيف يعمل الأمر؟">
+text: عندما يشتعل حدث $onReaction، يحمل $usedEmoji الإيموجي الذي تفاعل به العضو، كنص يمكنك مقارنته به أو إرساله. وخارج هذا الحدث تكون القيمة فارغة.
+</block>
+
+<block type="list" title="كيف تستخدمه في التطبيق">
+item: افتح تبويب الأوامر
+item: اضغط على + لبدء أمر جديد
+item: امنحه اسمًا في حقل الاسم
+item: اضبط حقل البادئة على $onReaction
+item: اكتب سكربتك في المحرر
+item: استخدم السطر أدناه داخل الحدث
+item: اضغط على حفظ
+</block>
+
+<block type="code" title="الصيغة">
+text: $usedEmoji
+text: $usedEmoji[]
+</block>
+
+<block type="code" title="مثال جاهز للنسخ">
+text: $sendMessage[You reacted with $usedEmoji]
+</block>
+
+<block type="callout" kind="note">
+text: لا معنى له إلا داخل حدث $onReaction، حيث جاء الإيموجي من تفاعل حقيقي. وفي أمر عادي لا يعيد شيئًا.
+</block>
+</dash>
+
+<details>
+syntax: $usedEmoji
+</details>

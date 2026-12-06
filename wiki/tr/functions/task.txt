@@ -1,0 +1,42 @@
+<dash>
+name: $task
+desc: Bot çevrimiçi olduğu sürece bir betiği zamanlayıcıyla tekrar tekrar çalıştırır.
+category: Olay
+
+<block type="text" title="Olay nasıl çalışır?">
+text: Prefix alanını $task[time] olarak ayarlayın; uygulama dosyayı bir Olay olarak işaretler. Betik, bot çalıştığı sürece belirtilen aralıkla tekrar tekrar yürütülür.
+text: Süre 10s, 1m veya 1h gibi bir sayı ve birimle yazılır. Pratik minimum aralık, yük ve platform sınırlarına bağlıdır.
+</block>
+
+<block type="list" title="Uygulamada nasıl kullanılır">
+item: Commands sekmesini açın
+item: Yeni bir komut başlatmak için + simgesine dokunun
+item: Name alanına bir ad verin
+item: Prefix alanını $task[1m] olarak ayarlayın
+item: Uygulama bunu sizin için Olay olarak işaretler
+item: Aşağıdaki kodu düzenleyiciye yapıştırın
+item: Save düğmesine dokunun
+</block>
+
+<block type="code" title="Sözdizimi">
+text: #PREFIX:$task[time]
+</block>
+
+<block type="code" title="Kopyalanmaya hazır örnek">
+text: #PREFIX:$task[1m]
+text: $log[Görev çalıştı!]
+</block>
+
+<block type="callout" kind="note">
+text: Görevler bot işlemi aktif olduğu sürece çalışır. Bot yeniden başlatıldıktan sonra zamanlama devam eder, ancak kaçırılan çalıştırmalar telafi edilmez.
+</block>
+
+<block type="callout" kind="warning">
+text: Ağır işlemler (API istekleri, toplu mesajlar) için çok kısa aralık ayarlamayın; bu, sınırlamalara ve gecikmelere yol açabilir.
+</block>
+</dash>
+
+<details>
+syntax: $task[time]
+param: time|duration|Required|Çalıştırmalar arasındaki aralık, örn. 10s, 1m, 1h
+</details>

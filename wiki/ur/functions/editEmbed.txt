@@ -1,0 +1,44 @@
+<dash>
+name: $editEmbed
+desc: بوٹ کے پہلے بھیجے گئے embed کا عنوان، تفصیل، فوٹر یا رنگ دوبارہ لکھتا ہے۔
+category: ایمبیڈ بلڈر
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: کسی میسج کی ID اور کم از کم ایک حصہ بدلنے کے لیے دیں، اور بوٹ اس میسج پر موجود embed کو اپ ڈیٹ کر دے گا۔ جو حصے آپ خالی چھوڑیں گے وہ ویسے ہی رہیں گے، اس لیے صرف نیا عنوان دینا کافی ہے۔
+text: میسج موجودہ چینل میں یا $useChannel سے بدلے گئے چینل میں تلاش ہوتا ہے۔ صرف وہی میسجز ایڈٹ ہو سکتے ہیں جو بوٹ نے خود بھیجے ہوں، اور میسج میں پہلے سے embed ہونا چاہیے۔ رنگ #FF5733 جیسی hex ویلیو یا نام والا رنگ قبول کرتا ہے۔
+</block>
+
+<block type="list" title="ایپ میں کیسے استعمال کریں">
+item: Commands ٹیب کھولیں
+item: نئی کمانڈ بنانے کے لیے + پر ٹیپ کریں
+item: Name فیلڈ میں نام دیں
+item: Prefix فیلڈ کو !editEmbed پر سیٹ کریں
+item: نیچے دیا گیا کوڈ ایڈیٹر میں پیسٹ کریں
+item: Save پر ٹیپ کریں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $editEmbed[messageID; (title); (description); (footer); (color)]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $editEmbed[$lastBotMessageID; نیا عنوان]
+</block>
+
+<block type="callout" kind="note">
+text: کسی حصے کو چھوڑنے کے لیے صرف سیمی کالن لگا دیں، مثلاً بغیر تفصیل اور فوٹر کے نیا عنوان اور رنگ: $editEmbed[123; نیا عنوان; ; ; #00FF00]۔ میسج ID $lastBotMessageID سے یا کسی محفوظ ویلیو سے لی جا سکتی ہے۔
+</block>
+
+<block type="callout" kind="warning">
+text: بوٹ صرف اپنے میسجز ایڈٹ کر سکتا ہے، اور اسے اس چینل میں Read Message History کی اجازت چاہیے۔ جس میسج میں embed نہ ہو، یا جو بوٹ نے نہ بھیجا ہو، اسے بدلنے کے بجائے ایرر رپورٹ کیا جائے گا۔
+</block>
+</dash>
+
+<details>
+syntax: $editEmbed[messageID; (title); (description); (footer); (color)]
+param: messageID|snowflake|Required|وہ میسج جس کا embed ایڈٹ کرنا ہے
+param: title|text|Optional|نیا عنوان؛ پرانا رکھنے کے لیے خالی چھوڑیں
+param: description|text|Optional|نیا متن؛ پرانا رکھنے کے لیے خالی چھوڑیں
+param: footer|text|Optional|نئی فوٹر لائن؛ پرانی رکھنے کے لیے خالی چھوڑیں
+param: color|text|Optional|#FF5733 جیسی hex ویلیو یا نام والا رنگ
+</details>

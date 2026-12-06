@@ -1,0 +1,36 @@
+<dash>
+name: $randomChannelID
+desc: Elige al azar un canal del servidor y devuelve su ID.
+category: Aleatorio
+
+<block type="text" title="?C?mo funciona el comando?">
+text: $randomChannelID elige al azar un canal del servidor actual y devuelve su ID como simples d?gitos. Las categor?as quedan fuera del sorteo, as? que siempre obtienes un canal utilizable.
+text: Por s? solo publica el n?mero; dentro de una l?nea se rellena donde lo hayas escrito.
+</block>
+
+<block type="list" title="C?mo usarlo en la aplicaci?n">
+item: Abre la pesta?a de comandos
+item: Toca + para crear un comando nuevo
+item: Ponle un nombre en el campo Nombre
+item: Establece el prefijo $randomChannelID en el campo Prefijo
+item: Escribe tu script en el editor
+item: Pega la l?nea de abajo donde la necesites
+item: Toca Guardar
+</block>
+
+<block type="code" title="Sintaxis">
+text: $randomChannelID
+</block>
+
+<block type="code" title="Ejemplo listo para copiar">
+text: Random channel: $randomChannelID
+</block>
+
+<block type="callout" kind="note">
+text: Solo funciona dentro de un servidor, porque un chat privado no tiene una lista de canales de la que sacar. Si el servidor no tiene canales, lo indica.
+</block>
+</dash>
+
+<details>
+syntax: $randomChannelID
+</details>

@@ -1,0 +1,44 @@
+<dash>
+name: $awaitInput
+desc: کسی کے اگلے جواب کا انتظار کرتا ہے اور جواب آنے پر دوسری اسکرپٹ چلاتا ہے۔
+category: فلو کنٹرول
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: $awaitInput ایک انتظار قائم کرتا ہے اور خود کچھ نہیں بھیجتا۔ یہ آپ کا منتخب کردہ نام لیتا ہے، اور اس کے بعد بوٹ اگلے ملتے جلتے میسج پر نظر رکھتا ہے اور وہ اسکرپٹ چلاتا ہے جس کی پہلی لائن `$awaitedCommand[وہی نام]` ہو۔
+text: بطورِ ڈیفالٹ یہ اسی شخص کو سنتا ہے جس نے کمانڈ چلائی، اسی چینل میں جہاں کمانڈ چلی۔ کسی مخصوص ممبر کا انتظار کرنے کے لیے user ID دیں، یا anyone کے لیے لفظ everyone دیں۔ اگر جواب کسی دوسرے چینل میں آنا ہو تو آخر میں channel ID دیں۔
+</block>
+
+<block type="list" title="ایپ میں کیسے استعمال کریں">
+item: Commands ٹیب کھولیں
+item: نئی کمانڈ بنانے کے لیے + پر ٹیپ کریں
+item: Name فیلڈ میں نام دیں
+item: Prefix فیلڈ کو !ask پر سیٹ کریں
+item: نیچے دی گئی لائن ایڈیٹر میں لکھیں
+item: Save پر ٹیپ کریں
+item: جواب کے لیے دوسری اسکرپٹ بنائیں، دیکھیں $awaitedCommand
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $awaitInput[name; (userID/everyone); (channelID)]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $sendMessage[آپ کی عمر کتنی ہے؟]
+text: $awaitInput[age]
+</block>
+
+<block type="callout" kind="note">
+text: نام میں صرف حروف، ہندسے، انڈراسکور اور ہائفن ہو سکتے ہیں، اور موازنہ بڑے/چھوٹے حروف کے بغیر ہوتا ہے۔ انتظار ایک بار استعمال ہوتا ہے: جواب ایک بار اسکرپٹ چلاتا ہے اور پھر بوٹ معمول پر واپس آ جاتا ہے۔
+</block>
+
+<block type="callout" kind="warning">
+text: ہر چینل اور ممبر کے جوڑے کے لیے صرف ایک انتظار رکھا جاتا ہے۔ اسی ممبر کے لیے اسی چینل میں دوبارہ پوچھنے سے پرانا نام بدل جاتا ہے، اس لیے پہلا سوال جواب کا انتظار چھوڑ دیتا ہے۔ user اور channel دونوں سادہ عددی ID ہونے چاہئیں؛ صرف user والی جگہ لفظ everyone جا سکتا ہے۔
+</block>
+</dash>
+
+<details>
+syntax: $awaitInput[name; (userID/everyone); (channelID)]
+param: name|text|Required|انتظار کا نام؛ ملتی جلتی $awaitedCommand اسکرپٹ یہی نام استعمال کرتی ہے
+param: userID|snowflake|Optional|کس ممبر کو سننا ہے، یا سب کے لیے everyone۔ خالی چھوڑیں تو کمانڈ چلانے والا
+param: channelID|snowflake|Optional|کس چینل میں جواب آنا چاہیے۔ خالی چھوڑیں تو موجودہ چینل
+</details>

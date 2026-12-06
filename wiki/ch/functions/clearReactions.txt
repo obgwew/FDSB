@@ -1,0 +1,43 @@
+<dash>
+name: $clearReactions
+desc: 从一条消息上移除单个表情符号反应或所有反应。
+category: 组件
+
+<block type="text" title="命令如何工作？">
+text: $clearReactions 通过频道和消息 ID 获取一条消息，并从中移除反应。传入一个表情符号只移除该表情符号，或传入 !all 一次性清除所有反应。
+</block>
+
+<block type="list" title="如何在应用中使用">
+item: 打开命令选项卡
+item: 点按 + 创建新命令
+item: 在名称字段中为其命名
+item: 将前缀字段设为 $clearReactions
+item: 在编辑器中编写你的脚本
+item: 将下方行粘贴到你需要的任何位置
+item: 点按保存
+</block>
+
+<block type="code" title="语法">
+text: $clearReactions[channel_id; message_id; emoji/!all]
+</block>
+
+<block type="code" title="可复制示例">
+text: $clearReactions[$channelID; $messageID; ✅]
+text: $clearReactions[$channelID; $messageID; !all]
+</block>
+
+<block type="callout" kind="note">
+text: 使用 !all 清除所有反应，或使用单个表情符号只移除该表情符号。机器人需要查看频道、读取消息历史和管理消息权限。
+</block>
+
+<block type="callout" kind="warning">
+text: 两个 ID 都必须是纯数字。移除消息上不存在的反应会返回错误。
+</block>
+</dash>
+
+<details>
+syntax: $clearReactions[channel_id; message_id; emoji/!all]
+param: channel_id|snowflake|Required|包含该消息的频道
+param: message_id|snowflake|Required|要清理的消息 ID
+param: emoji|text|Required|要移除的表情符号，或使用 !all 清除全部
+</details>

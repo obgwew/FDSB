@@ -1,0 +1,41 @@
+<dash>
+name: $unpinMessage
+desc: Odpina wiadomo?? na podstawie ID kana?u i ID wiadomo?ci.
+category: Wiadomo?ci
+
+<block type="text" title="Jak dzia?a ta komenda?">
+text: $unpinMessage pobiera wskazan? wiadomo?? i odpina j? na jej kanale. Podaj najpierw ID kana?u, a potem ID wiadomo?ci, oba jako zwyk?e liczby.
+</block>
+
+<block type="list" title="Jak u?y? tego w aplikacji">
+item: Otw?rz kart? Komendy
+item: Stuknij +, aby utworzy? now? komend?
+item: Nadaj jej nazw? w polu Nazwa
+item: Ustaw pole Prefiks na $unpinMessage
+item: Napisz sw?j skrypt w edytorze
+item: Wklej poni?sz? lini? tam, gdzie jej potrzebujesz
+item: Stuknij Zapisz
+</block>
+
+<block type="code" title="Sk?adnia">
+text: $unpinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="Przyk?ad gotowy do skopiowania">
+text: $unpinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: Bot potrzebuje uprawnienia Zarz?dzanie wiadomo?ciami na kanale.
+</block>
+
+<block type="callout" kind="warning">
+text: Oba ID musz? by? zwyk?ymi liczbami, a odpi?cie wiadomo?ci, kt?ra nie jest przypi?ta, zwr?ci b??d.
+</block>
+</dash>
+
+<details>
+syntax: $unpinMessage[channel_id; message_id]
+param: channel_id|snowflake|Required|Kana?, w kt?rym znajduje si? wiadomo??
+param: message_id|snowflake|Required|ID wiadomo?ci do odpi?cia
+</details>

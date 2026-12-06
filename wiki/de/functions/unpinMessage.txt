@@ -1,0 +1,41 @@
+<dash>
+name: $unpinMessage
+desc: Entfernt die Anheftung einer Nachricht anhand ihrer Kanal- und Nachrichten-ID.
+category: Nachrichten
+
+<block type="text" title="Wie funktioniert der Befehl?">
+text: $unpinMessage ruft die angegebene Nachricht ab und l?st ihre Anheftung im Kanal. ?bergib zuerst die Kanal-ID und dann die Nachrichten-ID, beide als reine Zahlen.
+</block>
+
+<block type="list" title="So verwendest du es in der App">
+item: ?ffne den Tab Befehle
+item: Tippe auf +, um einen neuen Befehl zu erstellen
+item: Gib im Feld Name einen Namen ein
+item: Setze das Feld Pr?fix auf $unpinMessage
+item: Schreibe dein Skript im Editor
+item: F?ge die Zeile unten dort ein, wo du sie brauchst
+item: Tippe auf Speichern
+</block>
+
+<block type="code" title="Syntax">
+text: $unpinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="Kopierfertiges Beispiel">
+text: $unpinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: Der Bot ben?tigt im Kanal die Berechtigung Nachrichten verwalten.
+</block>
+
+<block type="callout" kind="warning">
+text: Beide IDs m?ssen reine Zahlen sein, und eine Nachricht, die nicht angeheftet ist, f?hrt zu einem Fehler.
+</block>
+</dash>
+
+<details>
+syntax: $unpinMessage[channel_id; message_id]
+param: channel_id|snowflake|Erforderlich|Der Kanal, der die Nachricht enth?lt
+param: message_id|snowflake|Erforderlich|Die ID der Nachricht, deren Anheftung entfernt werden soll
+</details>

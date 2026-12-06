@@ -1,0 +1,37 @@
+<dash>
+name: $emoteCount
+desc: Bir sunucuda kaç özel emoji olduğunu söyler.
+category: Sunucu
+
+<block type="text" title="Komut nasıl çalışır?">
+text: İçine bir şey yazmadan çağırın; bot, betiğin çalıştığı sunucuya yüklenen özel emojileri sayar. Bir sunucu ID'si eklerseniz, bot o sunucunun üyesiyse o sunucuyu sayar.
+text: Dönen değer, bir cümleye doğrudan yerleştirilebilecek yalın bir sayıdır. Yalnızca sunucunun kendi özel emojileri sayılır; Discord'un yerleşik standart Unicode emojileri sayılmaz.
+</block>
+
+<block type="list" title="Uygulamada nasıl kullanılır">
+item: Commands sekmesini açın
+item: Yeni bir komut başlatmak için + simgesine dokunun
+item: Name alanına bir ad verin
+item: Prefix alanını $emoteCount olarak ayarlayın
+item: Betiğinizi düzenleyiciye yazın
+item: Aşağıdaki satırı ihtiyacınız olan yere yapıştırın
+item: Save düğmesine dokunun
+</block>
+
+<block type="code" title="Sözdizimi">
+text: $emoteCount[(guildID)]
+</block>
+
+<block type="code" title="Kopyalanmaya hazır örnek">
+text: $sendMessage[Bu sunucuda $emoteCount özel emoji var!]
+</block>
+
+<block type="callout" kind="note">
+text: DM'de sayılacak bir sunucu yoktur, bu yüzden orada bir sunucu ID'si verin. Botun göremediği veya üyesi olmadığı bir sunucu, sıfır yerine hata olarak bildirilir.
+</block>
+</dash>
+
+<details>
+syntax: $emoteCount[(guildID)]
+param: guildID|snowflake|Optional|Hangi sunucunun emojileri sayılacak; mevcut sunucu için boş bırakın
+</details>

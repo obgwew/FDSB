@@ -1,0 +1,36 @@
+<dash>
+name: $findUser
+desc: Bir kullanıcı ID'sini veya etiketini yeniden kullanabileceğiniz bir üye ID'sine dönüştürür; bulunamazsa yazara döner.
+category: Araçlar
+
+<block type="text" title="Komut nasıl çalışır?">
+text: Bir kullanıcı ID'si veya etiket verin; bot bu üyenin mevcut sunucuda var olup olmadığını kontrol eder ve ID'sini döndürür. Boş değer verilirse veya üye bulunamazsa komutu çalıştıran yazarın ID'si döndürülür.
+text: Bu, bir komutun hem etiketle hem de ham ID ile çalışması gerektiğinde ve güvenli bir varsayılan değere ihtiyaç duyduğunuzda kullanışlıdır.
+</block>
+
+<block type="list" title="Uygulamada nasıl kullanılır">
+item: Commands sekmesini açın
+item: Yeni bir komut başlatmak için + simgesine dokunun
+item: Name alanına bir ad verin
+item: Prefix alanını !find olarak ayarlayın
+item: Aşağıdaki kodu düzenleyiciye yapıştırın
+item: Save düğmesine dokunun
+</block>
+
+<block type="code" title="Sözdizimi">
+text: $findUser[(user)]
+</block>
+
+<block type="code" title="Kopyalanmaya hazır örnek">
+text: $sendMessage[Kullanıcı ID'si: $findUser[$message]]
+</block>
+
+<block type="callout" kind="note">
+text: Etiketler (<@id>), ham ID'ler ve botun sunucuda çözümleyebildiği isimler/takma adlar kabul edilir. Eşleşme bulunamazsa yazarın ID'si döner.
+</block>
+</dash>
+
+<details>
+syntax: $findUser[(user)]
+param: user|text|Optional|Aranacak etiket, ID veya kullanıcı adı; boşsa yazar
+</details>

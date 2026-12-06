@@ -1,0 +1,36 @@
+<dash>
+name: $usedEmoji
+desc: Gives the emoji that triggered the running $onReaction event.
+category: Variables
+
+<block type="text" title="How does the command work?">
+text: When an $onReaction event fires, $usedEmoji holds the emoji the member reacted with, as text you can compare against or send. Outside such an event the value is empty.
+</block>
+
+<block type="list" title="How to use it in the app">
+item: Open the Commands tab
+item: Tap + to start a new command
+item: Give it a name in the Name field
+item: Set the Prefix field to $onReaction
+item: Write your script in the editor
+item: Use the line below inside the event
+item: Tap Save
+</block>
+
+<block type="code" title="Syntax">
+text: $usedEmoji
+text: $usedEmoji[]
+</block>
+
+<block type="code" title="Ready-to-copy Example">
+text: $sendMessage[You reacted with $usedEmoji]
+</block>
+
+<block type="callout" kind="note">
+text: It only makes sense inside an $onReaction event, where the emoji came from a real reaction. In a normal command it returns nothing.
+</block>
+</dash>
+
+<details>
+syntax: $usedEmoji
+</details>

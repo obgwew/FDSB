@@ -1,0 +1,37 @@
+<dash>
+name: $lastPinTimestamp
+desc: Zwraca znacznik czasu najnowszej przypi?tej wiadomo?ci na bie??cym kanale.
+category: Zmienne
+
+<block type="text" title="Jak dzia?a ta komenda?">
+text: $lastPinTimestamp sprawdza przypi?te wiadomo?ci na bie??cym kanale i zwraca czas najnowszego przypi?cia jako znacznik czasu Unix w sekundach. U?yta samodzielnie wysy?a t? liczb?; w linii warto?? jest wstawiana wsz?dzie tam, gdzie j? wpisano.
+text: Je?li kana? nie ma przypi?tych wiadomo?ci, warto?? jest pusta.
+</block>
+
+<block type="list" title="Jak u?y? tego w aplikacji">
+item: Otw?rz kart? Komendy
+item: Stuknij +, aby utworzy? now? komend?
+item: Nadaj jej nazw? w polu Nazwa
+item: Ustaw pole Prefiks na $lastPinTimestamp
+item: Napisz sw?j skrypt w edytorze
+item: Wklej poni?sz? lini? tam, gdzie jej potrzebujesz
+item: Stuknij Zapisz
+</block>
+
+<block type="code" title="Sk?adnia">
+text: $lastPinTimestamp
+text: $lastPinTimestamp[]
+</block>
+
+<block type="code" title="Przyk?ad gotowy do skopiowania">
+text: Last pin: $lastPinTimestamp[]
+</block>
+
+<block type="callout" kind="note">
+text: Odczytuje tylko bie??cy kana? i potrzebuje uprawnie? Wy?wietlanie kana?u oraz Czytanie historii wiadomo?ci. Zapisz to z pustymi nawiasami, aby warto?? mog?a zosta? wczytana przed wykonaniem linii.
+</block>
+</dash>
+
+<details>
+syntax: $lastPinTimestamp
+</details>

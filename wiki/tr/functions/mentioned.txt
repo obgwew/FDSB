@@ -1,0 +1,37 @@
+<dash>
+name: $mentioned
+desc: Mesajda etiketlenen ilk kişinin etiketini verir; kimse etiketlenmediyse yazarı verir.
+category: Araçlar
+
+<block type="text" title="Komut nasıl çalışır?">
+text: Bir üye mesaj yazıp birini etiketlediğinde, $mentioned ilk etiketlenen kullanıcının etiketini döndürür. Mesajda hiç etiket yoksa, komutu çalıştıranın etiketi döndürülür.
+text: Mesajdaki ilk değil de başka bir etiketi almak için bir indeks de belirtebilirsiniz.
+</block>
+
+<block type="list" title="Uygulamada nasıl kullanılır">
+item: Commands sekmesini açın
+item: Yeni bir komut başlatmak için + simgesine dokunun
+item: Name alanına bir ad verin
+item: Prefix alanını !hug olarak ayarlayın
+item: Aşağıdaki kodu düzenleyiciye yapıştırın
+item: Save düğmesine dokunun
+</block>
+
+<block type="code" title="Sözdizimi">
+text: $mentioned[(index; returnAuthor)]
+</block>
+
+<block type="code" title="Kopyalanmaya hazır örnek">
+text: $sendMessage[$username, $mentioned kişisine sarıldı!]
+</block>
+
+<block type="callout" kind="note">
+text: İndeksleme 1'den başlar. İstenen etiket yoksa ve returnAuthor true ise (varsayılan), yazar döndürülür.
+</block>
+</dash>
+
+<details>
+syntax: $mentioned[(index; returnAuthor)]
+param: index|number|Optional|Kaçıncı etiket alınacak (1'den başlar). Varsayılan 1
+param: returnAuthor|yes/no|Optional|Etiket bulunamazsa yazar döndürülsün mü. Varsayılan yes
+</details>

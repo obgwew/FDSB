@@ -1,0 +1,41 @@
+<dash>
+name: $pinMessage
+desc: Przypina wiadomo?? na podstawie ID kana?u i ID wiadomo?ci.
+category: Wiadomo?ci
+
+<block type="text" title="Jak dzia?a ta komenda?">
+text: $pinMessage pobiera wskazan? wiadomo?? i przypina j? na jej kanale. Podaj najpierw ID kana?u, a potem ID wiadomo?ci, oba jako zwyk?e liczby.
+</block>
+
+<block type="list" title="Jak u?y? tego w aplikacji">
+item: Otw?rz kart? Komendy
+item: Stuknij +, aby utworzy? now? komend?
+item: Nadaj jej nazw? w polu Nazwa
+item: Ustaw pole Prefiks na $pinMessage
+item: Napisz sw?j skrypt w edytorze
+item: Wklej poni?sz? lini? tam, gdzie jej potrzebujesz
+item: Stuknij Zapisz
+</block>
+
+<block type="code" title="Sk?adnia">
+text: $pinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="Przyk?ad gotowy do skopiowania">
+text: $pinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: Bot potrzebuje uprawnienia Zarz?dzanie wiadomo?ciami (lub Przypinanie wiadomo?ci) na kanale.
+</block>
+
+<block type="callout" kind="warning">
+text: Kana? mo?e mie? co najwy?ej 250 przypi?tych wiadomo?ci. Przypi?cie, gdy jest pe?ny, zwr?ci b??d, a oba ID musz? by? zwyk?ymi liczbami.
+</block>
+</dash>
+
+<details>
+syntax: $pinMessage[channel_id; message_id]
+param: channel_id|snowflake|Required|Kana?, w kt?rym znajduje si? wiadomo??
+param: message_id|snowflake|Required|ID wiadomo?ci do przypi?cia
+</details>

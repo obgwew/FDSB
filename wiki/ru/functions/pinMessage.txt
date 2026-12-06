@@ -1,0 +1,41 @@
+<dash>
+name: $pinMessage
+desc: Закрепляет сообщение по ID канала и сообщения.
+category: Сообщения
+
+<block type="text" title="Как работает команда?">
+text: $pinMessage получает указанное вами сообщение и закрепляет его в соответствующем канале. Сначала передайте ID канала, затем ID сообщения — оба обычными числами.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку «Команды»
+item: Нажмите +, чтобы начать новую команду
+item: Введите имя в поле «Имя»
+item: Заполните поле «Префикс»: $pinMessage
+item: Напишите свой скрипт в редакторе
+item: Вставьте приведённую ниже строку в нужное место
+item: Нажмите «Сохранить»
+</block>
+
+<block type="code" title="Синтаксис">
+text: $pinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="Готовый пример для копирования">
+text: $pinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: Боту нужно разрешение «Manage Messages» (или «Pin Messages») в канале.
+</block>
+
+<block type="callout" kind="warning">
+text: В канале может быть не более 250 закреплённых сообщений. Закрепление при заполненном лимите возвращает ошибку, и оба ID должны быть обычными числами.
+</block>
+</dash>
+
+<details>
+syntax: $pinMessage[channel_id; message_id]
+param: channel_id|snowflake|Required|Канал, в котором находится сообщение
+param: message_id|snowflake|Required|ID сообщения, которое нужно закрепить
+</details>

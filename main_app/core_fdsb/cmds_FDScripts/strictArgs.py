@@ -8,16 +8,13 @@ from main_app.core_fdsb.FDScript import (
 )
 
 
-def resolve_inline(args: list[str], ctx: ExecutionContext) -> str:
-    return ""
-
-
 async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: discord.abc.Messageable) -> None:
     if len(args) != 2:
         await _send_error(ch, FDLogicError(
             "`$strictArgs` requires two arguments: `$strictArgs[comparison; error_message]`\n"
             "Example: `$strictArgs[>2; Please provide more than 2 words]`"
         ))
+        return
 
     constraint = args[0].strip()
     error_msg  = args[1].strip()
@@ -28,6 +25,7 @@ async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: disc
             f"`$strictArgs` — invalid format: `{constraint}`\n"
             f"Valid examples: `2` `>2` `<2` `!2`"
         ))
+        return
 
     op  = m.group(1) or '='
     num = int(m.group(2))

@@ -1,0 +1,36 @@
+<dash>
+name: $tts
+desc: Botun mesajınızı Discord'un metinden sese özelliğiyle sesli okumasını sağlar.
+category: Mesajlaşma
+
+<block type="text" title="Komut nasıl çalışır?">
+text: Köşeli parantez içine yazdığınız her şey, mevcut kanala TTS etkin bir mesaj olarak gönderilir. TTS açık olan Discord istemcileri bunu sesli okur.
+text: Komut normal bir metin mesajı gönderir, ancak metinden sese (text-to-speech) bayrağıyla.
+</block>
+
+<block type="list" title="Uygulamada nasıl kullanılır">
+item: Commands sekmesini açın
+item: Yeni bir komut başlatmak için + simgesine dokunun
+item: Name alanına bir ad verin
+item: Prefix alanını !tts olarak ayarlayın
+item: Aşağıdaki kodu düzenleyiciye yapıştırın
+item: Save düğmesine dokunun
+</block>
+
+<block type="code" title="Sözdizimi">
+text: $tts[message]
+</block>
+
+<block type="code" title="Kopyalanmaya hazır örnek">
+text: $tts[Merhaba! Bu mesaj sesli okunacak.]
+</block>
+
+<block type="callout" kind="note">
+text: TTS yalnızca Discord ayarlarında metinden sese özelliğini açmış kullanıcılar için çalışır. TTS kapalıysa kullanıcı mesajı normal metin olarak görür.
+</block>
+</dash>
+
+<details>
+syntax: $tts[message]
+param: message|text|Required|Gönderilip seslendirilecek metin
+</details>

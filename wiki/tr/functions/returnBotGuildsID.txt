@@ -1,0 +1,36 @@
+<dash>
+name: $returnBotGuildsID
+desc: Botun bulunduğu her sunucunun ID'sini toplayarak yeniden kullanabileceğiniz bir liste oluşturur.
+category: Dönüş Komutları
+
+<block type="text" title="Komut nasıl çalışır?">
+text: Bu komut, botun üye olduğu tüm sunucuları dolaşır ve ID'lerini bir listede toplar. Ortaya çıkan listeyi başka komutlara verebilir, bir değişkene kaydedebilir veya döngüyle işleyebilirsiniz.
+text: Varsayılan olarak ID'ler virgülle ayrılır, ancak özel bir ayırıcı belirtebilirsiniz.
+</block>
+
+<block type="list" title="Uygulamada nasıl kullanılır">
+item: Commands sekmesini açın
+item: Yeni bir komut başlatmak için + simgesine dokunun
+item: Name alanına bir ad verin
+item: Prefix alanını !guilds olarak ayarlayın
+item: Aşağıdaki kodu düzenleyiciye yapıştırın
+item: Save düğmesine dokunun
+</block>
+
+<block type="code" title="Sözdizimi">
+text: $returnBotGuildsID[(separator)]
+</block>
+
+<block type="code" title="Kopyalanmaya hazır örnek">
+text: $sendMessage[Bot sunucuları: $returnBotGuildsID[, ]]
+</block>
+
+<block type="callout" kind="note">
+text: Yalnızca botun şu anda erişebildiği sunucular döndürülür. Bot hiçbir sunucuda değilse sonuç boş olur.
+</block>
+</dash>
+
+<details>
+syntax: $returnBotGuildsID[(separator)]
+param: separator|text|Optional|ID'ler arasındaki ayırıcı. Varsayılan virgül
+</details>

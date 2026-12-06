@@ -1,0 +1,43 @@
+<dash>
+name: $addMessageReactions
+desc: Kanal ve mesaj kimli?ine g?re bir mesaja bir veya daha fazla emoji tepkisi ekler.
+category: Bile?enler
+
+<block type="text" title="Komut nas?l ?al???r?">
+text: $addMessageReactions, belirtti?iniz kanaldan bir mesaj? al?r ve emojilerinizi tek tek ?zerine ekler. Kanal kimli?ini ve mesaj kimli?ini kendiniz verdi?iniz i?in, botun g?ndermedi?i mesajlara, ba?ka kanallardaki mesajlar dahil, tepki verebilir.
+text: Emojileri iki kimlikten sonra noktal? virg?lle ay?rarak listeleyin. ??lerindeki ??z?lebilen her ?ey ?nce i?lenir.
+</block>
+
+<block type="list" title="Uygulamada nas?l kullan?l?r">
+item: Komutlar sekmesini a??n
+item: Yeni bir komut ba?latmak i?in + simgesine dokunun
+item: ?sim alan?na bir ad verin
+item: Prefix alan?n? $addMessageReactions olarak ayarlay?n
+item: Kodunuzu edit?re yaz?n
+item: A?a??daki sat?r? ihtiyac?n?z olan yere yap??t?r?n
+item: Kaydet'e dokunun
+</block>
+
+<block type="code" title="S?z dizimi">
+text: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+</block>
+
+<block type="code" title="Kopyalamaya haz?r ?rnek">
+text: $addMessageReactions[$channelID; $messageID; ??; ?]
+</block>
+
+<block type="callout" kind="note">
+text: Botun hedef kanalda Kanal? G?r?nt?le, Mesaj Ge?mi?ini Oku ve Tepki Ekle izinlerine ihtiyac? vard?r. Tek bir ?a?r?da en fazla 20 emoji ekler ve aralar?nda k?sa bir bekleme b?rak?r.
+</block>
+
+<block type="callout" kind="warning">
+text: Her iki kimlik de d?z say? olmal?d?r. ?zel bir emoji, botun i?inde bulundu?u bir sunucudan gelmelidir; aksi halde atlan?r ve bildirilir.
+</block>
+</dash>
+
+<details>
+syntax: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+param: channel_id|snowflake|Required|Mesaj?n bulundu?u kanal
+param: message_id|snowflake|Required|Tepki verilecek mesaj?n kimli?i
+param: emoji|text|Required|Noktal? virg?lle ayr?lm?? bir veya daha fazla emoji
+</details>

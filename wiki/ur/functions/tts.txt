@@ -1,0 +1,36 @@
+<dash>
+name: $tts
+desc: بوٹ کو Discord کی text-to-speech آواز سے آپ کا پیغام بلند آواز میں پڑھواتا ہے۔
+category: میسجنگ
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: بریکٹس میں جو کچھ بھی لکھیں گے وہ موجودہ چینل میں TTS فعال میسج کے طور پر بھیجا جائے گا۔ جن Discord کلائنٹس میں TTS آن ہو وہ اسے بلند آواز میں پڑھیں گے۔
+text: کمانڈ ایک عام ٹیکسٹ میسج بھیجتی ہے، مگر text-to-speech فلیگ کے ساتھ۔
+</block>
+
+<block type="list" title="ایپ میں کیسے استعمال کریں">
+item: Commands ٹیب کھولیں
+item: نئی کمانڈ بنانے کے لیے + پر ٹیپ کریں
+item: Name فیلڈ میں نام دیں
+item: Prefix فیلڈ کو !tts پر سیٹ کریں
+item: نیچے دیا گیا کوڈ ایڈیٹر میں پیسٹ کریں
+item: Save پر ٹیپ کریں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $tts[message]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $tts[ہیلو! یہ پیغام بلند آواز میں پڑھا جائے گا۔]
+</block>
+
+<block type="callout" kind="note">
+text: TTS صرف ان صارفین کے لیے کام کرتا ہے جنہوں نے Discord سیٹنگز میں text-to-speech فعال کیا ہو۔ اگر TTS بند ہو تو صارف کو عام میسج نظر آئے گا۔
+</block>
+</dash>
+
+<details>
+syntax: $tts[message]
+param: message|text|Required|وہ متن جو بھیجنا اور بولنا ہے
+</details>

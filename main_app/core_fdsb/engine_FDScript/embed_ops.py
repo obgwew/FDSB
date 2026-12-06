@@ -25,7 +25,7 @@ class _EmbedBuilder:
         self.image:       str | None = None
         self.thumbnail:   str | None = None
         self.timestamp:   _datetime | None = None
-        self.author:      _EmbedAuthor | None = None   # ← إضافة
+        self.author:      _EmbedAuthor | None = None
 
     def is_set(self) -> bool:
         return any(v is not None for v in (

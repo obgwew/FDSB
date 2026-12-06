@@ -1,0 +1,39 @@
+<dash>
+name: $sort
+desc: Сортирует список чисел и возвращает все значения или только несколько верхних.
+category: Математика и числа
+
+<block type="text" title="Как работает команда?">
+text: Передайте $sort набор чисел, укажите направление сортировки и, при необходимости, сколько значений вернуть. Команда отсортирует числа и вернёт результат в виде списка.
+text: Направление `asc` сортирует по возрастанию, `desc` — по убыванию. Если количество не указано, возвращаются все числа.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку Commands
+item: Нажмите +, чтобы создать новую команду
+item: Дайте ей имя в поле Name
+item: Установите в поле Prefix значение !sort
+item: Вставьте код ниже в редактор
+item: Нажмите Save
+</block>
+
+<block type="code" title="Синтаксис">
+text: $sort[numbers; type; (returnAmount; separator)]
+</block>
+
+<block type="code" title="Пример для копирования">
+text: $sendMessage[$sort[5 2 9 1; asc; ; , ]]
+</block>
+
+<block type="callout" kind="note">
+text: Числа во входном списке разделяются пробелами. Разделитель в результате можно задать отдельно.
+</block>
+</dash>
+
+<details>
+syntax: $sort[numbers; type; (returnAmount; separator)]
+param: numbers|text|Required|Список чисел, разделённых пробелами
+param: type|text|Required|Направление сортировки: asc или desc
+param: returnAmount|number|Optional|Сколько значений вернуть; пусто — вернуть все
+param: separator|text|Optional|Разделитель в результате; по умолчанию запятая
+</details>

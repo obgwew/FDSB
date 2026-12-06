@@ -1,0 +1,37 @@
+<dash>
+name: $lastPinTimestamp
+desc: Da la marca de tiempo del mensaje fijado m?s reciente en el canal actual.
+category: Variables
+
+<block type="text" title="?C?mo funciona el comando?">
+text: $lastPinTimestamp revisa los mensajes fijados del canal actual y devuelve la hora del fijado m?s reciente como una marca de tiempo Unix en segundos. Por s? solo publica ese n?mero; dentro de una l?nea se rellena donde lo hayas escrito.
+text: Si el canal no tiene fijados, el valor queda vac?o.
+</block>
+
+<block type="list" title="C?mo usarlo en la aplicaci?n">
+item: Abre la pesta?a de comandos
+item: Toca + para crear un comando nuevo
+item: Ponle un nombre en el campo Nombre
+item: Establece el prefijo $lastPinTimestamp en el campo Prefijo
+item: Escribe tu script en el editor
+item: Pega la l?nea de abajo donde la necesites
+item: Toca Guardar
+</block>
+
+<block type="code" title="Sintaxis">
+text: $lastPinTimestamp
+text: $lastPinTimestamp[]
+</block>
+
+<block type="code" title="Ejemplo listo para copiar">
+text: Last pin: $lastPinTimestamp[]
+</block>
+
+<block type="callout" kind="note">
+text: Solo lee el canal actual y necesita Ver canal y Leer el historial de mensajes. Escr?belo con corchetes vac?os para que el valor pueda cargarse antes de que se ejecute la l?nea.
+</block>
+</dash>
+
+<details>
+syntax: $lastPinTimestamp
+</details>

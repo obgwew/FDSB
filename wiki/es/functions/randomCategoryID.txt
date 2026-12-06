@@ -1,0 +1,43 @@
+<dash>
+name: $randomCategoryID
+desc: Elige al azar una categor?a de un servidor y devuelve su ID.
+category: Aleatorio
+
+<block type="text" title="?C?mo funciona el comando?">
+text: $randomCategoryID elige al azar una de las categor?as del servidor y devuelve su ID como simples d?gitos. Por s? solo publica el n?mero; dentro de una l?nea se rellena donde lo hayas escrito.
+text: Deja los corchetes fuera para usar el servidor actual, o pasa un ID de servidor para sacar de otro servidor en el que est? el bot.
+</block>
+
+<block type="list" title="C?mo usarlo en la aplicaci?n">
+item: Abre la pesta?a de comandos
+item: Toca + para crear un comando nuevo
+item: Ponle un nombre en el campo Nombre
+item: Establece el prefijo $randomCategoryID en el campo Prefijo
+item: Escribe tu script en el editor
+item: Pega la l?nea de abajo donde la necesites
+item: Toca Guardar
+</block>
+
+<block type="code" title="Sintaxis">
+text: $randomCategoryID
+text: $randomCategoryID[(guild_id)]
+</block>
+
+<block type="code" title="Ejemplo listo para copiar">
+text: Random category: $randomCategoryID
+text: $randomCategoryID[$guildID]
+</block>
+
+<block type="callout" kind="note">
+text: Sin un ID usa el servidor actual. En un chat privado no hay servidor, as? que tienes que pasar uno.
+</block>
+
+<block type="callout" kind="warning">
+text: El servidor debe tener al menos una categor?a, y un ID dado debe pertenecer a un servidor en el que est? el bot.
+</block>
+</dash>
+
+<details>
+syntax: $randomCategoryID[(guild_id)]
+param: guild_id|snowflake|Opcional|El servidor del que sacar. D?jalo vac?o para el servidor actual
+</details>

@@ -1,0 +1,43 @@
+<dash>
+name: $clearReactions
+desc: Removes a single emoji reaction or every reaction from a message.
+category: Components
+
+<block type="text" title="How does the command work?">
+text: $clearReactions fetches a message by its channel and message ID and removes reactions from it. Pass one emoji to remove only that one, or the word !all to wipe every reaction at once.
+</block>
+
+<block type="list" title="How to use it in the app">
+item: Open the Commands tab
+item: Tap + to start a new command
+item: Give it a name in the Name field
+item: Set the Prefix field to $clearReactions
+item: Write your script in the editor
+item: Paste the line below wherever you need it
+item: Tap Save
+</block>
+
+<block type="code" title="Syntax">
+text: $clearReactions[channel_id; message_id; emoji/!all]
+</block>
+
+<block type="code" title="Ready-to-copy Example">
+text: $clearReactions[$channelID; $messageID; ✅]
+text: $clearReactions[$channelID; $messageID; !all]
+</block>
+
+<block type="callout" kind="note">
+text: Use !all to wipe every reaction, or a single emoji to remove just that one. The bot needs View Channel, Read Message History and Manage Messages.
+</block>
+
+<block type="callout" kind="warning">
+text: Both IDs must be plain numbers. Removing a reaction that is not on the message comes back as an error.
+</block>
+</dash>
+
+<details>
+syntax: $clearReactions[channel_id; message_id; emoji/!all]
+param: channel_id|snowflake|Required|The channel that holds the message
+param: message_id|snowflake|Required|The ID of the message to clean
+param: emoji|text|Required|The emoji to remove, or !all to clear everything
+</details>

@@ -1,0 +1,36 @@
+<dash>
+name: $randomUser
+desc: Wybiera losowego cz?onka serwera i zwraca jego nazw?.
+category: Losowo??
+
+<block type="text" title="Jak dzia?a ta komenda?">
+text: $randomUser losowo wybiera jednego cz?onka bie??cego serwera i zwraca jego nazw? jako zwyk?y tekst, bez pinga. U?yta samodzielnie wysy?a nazw?; w linii warto?? jest wstawiana wsz?dzie tam, gdzie j? wpisano.
+text: Aby zamiast tego uzyska? ID cz?onka, u?yj $randomUserID; aby uzyska? dzia?aj?c? wzmiank?, u?yj $randomMention.
+</block>
+
+<block type="list" title="Jak u?y? tego w aplikacji">
+item: Otw?rz kart? Komendy
+item: Stuknij +, aby utworzy? now? komend?
+item: Nadaj jej nazw? w polu Nazwa
+item: Ustaw pole Prefiks na $randomUser
+item: Napisz sw?j skrypt w edytorze
+item: Wklej poni?sz? lini? tam, gdzie jej potrzebujesz
+item: Stuknij Zapisz
+</block>
+
+<block type="code" title="Sk?adnia">
+text: $randomUser
+</block>
+
+<block type="code" title="Przyk?ad gotowy do skopiowania">
+text: The lucky member is $randomUser!
+</block>
+
+<block type="callout" kind="note">
+text: Dzia?a tylko wewn?trz serwera. Lista cz?onk?w musi by? w pami?ci podr?cznej, wi?c intencja Server Members powinna by? w??czona.
+</block>
+</dash>
+
+<details>
+syntax: $randomUser
+</details>

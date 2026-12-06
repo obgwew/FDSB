@@ -617,7 +617,7 @@ class BotSettingsTab:
     def _build_info_section(self) -> ft.Control:
         rows = [
             ('github',  'https://github.com/obgwew/FDSB'),
-            ('discord', 'https://discord.gg/JngaJRC6Y9'),
+            ('discord', 'https://discord.gg/y8ka8fezb5'),
         ]
         return ft.Column(
             [
@@ -1202,6 +1202,7 @@ class BotSettingsTab:
                 cfg.pop('token', None)
                 cfg['token_storage'] = 'secure'
                 if new_token != old_token:
+                    cfg.pop('token_notice_ack', None)   # token is back: forget the "archived" notice
                     await TokenVault.set(TokenVault.bot_id_from_dir(bot_dir), new_token)
                 with open(config_path, 'w', encoding='utf-8') as f:
                     json.dump(cfg, f, ensure_ascii=False, indent=2)

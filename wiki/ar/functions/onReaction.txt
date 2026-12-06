@@ -1,0 +1,42 @@
+<dash>
+name: $onReaction
+desc: يشغّل سكربتك عندما يتفاعل أحدهم بإيموجي ينتظره $awaitReactions.
+category: الحدث
+
+<block type="text" title="كيف يعمل الحدث؟">
+text: أعطِ أمرًا حقل البادئة $onReaction[name] فيضع عليه التطبيق علامة حدث نيابةً عنك. يعمل عندما يتفاعل الشخص الذي بدأ الانتظار مع رسالة البوت بالإيموجي المرتبط بذلك الاسم في $awaitReactions.
+text: لا يستطيع إلا المستخدم الذي شغّل الأمر إطلاقه، والتفاعل الواحد يستهلك الانتظار كله، فتتوقف بقية الإيموجي المنتظرة عن العمل.
+</block>
+
+<block type="list" title="كيف تستخدمه في التطبيق">
+item: افتح تبويب الأوامر
+item: اضغط على + لبدء أمر جديد
+item: امنحه اسمًا في حقل الاسم
+item: اضبط حقل البادئة على $onReaction[name]
+item: يضع عليه التطبيق علامة حدث نيابةً عنك
+item: الصق الكود أدناه في المحرر
+item: اضغط على حفظ
+</block>
+
+<block type="code" title="الصيغة">
+text: #PREFIX:$onReaction[name]
+</block>
+
+<block type="code" title="مثال جاهز للنسخ">
+text: #PREFIX:$onReaction[yes]
+text:  sendMessage[You picked yes!]
+</block>
+
+<block type="callout" kind="note">
+text: يجب أن يطابق الاسم اسمًا استخدمته في $awaitReactions، والحروف الكبيرة والمسافات تُتجاهل في الطرفين. الانتظارات تعيش في الذاكرة، فلا تنجو من إعادة التشغيل.
+</block>
+
+<block type="callout" kind="important">
+text: داخل السكربت $authorID و$authorName و$mention هم المستخدم المتفاعل، و$channelID و$guildID هما حيث حدث التفاعل، و$messageID هي الرسالة المتفاعلة و$usedEmoji هو الإيموجي المستخدم. $message فارغة.
+</block>
+</dash>
+
+<details>
+syntax: $onReaction[name]
+param: name|text|مطلوب|الاسم المستخدم في استدعاء $awaitReactions المطابق
+</details>

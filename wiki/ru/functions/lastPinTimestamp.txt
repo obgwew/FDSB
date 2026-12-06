@@ -1,0 +1,37 @@
+<dash>
+name: $lastPinTimestamp
+desc: Возвращает временную метку самого нового закреплённого сообщения в текущем канале.
+category: Переменные
+
+<block type="text" title="Как работает команда?">
+text: $lastPinTimestamp просматривает закреплённые сообщения текущего канала и возвращает время последнего закрепления в виде Unix-метки времени в секундах. Сама по себе она отправляет это число; внутри строки оно подставляется на указанное вами место.
+text: Если в канале нет закреплений, значение пустое.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку «Команды»
+item: Нажмите +, чтобы начать новую команду
+item: Введите имя в поле «Имя»
+item: Заполните поле «Префикс»: $lastPinTimestamp
+item: Напишите свой скрипт в редакторе
+item: Вставьте приведённую ниже строку в нужное место
+item: Нажмите «Сохранить»
+</block>
+
+<block type="code" title="Синтаксис">
+text: $lastPinTimestamp
+text: $lastPinTimestamp[]
+</block>
+
+<block type="code" title="Готовый пример для копирования">
+text: Last pin: $lastPinTimestamp[]
+</block>
+
+<block type="callout" kind="note">
+text: Она читает только текущий канал, и для неё нужны разрешения «View Channel» и «Read Message History». Пишите её с пустыми скобками, чтобы значение загружалось до выполнения строки.
+</block>
+</dash>
+
+<details>
+syntax: $lastPinTimestamp
+</details>

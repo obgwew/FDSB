@@ -1,0 +1,36 @@
+<dash>
+name: $randomChannelID
+desc: Wybiera losowy kana? na serwerze i zwraca jego ID.
+category: Losowo??
+
+<block type="text" title="Jak dzia?a ta komenda?">
+text: $randomChannelID losowo wybiera jeden kana? z bie??cego serwera i zwraca jego ID jako zwyk?e cyfry. Kategorie s? pomijane przy losowaniu, wi?c zawsze otrzymasz u?yteczny kana?.
+text: U?yta samodzielnie wysy?a t? liczb?; w linii warto?? jest wstawiana wsz?dzie tam, gdzie j? wpisano.
+</block>
+
+<block type="list" title="Jak u?y? tego w aplikacji">
+item: Otw?rz kart? Komendy
+item: Stuknij +, aby utworzy? now? komend?
+item: Nadaj jej nazw? w polu Nazwa
+item: Ustaw pole Prefiks na $randomChannelID
+item: Napisz sw?j skrypt w edytorze
+item: Wklej poni?sz? lini? tam, gdzie jej potrzebujesz
+item: Stuknij Zapisz
+</block>
+
+<block type="code" title="Sk?adnia">
+text: $randomChannelID
+</block>
+
+<block type="code" title="Przyk?ad gotowy do skopiowania">
+text: Random channel: $randomChannelID
+</block>
+
+<block type="callout" kind="note">
+text: Dzia?a tylko wewn?trz serwera, poniewa? prywatny czat nie ma listy kana??w do losowania. Je?li serwer nie ma kana??w, komenda to zg?osi.
+</block>
+</dash>
+
+<details>
+syntax: $randomChannelID
+</details>

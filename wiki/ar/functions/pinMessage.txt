@@ -1,0 +1,41 @@
+<dash>
+name: $pinMessage
+desc: يثبّت رسالة عبر معرّف القناة ومعرّف الرسالة.
+category: الرسائل
+
+<block type="text" title="كيف يعمل الأمر؟">
+text: يجلب $pinMessage الرسالة التي تشير إليها ويثبّتها في قناتها. مرّر معرّف القناة أولًا ثم معرّف الرسالة ثانيًا، وكلاهما كأرقام مجردة.
+</block>
+
+<block type="list" title="كيف تستخدمه في التطبيق">
+item: افتح تبويب الأوامر
+item: اضغط على + لبدء أمر جديد
+item: امنحه اسمًا في حقل الاسم
+item: اضبط حقل البادئة على $pinMessage
+item: اكتب سكربتك في المحرر
+item: الصق السطر أدناه في المكان الذي تحتاجه
+item: اضغط على حفظ
+</block>
+
+<block type="code" title="الصيغة">
+text: $pinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="مثال جاهز للنسخ">
+text: $pinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: يحتاج البوت إلى إدارة الرسائل (أو تثبيت الرسائل) في القناة.
+</block>
+
+<block type="callout" kind="warning">
+text: تستطيع القناة أن تحمل 250 رسالة مثبّتة كحد أقصى. والتثبيت وهي ممتلئة يعود بخطأ، ويجب أن يكون المعرّفان أرقامًا مجردة.
+</block>
+</dash>
+
+<details>
+syntax: $pinMessage[channel_id; message_id]
+param: channel_id|snowflake|مطلوب|القناة التي تحوي الرسالة
+param: message_id|snowflake|مطلوب|معرّف الرسالة المراد تثبيتها
+</details>

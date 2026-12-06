@@ -1,0 +1,39 @@
+<dash>
+name: $randomMention
+desc: Elige al azar un miembro del servidor y devuelve una menci?n de ?l.
+category: Aleatorio
+
+<block type="text" title="?C?mo funciona el comando?">
+text: $randomMention elige al azar un miembro del servidor actual y devuelve una menci?n real que le hace ping. Por s? solo publica la menci?n; dentro de una l?nea se rellena donde lo hayas escrito.
+</block>
+
+<block type="list" title="C?mo usarlo en la aplicaci?n">
+item: Abre la pesta?a de comandos
+item: Toca + para crear un comando nuevo
+item: Ponle un nombre en el campo Nombre
+item: Establece el prefijo $randomMention en el campo Prefijo
+item: Escribe tu script en el editor
+item: Pega la l?nea de abajo donde la necesites
+item: Toca Guardar
+</block>
+
+<block type="code" title="Sintaxis">
+text: $randomMention
+</block>
+
+<block type="code" title="Ejemplo listo para copiar">
+text: Spotlight: $randomMention
+</block>
+
+<block type="callout" kind="note">
+text: Solo funciona dentro de un servidor. La lista de miembros tiene que estar en cach?, as? que la intenci?n Server Members deber?a estar habilitada.
+</block>
+
+<block type="callout" kind="warning">
+text: Una menci?n realmente hace ping al miembro. ?sala donde un ping sea bienvenido.
+</block>
+</dash>
+
+<details>
+syntax: $randomMention
+</details>

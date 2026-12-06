@@ -1,0 +1,45 @@
+<dash>
+name: $editEmbedIn
+desc: مقررہ وقت انتظار کرتا ہے، پھر بوٹ کے بھیجے گئے آخری میسج کے embed کو ایڈٹ کرتا ہے۔
+category: ایمبیڈ بلڈر
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: یہ $editEmbed کی طرح کام کرتی ہے، مگر آپ کو میسج ID دینے کی ضرورت نہیں۔ بوٹ موجودہ چینل میں اپنا بھیجا ہوا آخری میسج لیتا ہے، مقررہ وقت انتظار کرتا ہے، پھر اس کا embed اپ ڈیٹ کرتا ہے۔
+text: وقت عدد اور یونٹ کے ساتھ لکھا جاتا ہے، مثلاً 5s، 1m یا 2h۔ خالی چھوڑے گئے حصے نہیں بدلتے۔ میسج بوٹ کا بھیجا ہوا ہونا چاہیے اور اس میں embed موجود ہونا چاہیے۔
+</block>
+
+<block type="list" title="ایپ میں کیسے استعمال کریں">
+item: Commands ٹیب کھولیں
+item: نئی کمانڈ بنانے کے لیے + پر ٹیپ کریں
+item: Name فیلڈ میں نام دیں
+item: Prefix فیلڈ کو !editEmbedIn پر سیٹ کریں
+item: نیچے دیا گیا کوڈ ایڈیٹر میں پیسٹ کریں
+item: Save پر ٹیپ کریں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $editEmbedIn[time; (title); (description); (footer); (color)]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $sendEmbedMessage[لوڈ ہو رہا ہے...;;;;;;]
+text: $editEmbedIn[5s; مکمل; عمل مکمل ہو گیا;; #00FF00]
+</block>
+
+<block type="callout" kind="note">
+text: "لوڈنگ → نتیجہ" والے اثر کے لیے یہ مفید ہے۔ اگر بوٹ نے اس چینل میں ابھی کچھ نہیں بھیجا تو ایڈٹ کرنے کے لیے کوئی میسج نہیں ہوگا۔
+</block>
+
+<block type="callout" kind="warning">
+text: تاخیر صرف اس وقت تک کام کرتی ہے جب تک بوٹ آن لائن ہو۔ اگر وقت پورا ہونے سے پہلے بوٹ ری اسٹارٹ ہو گیا تو موخر ایڈٹ نہیں ہوگا۔
+</block>
+</dash>
+
+<details>
+syntax: $editEmbedIn[time; (title); (description); (footer); (color)]
+param: time|duration|Required|ایڈٹ سے پہلے کتنا انتظار کرنا ہے، مثلاً 5s, 1m, 2h
+param: title|text|Optional|نیا عنوان؛ پرانا رکھنے کے لیے خالی چھوڑیں
+param: description|text|Optional|نیا متن؛ پرانا رکھنے کے لیے خالی چھوڑیں
+param: footer|text|Optional|نئی فوٹر لائن؛ پرانی رکھنے کے لیے خالی چھوڑیں
+param: color|text|Optional|#FF5733 جیسی hex ویلیو یا نام والا رنگ
+</details>

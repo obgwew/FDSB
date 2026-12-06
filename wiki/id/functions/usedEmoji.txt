@@ -1,0 +1,36 @@
+<dash>
+name: $usedEmoji
+desc: Memberikan emoji yang memicu event $onReaction yang sedang berjalan.
+category: Variabel
+
+<block type="text" title="Bagaimana cara kerja perintah?">
+text: Ketika sebuah event $onReaction berjalan, $usedEmoji berisi emoji yang dipakai anggota untuk bereaksi, sebagai teks yang bisa Anda bandingkan atau kirim. Di luar event seperti itu nilainya kosong.
+</block>
+
+<block type="list" title="Cara menggunakannya di aplikasi">
+item: Buka tab Perintah
+item: Ketuk + untuk membuat perintah baru
+item: Beri nama di kolom Nama
+item: Atur kolom Awalan ke $onReaction
+item: Tulis skrip Anda di editor
+item: Gunakan baris di bawah di dalam event
+item: Ketuk Simpan
+</block>
+
+<block type="code" title="Sintaks">
+text: $usedEmoji
+text: $usedEmoji[]
+</block>
+
+<block type="code" title="Contoh siap salin">
+text: $sendMessage[You reacted with $usedEmoji]
+</block>
+
+<block type="callout" kind="note">
+text: Ini hanya masuk akal di dalam event $onReaction, di mana emoji berasal dari reaksi nyata. Di perintah biasa ia tidak mengembalikan apa pun.
+</block>
+</dash>
+
+<details>
+syntax: $usedEmoji
+</details>

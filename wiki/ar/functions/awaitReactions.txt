@@ -1,0 +1,44 @@
+<dash>
+name: $awaitReactions
+desc: ينتظر الشخص الذي شغّل الأمر ليتفاعل بأحد إيموجيك، ثم يشغّل حدثًا مطابقًا.
+category: التحكم في التدفق
+
+<block type="text" title="كيف يعمل الأمر؟">
+text: يراقب $awaitReactions آخر رسالة أرسلها البوت ويستمع إلى المستخدم الذي شغّل الأمر ليتفاعل معها. كل إيموجي تذكره مرتبط باسم، وعند استخدام ذلك الإيموجي يعمل السكربت الذي سطره الأول `$onReaction[name]`.
+text: مرّر اسمًا وإيموجي كزوج. لا يستطيع إلا الشخص الذي شغّل الأمر إطلاق الانتظار، وبمجرد استخدام إيموجي واحد ينتهي الانتظار كله، فتتوقف بقية الإيموجي عن العمل.
+</block>
+
+<block type="list" title="كيف تستخدمه في التطبيق">
+item: افتح تبويب الأوامر
+item: اضغط على + لبدء أمر جديد
+item: امنحه اسمًا في حقل الاسم
+item: اضبط حقل البادئة على $awaitReactions
+item: اكتب سكربتك في المحرر
+item: الصق السطر أدناه في المكان الذي تحتاجه
+item: أنشئ حدث $onReaction المطابق
+item: اضغط على حفظ
+</block>
+
+<block type="code" title="الصيغة">
+text: $awaitReactions[name1; emoji1; name2; emoji2; ...]
+</block>
+
+<block type="code" title="مثال جاهز للنسخ">
+text: $sendMessage[Yes ✅ or No ❌?]
+text: $awaitReactions[yes; ✅; no; ❌]
+</block>
+
+<block type="callout" kind="note">
+text: يجب أن يكون البوت قد أرسل رسالة بالفعل في هذه الجولة، لأنها الرسالة التي تتم مراقبتها. تُحفظ الانتظارات في الذاكرة، لذا تُفقد عند إعادة تشغيل البوت.
+</block>
+
+<block type="callout" kind="warning">
+text: يجب أن يكون كل إيموجي صالحًا وأن يُستخدم مرة واحدة فقط في القائمة. الاسم هو ما يطابقه حدث $onReaction، والحروف الكبيرة تُتجاهل.
+</block>
+</dash>
+
+<details>
+syntax: $awaitReactions[name1; emoji1; name2; emoji2; ...]
+param: name|text|مطلوب|الاسم الذي يستمع له حدث $onReaction المطابق
+param: emoji|text|مطلوب|الإيموجي الذي يطلق هذا الاسم
+</details>

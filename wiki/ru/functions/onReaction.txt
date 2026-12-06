@@ -1,0 +1,42 @@
+<dash>
+name: $onReaction
+desc: Запускает ваш скрипт, когда кто-то реагирует emoji, ожидаемым $awaitReactions.
+category: События
+
+<block type="text" title="Как работает событие?">
+text: Задайте команде в поле «Префикс» значение $onReaction[name], и приложение автоматически пометит её как событие. Она запускается, когда человек, начавший ожидание, реагирует на сообщение бота emoji, связанным с этим именем в $awaitReactions.
+text: Только запустивший команду пользователь может её активировать, и одна реакция расходует всё ожидание, поэтому остальные ожидаемые emoji перестают работать.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку «Команды»
+item: Нажмите +, чтобы начать новую команду
+item: Введите имя в поле «Имя»
+item: Заполните поле «Префикс»: $onReaction[name]
+item: Приложение автоматически пометит её как событие
+item: Вставьте приведённый ниже код в редактор
+item: Нажмите «Сохранить»
+</block>
+
+<block type="code" title="Синтаксис">
+text: #PREFIX:$onReaction[name]
+</block>
+
+<block type="code" title="Готовый пример для копирования">
+text: #PREFIX:$onReaction[yes]
+text:  sendMessage[You picked yes!]
+</block>
+
+<block type="callout" kind="note">
+text: Имя должно совпадать с тем, что вы использовали в $awaitReactions, причём регистр букв и пробелы игнорируются с обеих сторон. Ожидания хранятся в памяти, поэтому не переживают перезапуск.
+</block>
+
+<block type="callout" kind="important">
+text: Внутри скрипта $authorID, $authorName и $mention — это отреагировавший пользователь, $channelID и $guildID — место реакции, $messageID — сообщение, на которое отреагировали, а $usedEmoji — использованное emoji. $message пуст.
+</block>
+</dash>
+
+<details>
+syntax: $onReaction[name]
+param: name|text|Required|Имя, использованное в соответствующем вызове $awaitReactions
+</details>

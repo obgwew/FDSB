@@ -1,0 +1,43 @@
+<dash>
+name: $clearReactions
+desc: Usuwa pojedyncz? reakcj? emoji lub wszystkie reakcje z wiadomo?ci.
+category: Komponenty
+
+<block type="text" title="Jak dzia?a ta komenda?">
+text: $clearReactions pobiera wiadomo?? na podstawie ID kana?u i ID wiadomo?ci oraz usuwa z niej reakcje. Podaj jedno emoji, aby usun?? tylko je, albo s?owo !all, aby usun?? wszystkie reakcje naraz.
+</block>
+
+<block type="list" title="Jak u?y? tego w aplikacji">
+item: Otw?rz kart? Komendy
+item: Stuknij +, aby utworzy? now? komend?
+item: Nadaj jej nazw? w polu Nazwa
+item: Ustaw pole Prefiks na $clearReactions
+item: Napisz sw?j skrypt w edytorze
+item: Wklej poni?sz? lini? tam, gdzie jej potrzebujesz
+item: Stuknij Zapisz
+</block>
+
+<block type="code" title="Sk?adnia">
+text: $clearReactions[channel_id; message_id; emoji/!all]
+</block>
+
+<block type="code" title="Przyk?ad gotowy do skopiowania">
+text: $clearReactions[$channelID; $messageID; ??]
+text: $clearReactions[$channelID; $messageID; !all]
+</block>
+
+<block type="callout" kind="note">
+text: U?yj !all, aby usun?? wszystkie reakcje, albo pojedynczego emoji, aby usun?? tylko to jedno. Bot potrzebuje uprawnie? Wy?wietlanie kana?u, Czytanie historii wiadomo?ci i Zarz?dzanie wiadomo?ciami.
+</block>
+
+<block type="callout" kind="warning">
+text: Oba ID musz? by? zwyk?ymi liczbami. Pr?ba usuni?cia reakcji, kt?rej nie ma na wiadomo?ci, zwr?ci b??d.
+</block>
+</dash>
+
+<details>
+syntax: $clearReactions[channel_id; message_id; emoji/!all]
+param: channel_id|snowflake|Required|Kana?, w kt?rym znajduje si? wiadomo??
+param: message_id|snowflake|Required|ID wiadomo?ci do wyczyszczenia
+param: emoji|text|Required|Emoji do usuni?cia albo !all, aby usun?? wszystko
+</details>

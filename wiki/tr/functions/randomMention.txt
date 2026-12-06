@@ -1,0 +1,39 @@
+<dash>
+name: $randomMention
+desc: Sunucudan rastgele bir ?ye se?er ve ona bir etiket d?nd?r?r.
+category: Rastgelelik
+
+<block type="text" title="Komut nas?l ?al???r?">
+text: $randomMention, ge?erli sunucudan rastgele bir ?ye se?er ve onu bildirim g?nderen ger?ek bir etiket olarak geri verir. Tek ba??na kullan?ld???nda etiketi g?nderir; bir sat?r?n i?inde yazd???n?z her yere de?eri yerle?tirilir.
+</block>
+
+<block type="list" title="Uygulamada nas?l kullan?l?r">
+item: Komutlar sekmesini a??n
+item: Yeni bir komut ba?latmak i?in + simgesine dokunun
+item: ?sim alan?na bir ad verin
+item: Prefix alan?n? $randomMention olarak ayarlay?n
+item: Kodunuzu edit?re yaz?n
+item: A?a??daki sat?r? ihtiyac?n?z olan yere yap??t?r?n
+item: Kaydet'e dokunun
+</block>
+
+<block type="code" title="S?z dizimi">
+text: $randomMention
+</block>
+
+<block type="code" title="Kopyalamaya haz?r ?rnek">
+text: Spotlight: $randomMention
+</block>
+
+<block type="callout" kind="note">
+text: Yaln?zca bir sunucu i?inde ?al???r. ?ye listesinin ?nbelle?e al?nm?? olmas? gerekir, bu y?zden Server Members intent'i etkin olmal?d?r.
+</block>
+
+<block type="callout" kind="warning">
+text: Bir etiket ?yeye ger?ekten bildirim g?nderir. Bildirimin uygun oldu?u yerlerde kullan?n.
+</block>
+</dash>
+
+<details>
+syntax: $randomMention
+</details>

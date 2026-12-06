@@ -1,0 +1,37 @@
+<dash>
+name: $textCount
+desc: Liczy ka?dy znak w tek?cie, ??cznie ze spacjami i symbolami.
+category: Narz?dzia tekstowe
+
+<block type="text" title="Jak dzia?a ta komenda?">
+text: Podaj tekst, a otrzymasz jego d?ugo?? policzon? znak po znaku. W przeciwie?stwie do $charCount, kt?ra pomija spacje i znaki interpunkcyjne, ta liczy wszystko: litery, cyfry, spacje, emoji i symbole.
+text: Dzi?ki temu to uczciwy spos?b na sprawdzenie limitu, takiego jak limit 2000 znak?w na Discordzie. Wszystko, co jest ju? wstawione, np. wiadomo?? lub zapisana warto??, zostaje najpierw rozwini?te, a dopiero potem policzone.
+</block>
+
+<block type="list" title="Jak u?ywa? tego w aplikacji">
+item: Otw?rz kart? Komendy
+item: Stuknij +, aby rozpocz?? now? komend?
+item: Nadaj jej nazw? w polu Nazwa
+item: Ustaw pole Prefiks na $textCount
+item: Wpisz sw?j skrypt w edytorze
+item: Wklej poni?sz? lini? tam, gdzie jej potrzebujesz
+item: Stuknij Zapisz
+</block>
+
+<block type="code" title="Sk?adnia">
+text: $textCount[text]
+</block>
+
+<block type="code" title="Przyk?ad gotowy do skopiowania">
+text: $sendMessage[That sentence is $textCount[Hello, world!] characters long.]
+</block>
+
+<block type="callout" kind="note">
+text: Dodatkowe argumenty s? najpierw ??czone ?rednikami przed zliczaniem, wi?c ?rednik wpisany w nawiasach tak?e liczy si? jako jeden znak. Puste nawiasy daj? zero.
+</block>
+</dash>
+
+<details>
+syntax: $textCount[text]
+param: text|text|Optional|Tekst do zmierzenia; zmienne i placeholdery s? najpierw rozwijane. Puste daje 0
+</details>

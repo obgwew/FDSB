@@ -1,0 +1,36 @@
+<dash>
+name: $randomUser
+desc: Sunucudan rastgele bir ?ye se?er ve ad?n? d?nd?r?r.
+category: Rastgelelik
+
+<block type="text" title="Komut nas?l ?al???r?">
+text: $randomUser, ge?erli sunucudan rastgele bir ?ye se?er ve ad?n? bildirim g?ndermeden d?z metin olarak geri verir. Tek ba??na kullan?ld???nda ad? g?nderir; bir sat?r?n i?inde yazd???n?z her yere de?eri yerle?tirilir.
+text: Bunun yerine ?yenin kimli?i i?in $randomUserID, ?al??an bir etiket i?in $randomMention kullan?n.
+</block>
+
+<block type="list" title="Uygulamada nas?l kullan?l?r">
+item: Komutlar sekmesini a??n
+item: Yeni bir komut ba?latmak i?in + simgesine dokunun
+item: ?sim alan?na bir ad verin
+item: Prefix alan?n? $randomUser olarak ayarlay?n
+item: Kodunuzu edit?re yaz?n
+item: A?a??daki sat?r? ihtiyac?n?z olan yere yap??t?r?n
+item: Kaydet'e dokunun
+</block>
+
+<block type="code" title="S?z dizimi">
+text: $randomUser
+</block>
+
+<block type="code" title="Kopyalamaya haz?r ?rnek">
+text: The lucky member is $randomUser!
+</block>
+
+<block type="callout" kind="note">
+text: Yaln?zca bir sunucu i?inde ?al???r. ?ye listesinin ?nbelle?e al?nm?? olmas? gerekir, bu y?zden Server Members intent'i etkin olmal?d?r.
+</block>
+</dash>
+
+<details>
+syntax: $randomUser
+</details>

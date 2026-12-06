@@ -1,0 +1,36 @@
+<dash>
+name: $usedEmoji
+desc: Zwraca emoji, kt?re wywo?a?o bie??ce zdarzenie $onReaction.
+category: Zmienne
+
+<block type="text" title="Jak dzia?a ta komenda?">
+text: Gdy uruchamia si? zdarzenie $onReaction, $usedEmoji przechowuje emoji, kt?rym zareagowa? cz?onek, jako tekst, kt?ry mo?esz por?wna? lub wys?a?. Poza takim zdarzeniem warto?? jest pusta.
+</block>
+
+<block type="list" title="Jak u?y? tego w aplikacji">
+item: Otw?rz kart? Komendy
+item: Stuknij +, aby utworzy? now? komend?
+item: Nadaj jej nazw? w polu Nazwa
+item: Ustaw pole Prefiks na $onReaction
+item: Napisz sw?j skrypt w edytorze
+item: U?yj poni?szej linii wewn?trz zdarzenia
+item: Stuknij Zapisz
+</block>
+
+<block type="code" title="Sk?adnia">
+text: $usedEmoji
+text: $usedEmoji[]
+</block>
+
+<block type="code" title="Przyk?ad gotowy do skopiowania">
+text: $sendMessage[You reacted with $usedEmoji]
+</block>
+
+<block type="callout" kind="note">
+text: Ma sens tylko wewn?trz zdarzenia $onReaction, gdzie emoji pochodzi z prawdziwej reakcji. W zwyk?ej komendzie nic nie zwraca.
+</block>
+</dash>
+
+<details>
+syntax: $usedEmoji
+</details>

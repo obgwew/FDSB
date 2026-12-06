@@ -1,0 +1,37 @@
+<dash>
+name: $lastPinTimestamp
+desc: Gives the timestamp of the newest pinned message in the current channel.
+category: Variables
+
+<block type="text" title="How does the command work?">
+text: $lastPinTimestamp looks at the pinned messages of the current channel and returns the time of the most recent pin as a Unix timestamp in seconds. On its own it posts that number; inside a line it is filled in wherever you typed it.
+text: If the channel has no pins, the value is empty.
+</block>
+
+<block type="list" title="How to use it in the app">
+item: Open the Commands tab
+item: Tap + to start a new command
+item: Give it a name in the Name field
+item: Set the Prefix field to $lastPinTimestamp
+item: Write your script in the editor
+item: Paste the line below wherever you need it
+item: Tap Save
+</block>
+
+<block type="code" title="Syntax">
+text: $lastPinTimestamp
+text: $lastPinTimestamp[]
+</block>
+
+<block type="code" title="Ready-to-copy Example">
+text: Last pin: $lastPinTimestamp[]
+</block>
+
+<block type="callout" kind="note">
+text: It only reads the current channel and needs View Channel and Read Message History. Write it with empty brackets so the value can be loaded before the line runs.
+</block>
+</dash>
+
+<details>
+syntax: $lastPinTimestamp
+</details>

@@ -1,0 +1,42 @@
+<dash>
+name: $task
+desc: جب تک بوٹ آن لائن رہے، ایک اسکرپٹ کو ٹائمر پر بار بار چلاتا ہے۔
+category: ایونٹ
+
+<block type="text" title="یہ ایونٹ کیسے کام کرتا ہے؟">
+text: Prefix فیلڈ کو $task[time] پر سیٹ کریں اور ایپ فائل کو Event کے طور پر نشان زد کر دے گی۔ اسکرپٹ دیے گئے وقفے پر بار بار چلے گی جب تک بوٹ چل رہا ہو۔
+text: وقت عدد اور یونٹ کے ساتھ لکھا جاتا ہے، مثلاً 10s، 1m یا 1h۔ عملی کم از کم وقفہ لوڈ اور پلیٹ فارم کی حدود پر منحصر ہے۔
+</block>
+
+<block type="list" title="ایپ میں کیسے استعمال کریں">
+item: Commands ٹیب کھولیں
+item: نئی کمانڈ بنانے کے لیے + پر ٹیپ کریں
+item: Name فیلڈ میں نام دیں
+item: Prefix فیلڈ کو $task[1m] پر سیٹ کریں
+item: ایپ اسے خود Event کے طور پر نشان زد کر دے گی
+item: نیچے دیا گیا کوڈ ایڈیٹر میں پیسٹ کریں
+item: Save پر ٹیپ کریں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: #PREFIX:$task[time]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: #PREFIX:$task[1m]
+text: $log[ٹاسک چل گیا!]
+</block>
+
+<block type="callout" kind="note">
+text: ٹاسک اس وقت تک چلتے ہیں جب تک بوٹ کا عمل فعال ہو۔ بوٹ ری اسٹارٹ کے بعد شیڈول دوبارہ شروع ہو جاتا ہے، مگر چھوٹی ہوئی چلانے کی بھرپائی نہیں ہوتی۔
+</block>
+
+<block type="callout" kind="warning">
+text: بھاری کاموں (API درخواستیں، بڑے پیمانے پر میسجز) کے لیے بہت چھوٹا وقفہ نہ رکھیں؛ اس سے حد بندی اور تاخیر ہو سکتی ہے۔
+</block>
+</dash>
+
+<details>
+syntax: $task[time]
+param: time|duration|Required|چلانے کے درمیان وقفہ، مثلاً 10s, 1m, 1h
+</details>

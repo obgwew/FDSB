@@ -1,0 +1,36 @@
+<dash>
+name: $randomChannelID
+desc: Picks a random channel in the server and returns its ID.
+category: Randomness
+
+<block type="text" title="How does the command work?">
+text: $randomChannelID picks one channel from the current server at random and hands back its ID as plain digits. Categories are left out of the draw, so you always get a usable channel.
+text: On its own it posts the number; inside a line it is filled in wherever you typed it.
+</block>
+
+<block type="list" title="How to use it in the app">
+item: Open the Commands tab
+item: Tap + to start a new command
+item: Give it a name in the Name field
+item: Set the Prefix field to $randomChannelID
+item: Write your script in the editor
+item: Paste the line below wherever you need it
+item: Tap Save
+</block>
+
+<block type="code" title="Syntax">
+text: $randomChannelID
+</block>
+
+<block type="code" title="Ready-to-copy Example">
+text: Random channel: $randomChannelID
+</block>
+
+<block type="callout" kind="note">
+text: It only works inside a server, because a private chat has no channel list to draw from. If the server has no channels, it says so.
+</block>
+</dash>
+
+<details>
+syntax: $randomChannelID
+</details>

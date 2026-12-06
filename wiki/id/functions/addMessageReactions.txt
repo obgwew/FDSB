@@ -1,0 +1,43 @@
+<dash>
+name: $addMessageReactions
+desc: Menambahkan satu atau lebih reaksi emoji ke sebuah pesan menggunakan ID kanal dan ID pesan.
+category: Komponen
+
+<block type="text" title="Bagaimana cara kerja perintah?">
+text: $addMessageReactions mengambil sebuah pesan dari kanal yang Anda sebutkan dan menempelkan emoji Anda satu per satu. Karena Anda sendiri yang memberikan ID kanal dan ID pesan, ia bisa bereaksi pada pesan yang tidak dikirim bot, termasuk pesan di kanal lain.
+text: Daftarkan emoji setelah kedua ID, dipisahkan titik koma. Apa pun yang dapat diuraikan bot di dalamnya diisi terlebih dahulu.
+</block>
+
+<block type="list" title="Cara menggunakannya di aplikasi">
+item: Buka tab Perintah
+item: Ketuk + untuk membuat perintah baru
+item: Beri nama di kolom Nama
+item: Atur kolom Awalan ke $addMessageReactions
+item: Tulis skrip Anda di editor
+item: Tempel baris di bawah di mana pun Anda perlu
+item: Ketuk Simpan
+</block>
+
+<block type="code" title="Sintaks">
+text: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+</block>
+
+<block type="code" title="Contoh siap salin">
+text: $addMessageReactions[$channelID; $messageID; 👍; ✨]
+</block>
+
+<block type="callout" kind="note">
+text: Bot memerlukan Lihat Kanal, Baca Riwayat Pesan, dan Tambahkan Reaksi di kanal tujuan. Bot menambahkan paling banyak 20 emoji dalam satu pemanggilan, dengan jeda singkat di antaranya.
+</block>
+
+<block type="callout" kind="warning">
+text: Kedua ID harus berupa angka biasa. Emoji kustom harus berasal dari server tempat bot berada, jika tidak emoji itu dilewati dan dilaporkan.
+</block>
+</dash>
+
+<details>
+syntax: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+param: channel_id|snowflake|Wajib|Kanal yang berisi pesan
+param: message_id|snowflake|Wajib|ID pesan yang akan diberi reaksi
+param: emoji|text|Wajib|Satu emoji atau lebih, dipisahkan titik koma
+</details>

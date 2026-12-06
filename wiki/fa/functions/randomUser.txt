@@ -1,0 +1,36 @@
+<dash>
+name: $randomUser
+desc: یک عضو تصادفی از سرور انتخاب می‌کند و نام او را برمی‌گرداند.
+category: تصادفی
+
+<block type="text" title="این دستور چگونه کار می‌کند؟">
+text: $randomUser یک عضو از سرور فعلی را به‌طور تصادفی انتخاب می‌کند و نام او را به‌صورت متن ساده، بدون اعلان، برمی‌گرداند. به‌تنهایی همان نام را ارسال می‌کند؛ داخل یک خط، هر جا آن را تایپ کرده باشید جای‌گذاری می‌شود.
+text: برای شناسه عضو به‌جای آن از $randomUserID استفاده کنید؛ برای یک منشن کارآمد از $randomMention استفاده کنید.
+</block>
+
+<block type="list" title="نحوه استفاده در برنامه">
+item: تب دستورها را باز کنید
+item: برای شروع یک دستور جدید روی + بزنید
+item: در فیلد نام یک نام به آن بدهید
+item: فیلد پیشوند را روی $randomUser تنظیم کنید
+item: اسکریپت خود را در ویرایشگر بنویسید
+item: خط زیر را هر جا که لازم دارید جای‌گذاری کنید
+item: روی ذخیره بزنید
+</block>
+
+<block type="code" title="سینتکس">
+text: $randomUser
+</block>
+
+<block type="code" title="مثال آماده کپی">
+text: The lucky member is $randomUser!
+</block>
+
+<block type="callout" kind="note">
+text: فقط داخل یک سرور کار می‌کند. فهرست اعضا باید در حافظه نهان باشد، بنابراین باید قصد «اعضای سرور» (Server Members) فعال باشد.
+</block>
+</dash>
+
+<details>
+syntax: $randomUser
+</details>

@@ -65,7 +65,8 @@ class FunctionsMixin:
 
     async def _exec_call(self, cmd, tokens: list, ctx) -> None:
 
-        ctx.set_line(cmd.line_no)
+        ctx.set_line(cmd.line_no, getattr(cmd, 'col', None))
+        ctx._command_origin = (cmd.line_no, getattr(cmd, 'col', None), cmd.raw)
         dest = await ctx.get_dest()
 
         if not cmd.args:
@@ -175,7 +176,7 @@ class FunctionsMixin:
         await self._expand_inline_calls(box, tokens, ctx)
         if box[0] == original:
             return text
-        return _tokenizer.TextToken(box[0], getattr(text, 'line_no', None))
+        return _tokenizer.TextToken(box[0], getattr(text, 'line_no', None), getattr(text, 'col', None))
 
     async def _expand_inline_calls(self, args: list, tokens, ctx) -> None:
         if not args:

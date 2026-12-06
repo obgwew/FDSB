@@ -1,0 +1,37 @@
+<dash>
+name: $lastPinTimestamp
+desc: Memberikan stempel waktu pesan yang disematkan paling baru di kanal saat ini.
+category: Variabel
+
+<block type="text" title="Bagaimana cara kerja perintah?">
+text: $lastPinTimestamp melihat pesan yang disematkan di kanal saat ini dan mengembalikan waktu sematan terbaru sebagai stempel waktu Unix dalam detik. Jika berdiri sendiri ia mengirim angka itu; di dalam sebuah baris nilainya diisi di mana pun Anda mengetiknya.
+text: Jika kanal tidak memiliki sematan, nilainya kosong.
+</block>
+
+<block type="list" title="Cara menggunakannya di aplikasi">
+item: Buka tab Perintah
+item: Ketuk + untuk membuat perintah baru
+item: Beri nama di kolom Nama
+item: Atur kolom Awalan ke $lastPinTimestamp
+item: Tulis skrip Anda di editor
+item: Tempel baris di bawah di mana pun Anda perlu
+item: Ketuk Simpan
+</block>
+
+<block type="code" title="Sintaks">
+text: $lastPinTimestamp
+text: $lastPinTimestamp[]
+</block>
+
+<block type="code" title="Contoh siap salin">
+text: Last pin: $lastPinTimestamp[]
+</block>
+
+<block type="callout" kind="note">
+text: Ia hanya membaca kanal saat ini dan memerlukan Lihat Kanal serta Baca Riwayat Pesan. Tulis dengan kurung kosong agar nilainya bisa dimuat sebelum baris dijalankan.
+</block>
+</dash>
+
+<details>
+syntax: $lastPinTimestamp
+</details>

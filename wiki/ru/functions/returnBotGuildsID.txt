@@ -1,0 +1,36 @@
+<dash>
+name: $returnBotGuildsID
+desc: Собирает ID всех серверов, где находится бот, чтобы их можно было использовать дальше.
+category: Возвратные команды
+
+<block type="text" title="Как работает команда?">
+text: Эта команда проходит по всем серверам, в которых состоит бот, и собирает их ID в список. Полученный список можно передать в другие команды, сохранить в переменную или обработать циклом.
+text: По умолчанию ID разделяются запятой, но можно указать свой разделитель.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку Commands
+item: Нажмите +, чтобы создать новую команду
+item: Дайте ей имя в поле Name
+item: Установите в поле Prefix значение !guilds
+item: Вставьте код ниже в редактор
+item: Нажмите Save
+</block>
+
+<block type="code" title="Синтаксис">
+text: $returnBotGuildsID[(separator)]
+</block>
+
+<block type="code" title="Пример для копирования">
+text: $sendMessage[Серверы бота: $returnBotGuildsID[, ]]
+</block>
+
+<block type="callout" kind="note">
+text: Возвращаются только серверы, к которым у бота сейчас есть доступ. Если бот нигде не состоит, результат будет пустым.
+</block>
+</dash>
+
+<details>
+syntax: $returnBotGuildsID[(separator)]
+param: separator|text|Optional|Разделитель между ID. По умолчанию запятая
+</details>

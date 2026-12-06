@@ -1,0 +1,37 @@
+<dash>
+name: $lastPinTimestamp
+desc: Donne l'horodatage du message ?pingl? le plus r?cent dans le canal actuel.
+category: Variables
+
+<block type="text" title="Comment fonctionne la commande ?">
+text: $lastPinTimestamp consulte les messages ?pingl?s du canal actuel et renvoie l'heure de l'?pinglage le plus r?cent sous forme d'horodatage Unix en secondes. Seule, elle publie ce nombre ; ? l'int?rieur d'une ligne, il est ins?r? l? o? vous l'avez tap?.
+text: Si le canal n'a pas d'?pingles, la valeur est vide.
+</block>
+
+<block type="list" title="Comment l'utiliser dans l'application">
+item: Ouvrez l'onglet Commandes
+item: Appuyez sur + pour cr?er une nouvelle commande
+item: Donnez-lui un nom dans le champ Nom
+item: D?finissez le champ Pr?fixe sur $lastPinTimestamp
+item: ?crivez votre script dans l'?diteur
+item: Collez la ligne ci-dessous l? o? vous en avez besoin
+item: Appuyez sur Enregistrer
+</block>
+
+<block type="code" title="Syntaxe">
+text: $lastPinTimestamp
+text: $lastPinTimestamp[]
+</block>
+
+<block type="code" title="Exemple pr?t ? copier">
+text: Last pin: $lastPinTimestamp[]
+</block>
+
+<block type="callout" kind="note">
+text: Elle ne lit que le canal actuel et a besoin de Voir le salon et Lire l'historique des messages. ?crivez-la avec des crochets vides pour que la valeur puisse ?tre charg?e avant l'ex?cution de la ligne.
+</block>
+</dash>
+
+<details>
+syntax: $lastPinTimestamp
+</details>

@@ -1,17 +1,19 @@
-welcome to update 2.5.1
+welcome to update 2.5.2
 
 # add:
-- some settings
+
+- ability to switch between bots with ease 
+
+- more random & reaction commands 
+
+- developer & codeEditing settings
+
+- edit make bot ui
+
+# fixdded:
 
 - some commands
 
-- the ability to create folders
+- some ui
 
-- backup storage system on andriod
-
-# fixdded:
-- lot of commands
-
-- lot of FDScript gen 2.5
-
-- lot of ui
+- return Bot flies on backup

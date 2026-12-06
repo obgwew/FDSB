@@ -1,0 +1,35 @@
+<dash>
+name: $randomGuildID
+desc: Memilih server secara acak tempat bot berada dan mengembalikan ID-nya.
+category: Acak
+
+<block type="text" title="Bagaimana cara kerja perintah?">
+text: $randomGuildID memilih salah satu server tempat bot menjadi anggota dan mengembalikan ID-nya sebagai digit biasa. Jika berdiri sendiri ia mengirim angka itu; di dalam sebuah baris nilainya diisi di mana pun Anda mengetiknya.
+</block>
+
+<block type="list" title="Cara menggunakannya di aplikasi">
+item: Buka tab Perintah
+item: Ketuk + untuk membuat perintah baru
+item: Beri nama di kolom Nama
+item: Atur kolom Awalan ke $randomGuildID
+item: Tulis skrip Anda di editor
+item: Tempel baris di bawah di mana pun Anda perlu
+item: Ketuk Simpan
+</block>
+
+<block type="code" title="Sintaks">
+text: $randomGuildID
+</block>
+
+<block type="code" title="Contoh siap salin">
+text: Random server: $randomGuildID
+</block>
+
+<block type="callout" kind="note">
+text: Berfungsi dalam konteks apa pun, karena yang dipakai adalah daftar server milik bot sendiri. Jika bot tidak berada di server mana pun, ia akan memberitahukannya.
+</block>
+</dash>
+
+<details>
+syntax: $randomGuildID
+</details>

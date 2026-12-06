@@ -1,0 +1,36 @@
+<dash>
+name: $randomChannelID
+desc: Choisit un canal al?atoire du serveur et renvoie son ID.
+category: Al?atoire
+
+<block type="text" title="Comment fonctionne la commande ?">
+text: $randomChannelID choisit au hasard un canal du serveur actuel et renvoie son ID sous forme de chiffres. Les cat?gories sont exclues du tirage, vous obtenez donc toujours un canal utilisable.
+text: Seule, elle publie le nombre ; ? l'int?rieur d'une ligne, il est ins?r? l? o? vous l'avez tap?.
+</block>
+
+<block type="list" title="Comment l'utiliser dans l'application">
+item: Ouvrez l'onglet Commandes
+item: Appuyez sur + pour cr?er une nouvelle commande
+item: Donnez-lui un nom dans le champ Nom
+item: D?finissez le champ Pr?fixe sur $randomChannelID
+item: ?crivez votre script dans l'?diteur
+item: Collez la ligne ci-dessous l? o? vous en avez besoin
+item: Appuyez sur Enregistrer
+</block>
+
+<block type="code" title="Syntaxe">
+text: $randomChannelID
+</block>
+
+<block type="code" title="Exemple pr?t ? copier">
+text: Random channel: $randomChannelID
+</block>
+
+<block type="callout" kind="note">
+text: Elle ne fonctionne qu'? l'int?rieur d'un serveur, car une discussion priv?e n'a pas de liste de canaux ? tirer. Si le serveur n'a pas de canaux, elle l'indique.
+</block>
+</dash>
+
+<details>
+syntax: $randomChannelID
+</details>

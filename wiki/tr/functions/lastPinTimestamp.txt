@@ -1,0 +1,37 @@
+<dash>
+name: $lastPinTimestamp
+desc: Ge?erli kanaldaki en yeni sabitlenmi? mesaj?n zaman damgas?n? verir.
+category: De?i?kenler
+
+<block type="text" title="Komut nas?l ?al???r?">
+text: $lastPinTimestamp, ge?erli kanal?n sabitlenmi? mesajlar?na bakar ve en son sabitlemenin zaman?n? saniye cinsinden Unix zaman damgas? olarak d?nd?r?r. Tek ba??na kullan?ld???nda bu say?y? g?nderir; bir sat?r?n i?inde yazd???n?z her yere de?eri yerle?tirilir.
+text: Kanalda hi? sabitlenmi? mesaj yoksa de?er bo? olur.
+</block>
+
+<block type="list" title="Uygulamada nas?l kullan?l?r">
+item: Komutlar sekmesini a??n
+item: Yeni bir komut ba?latmak i?in + simgesine dokunun
+item: ?sim alan?na bir ad verin
+item: Prefix alan?n? $lastPinTimestamp olarak ayarlay?n
+item: Kodunuzu edit?re yaz?n
+item: A?a??daki sat?r? ihtiyac?n?z olan yere yap??t?r?n
+item: Kaydet'e dokunun
+</block>
+
+<block type="code" title="S?z dizimi">
+text: $lastPinTimestamp
+text: $lastPinTimestamp[]
+</block>
+
+<block type="code" title="Kopyalamaya haz?r ?rnek">
+text: Last pin: $lastPinTimestamp[]
+</block>
+
+<block type="callout" kind="note">
+text: Yaln?zca ge?erli kanal? okur ve Kanal? G?r?nt?le ile Mesaj Ge?mi?ini Oku izinlerine ihtiya? duyar. De?erin sat?r ?al??madan ?nce y?klenebilmesi i?in bo? parantezlerle yaz?n.
+</block>
+</dash>
+
+<details>
+syntax: $lastPinTimestamp
+</details>

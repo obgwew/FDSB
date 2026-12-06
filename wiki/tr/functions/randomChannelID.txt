@@ -1,0 +1,36 @@
+<dash>
+name: $randomChannelID
+desc: Sunucudaki rastgele bir kanal? se?er ve kimli?ini d?nd?r?r.
+category: Rastgelelik
+
+<block type="text" title="Komut nas?l ?al???r?">
+text: $randomChannelID, ge?erli sunucudan rastgele bir kanal se?er ve kimli?ini d?z rakamlar olarak geri verir. Kategoriler se?ime dahil edilmez, bu y?zden her zaman kullan?labilir bir kanal al?rs?n?z.
+text: Tek ba??na kullan?ld???nda say?y? g?nderir; bir sat?r?n i?inde yazd???n?z her yere de?eri yerle?tirilir.
+</block>
+
+<block type="list" title="Uygulamada nas?l kullan?l?r">
+item: Komutlar sekmesini a??n
+item: Yeni bir komut ba?latmak i?in + simgesine dokunun
+item: ?sim alan?na bir ad verin
+item: Prefix alan?n? $randomChannelID olarak ayarlay?n
+item: Kodunuzu edit?re yaz?n
+item: A?a??daki sat?r? ihtiyac?n?z olan yere yap??t?r?n
+item: Kaydet'e dokunun
+</block>
+
+<block type="code" title="S?z dizimi">
+text: $randomChannelID
+</block>
+
+<block type="code" title="Kopyalamaya haz?r ?rnek">
+text: Random channel: $randomChannelID
+</block>
+
+<block type="callout" kind="note">
+text: Yaln?zca bir sunucu i?inde ?al???r, ??nk? ?zel sohbette se?ilecek kanal listesi yoktur. Sunucuda hi? kanal yoksa bunu bildirir.
+</block>
+</dash>
+
+<details>
+syntax: $randomChannelID
+</details>

@@ -1,0 +1,43 @@
+<dash>
+name: $randomCategoryID
+desc: Выбирает случайную категорию на сервере и возвращает её ID.
+category: Случайность
+
+<block type="text" title="Как работает команда?">
+text: $randomCategoryID случайно выбирает одну из категорий сервера и возвращает её ID в виде обычных цифр. Сама по себе она отправляет число; внутри строки оно подставляется на указанное вами место.
+text: Опустите скобки, чтобы использовать текущий сервер, или передайте ID сервера, чтобы выбрать из другого сервера, на котором находится бот.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку «Команды»
+item: Нажмите +, чтобы начать новую команду
+item: Введите имя в поле «Имя»
+item: Заполните поле «Префикс»: $randomCategoryID
+item: Напишите свой скрипт в редакторе
+item: Вставьте приведённую ниже строку в нужное место
+item: Нажмите «Сохранить»
+</block>
+
+<block type="code" title="Синтаксис">
+text: $randomCategoryID
+text: $randomCategoryID[(guild_id)]
+</block>
+
+<block type="code" title="Готовый пример для копирования">
+text: Random category: $randomCategoryID
+text: $randomCategoryID[$guildID]
+</block>
+
+<block type="callout" kind="note">
+text: Без ID используется текущий сервер. В личных сообщениях сервера нет, поэтому его нужно передать.
+</block>
+
+<block type="callout" kind="warning">
+text: На сервере должна быть хотя бы одна категория, а указанный ID должен принадлежать серверу, на котором находится бот.
+</block>
+</dash>
+
+<details>
+syntax: $randomCategoryID[(guild_id)]
+param: guild_id|snowflake|Optional|Сервер, из которого нужно выбирать. Оставьте пустым для текущего сервера
+</details>

@@ -4,6 +4,7 @@
 
 # main_app/core_fdsb/Server.py
 
+from aiohttp import payload
 import discord
 from discord.ext import commands
 import os
@@ -43,6 +44,43 @@ def _t(key: str, **kwargs) -> str:
             return text
     return text
 
+def _get_inactivity_config() -> tuple:
+    try:
+        from main_app.settings_app import get_developer_mode, get_inactivity_config
+        if not get_developer_mode():
+            return (False, 0)
+        return get_inactivity_config()
+    except Exception:
+        return (False, 0)
+
+def _touch_activity() -> None:
+    global _last_activity_ts
+    _last_activity_ts = time.time()
+
+async def _inactivity_watchdog(bot) -> None:
+    global _last_activity_ts
+    _last_activity_ts = time.time()
+
+    while not bot.is_closed():
+        await asyncio.sleep(15)
+
+        enabled, minutes = _get_inactivity_config()
+        if not enabled or minutes <= 0:
+            _last_activity_ts = time.time()
+            continue
+
+        if time.time() - _last_activity_ts < minutes * 60:
+            continue
+
+        message = _t('dev_inactivity_stopped', minutes=minutes)
+        print(f"[Bot] {message}")
+        send_flet_notification(message)
+        try:
+            await bot.close()
+        except Exception as e:
+            print(f"[Bot] inactivity shutdown failed: {e}")
+        return
+
 EVENT_PREFIXES: set[str] = {
     '$onJoined',
     '$onLeave',
@@ -60,6 +98,7 @@ EVENT_PREFIXES: set[str] = {
     '$onBanAdd',
     '$onBanRemove',
     '$task',
+    '$onReaction',
 }
 
 _BOOST_MESSAGE_TYPES = {
@@ -181,6 +220,8 @@ _loop = None
 _stopping = False
 _vars_dir_path = ''
 _status_task = None
+_inactivity_task = None
+_last_activity_ts = 0.0
 
 _state_listeners: list = []
 _last_error = ''
@@ -294,9 +335,16 @@ def _make_bot(bot_dir: str, bot_image: str = ''):
         await update_android_status_notification(str(bot.user), online=True, bot_image=bot_image)
         set_fgs_state(STATE_WORKING)
 
-        global _status_task
+        global _status_task, _inactivity_task, _last_activity_ts
         if bot.is_closed() or _stopping:
             return
+
+        _last_activity_ts = time.time()
+        if _inactivity_task is None or _inactivity_task.done():
+            _inactivity_task = asyncio.get_running_loop().create_task(
+                _inactivity_watchdog(bot)
+            )
+
         if _status_task is None or _status_task.done():
             _status_task = asyncio.get_running_loop().create_task(
                 _status_rotator(bot, bot_dir)
@@ -327,6 +375,7 @@ def _make_bot(bot_dir: str, bot_image: str = ''):
 
     @bot.event
     async def on_interaction(interaction: discord.Interaction):
+        _touch_activity()
         if interaction.type != discord.InteractionType.component:
             return
         custom_id = interaction.data.get("custom_id")
@@ -345,6 +394,7 @@ def _make_bot(bot_dir: str, bot_image: str = ''):
 
     @bot.event
     async def on_member_join(member):
+        _touch_activity()
         scripts = prefix_manager.get_event_scripts("$onJoined")
         if not scripts:
             return
@@ -357,6 +407,7 @@ def _make_bot(bot_dir: str, bot_image: str = ''):
 
     @bot.event
     async def on_member_remove(member):
+        _touch_activity()
         scripts = prefix_manager.get_event_scripts("$onLeave")
         if not scripts:
             return
@@ -369,6 +420,7 @@ def _make_bot(bot_dir: str, bot_image: str = ''):
 
     @bot.event
     async def on_voice_state_update(member: discord.Member, before: discord.VoiceState, after: discord.VoiceState):
+        _touch_activity()
         left_channel = before.channel if before.channel != after.channel else None
         joined_channel = after.channel if before.channel != after.channel else None
         if left_channel is not None:
@@ -392,6 +444,7 @@ def _make_bot(bot_dir: str, bot_image: str = ''):
 
     @bot.event
     async def on_member_ban(guild: discord.Guild, user: discord.User | discord.Member):
+        _touch_activity()
         scripts = prefix_manager.get_event_scripts("$onBanAdd")
         if not scripts:
             return
@@ -404,6 +457,7 @@ def _make_bot(bot_dir: str, bot_image: str = ''):
 
     @bot.event
     async def on_member_unban(guild: discord.Guild, user: discord.User | discord.Member):
+        _touch_activity()
         scripts = prefix_manager.get_event_scripts("$onBanRemove")
         if not scripts:
             return
@@ -413,9 +467,21 @@ def _make_bot(bot_dir: str, bot_image: str = ''):
                 await handle_event(guild, user, bot, script_text)
             except Exception as e:
                 print(f"[onBanRemove Error] : {e}")
-
+    @bot.event
+    async def on_raw_reaction_add(payload: discord.RawReactionActionEvent):
+        if bot.user and payload.user_id == bot.user.id:
+            return
+        _touch_activity()
+        try:
+            from main_app.core_fdsb.event_FDScripts.onReaction import handle_event
+            await handle_event(payload, bot, prefix_manager._bot_events_dir)
+        except Exception as e:
+            print(f"[Bot] Error executing $onReaction event: {e}")
+            
     @bot.event
     async def on_message(message):
+        if not message.author.bot:
+            _touch_activity()
         if message.type in _BOOST_MESSAGE_TYPES:
             scripts = prefix_manager.get_event_scripts("$onBoostServer")
             if scripts:
@@ -474,7 +540,7 @@ def _make_bot(bot_dir: str, bot_image: str = ''):
     return bot
 
 def _runner(token: str):
-    global _loop, _client, _stopping
+    global _loop, _client, _stopping, _inactivity_task
     _loop = asyncio.new_event_loop()
     asyncio.set_event_loop(_loop)
 
@@ -487,6 +553,7 @@ def _runner(token: str):
     finally:
         _stopping = False
         _client = None
+        _inactivity_task = None
         _notify_state_change(False)
         schedule_on_flet_loop(stop_background_mode())
 
@@ -531,7 +598,7 @@ def start_bot(bot_dir: str, token: str = '') -> bool:
     return True
 
 def stop_bot() -> None:
-    global _stopping, _status_task
+    global _stopping, _status_task, _inactivity_task
     if _stopping:
         return
     if _client is None or _client.is_closed():
@@ -543,6 +610,9 @@ def stop_bot() -> None:
     if _status_task and not _status_task.done():
         _status_task.cancel()
     _status_task = None
+    if _inactivity_task and not _inactivity_task.done():
+        _inactivity_task.cancel()
+    _inactivity_task = None
     _notify_state_change(False)
     send_flet_notification(_t('server_status_stopped'))
     schedule_on_flet_loop(stop_background_mode())

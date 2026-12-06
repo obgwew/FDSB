@@ -1,0 +1,43 @@
+<dash>
+name: $clearReactions
+desc: کسی پیغام سے ایک ایموجی ری ایکشن یا تمام ری ایکشنز ہٹاتا ہے۔
+category: کمپوننٹس
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: $clearReactions چینل اور میسج ID کے ذریعے ایک پیغام حاصل کرتا ہے اور اس سے ری ایکشنز ہٹاتا ہے۔ صرف اسی کو ہٹانے کے لیے ایک ایموجی دیں، یا ایک ہی بار میں تمام ری ایکشنز صاف کرنے کے لیے لفظ !all دیں۔
+</block>
+
+<block type="list" title="ایپ میں اسے کیسے استعمال کریں">
+item: کمانڈز کا ٹیب کھولیں
+item: نئی کمانڈ شروع کرنے کے لیے + پر دبائیں
+item: نام کے خانے میں اسے کوئی نام دیں
+item: پریفکس کا خانہ $clearReactions پر مقرر کریں
+item: اپنا اسکرپٹ ایڈیٹر میں لکھیں
+item: نیچے دی گئی لائن جہاں ضرورت ہو وہاں چسپاں کریں
+item: محفوظ پر دبائیں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $clearReactions[channel_id; message_id; emoji/!all]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $clearReactions[$channelID; $messageID; ✅]
+text: $clearReactions[$channelID; $messageID; !all]
+</block>
+
+<block type="callout" kind="note">
+text: تمام ری ایکشنز صاف کرنے کے لیے !all استعمال کریں، یا صرف ایک کو ہٹانے کے لیے ایک ایموجی۔ بوٹ کو View Channel، Read Message History اور Manage Messages کی ضرورت ہے۔
+</block>
+
+<block type="callout" kind="warning">
+text: دونوں IDs سادہ اعداد ہونے چاہئیں۔ ایسا ری ایکشن ہٹانا جو پیغام پر موجود نہ ہو، غلطی کے طور پر واپس آتا ہے۔
+</block>
+</dash>
+
+<details>
+syntax: $clearReactions[channel_id; message_id; emoji/!all]
+param: چینل ID|snowflake|لازمی|وہ چینل جس میں پیغام موجود ہے
+param: پیغام ID|snowflake|لازمی|جس پیغام کو صاف کرنا ہے اس کی ID
+param: ایموجی|text|لازمی|ہٹانے کے لیے ایموجی، یا سب کچھ صاف کرنے کے لیے !all
+</details>

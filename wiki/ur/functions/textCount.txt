@@ -1,0 +1,36 @@
+<dash>
+name: $textCount
+desc: متن کے تمام حروف گنتا ہے، اسپیس اور علامات سمیت۔
+category: اسٹرنگ یوٹیلیٹیز
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: کوئی متن دیں اور اس کی لمبائی حروف کی تعداد میں واپس پائیں۔ اسپیس، اوقاف اور ایموجی سمیت تمام حروف گنے جاتے ہیں۔
+text: یہ لمبائی کی حد چیک کرنے، ان پٹ کی توثیق کرنے، یا اعدادوشمار دکھانے کے لیے مفید ہے۔
+</block>
+
+<block type="list" title="ایپ میں کیسے استعمال کریں">
+item: Commands ٹیب کھولیں
+item: نئی کمانڈ بنانے کے لیے + پر ٹیپ کریں
+item: Name فیلڈ میں نام دیں
+item: Prefix فیلڈ کو !len پر سیٹ کریں
+item: نیچے دیا گیا کوڈ ایڈیٹر میں پیسٹ کریں
+item: Save پر ٹیپ کریں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $textCount[text]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $sendMessage[لمبائی: $textCount[$message]]
+</block>
+
+<block type="callout" kind="note">
+text: خالی متن 0 واپس کرتا ہے۔
+</block>
+</dash>
+
+<details>
+syntax: $textCount[text]
+param: text|text|Required|وہ متن جس کی لمبائی گننی ہے
+</details>

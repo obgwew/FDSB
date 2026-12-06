@@ -1,0 +1,43 @@
+<dash>
+name: $randomCategoryID
+desc: سرور سے ایک تصادفی زمرہ چنتا ہے اور اس کی ID واپس کرتا ہے۔
+category: تصادفی
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: $randomCategoryID سرور کے زمروں میں سے ایک کو تصادفی طور پر چنتا ہے اور اس کی ID سادہ ہندسوں کی صورت میں واپس کرتا ہے۔ اکیلا استعمال ہو تو وہی عدد چھاپتا ہے؛ کسی سطر کے اندر، جہاں آپ نے اسے لکھا ہو وہاں بھر دیا جاتا ہے۔
+text: موجودہ سرور استعمال کرنے کے لیے بریکٹیں نہ لگائیں، یا کسی دوسرے سرور سے انتخاب کرنے کے لیے سرور ID دیں جس میں بوٹ موجود ہے۔
+</block>
+
+<block type="list" title="ایپ میں اسے کیسے استعمال کریں">
+item: کمانڈز کا ٹیب کھولیں
+item: نئی کمانڈ شروع کرنے کے لیے + پر دبائیں
+item: نام کے خانے میں اسے کوئی نام دیں
+item: پریفکس کا خانہ $randomCategoryID پر مقرر کریں
+item: اپنا اسکرپٹ ایڈیٹر میں لکھیں
+item: نیچے دی گئی لائن جہاں ضرورت ہو وہاں چسپاں کریں
+item: محفوظ پر دبائیں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $randomCategoryID
+text: $randomCategoryID[(guild_id)]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: Random category: $randomCategoryID
+text: $randomCategoryID[$guildID]
+</block>
+
+<block type="callout" kind="note">
+text: ID کے بغیر یہ موجودہ سرور استعمال کرتا ہے۔ نجی چیٹ میں کوئی سرور نہیں ہوتا، اس لیے آپ کو ایک دینا ہوگا۔
+</block>
+
+<block type="callout" kind="warning">
+text: سرور میں کم از کم ایک زمرہ ہونا چاہیے، اور دی گئی ID کا تعلق ایسے سرور سے ہونا چاہیے جس میں بوٹ موجود ہے۔
+</block>
+</dash>
+
+<details>
+syntax: $randomCategoryID[(guild_id)]
+param: سرور ID|snowflake|اختیاری|جس سرور سے انتخاب کرنا ہے۔ موجودہ سرور کے لیے خالی چھوڑیں
+</details>

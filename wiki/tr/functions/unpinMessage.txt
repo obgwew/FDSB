@@ -1,0 +1,41 @@
+<dash>
+name: $unpinMessage
+desc: Kanal ve mesaj kimli?ine g?re bir mesaj?n sabitlemesini kald?r?r.
+category: Mesajla?ma
+
+<block type="text" title="Komut nas?l ?al???r?">
+text: $unpinMessage, i?aret etti?iniz mesaj? al?r ve kanal?ndaki sabitlemesini kald?r?r. ?nce kanal kimli?ini, sonra mesaj kimli?ini d?z say? olarak verin.
+</block>
+
+<block type="list" title="Uygulamada nas?l kullan?l?r">
+item: Komutlar sekmesini a??n
+item: Yeni bir komut ba?latmak i?in + simgesine dokunun
+item: ?sim alan?na bir ad verin
+item: Prefix alan?n? $unpinMessage olarak ayarlay?n
+item: Kodunuzu edit?re yaz?n
+item: A?a??daki sat?r? ihtiyac?n?z olan yere yap??t?r?n
+item: Kaydet'e dokunun
+</block>
+
+<block type="code" title="S?z dizimi">
+text: $unpinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="Kopyalamaya haz?r ?rnek">
+text: $unpinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: Botun kanalda Mesajlar? Y?net iznine ihtiyac? vard?r.
+</block>
+
+<block type="callout" kind="warning">
+text: Her iki kimlik de d?z say? olmal?d?r ve sabitlenmemi? bir mesaj?n sabitlemesini kald?rmak hata olarak d?ner.
+</block>
+</dash>
+
+<details>
+syntax: $unpinMessage[channel_id; message_id]
+param: channel_id|snowflake|Required|Mesaj?n bulundu?u kanal
+param: message_id|snowflake|Required|Sabitlemesi kald?r?lacak mesaj?n kimli?i
+</details>

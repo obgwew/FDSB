@@ -1,0 +1,43 @@
+<dash>
+name: $url
+desc: 对文本进行 URL 编码，或将 URL 编码的文本解码回来。
+category: 字符串工具
+
+<block type="text" title="命令如何工作？">
+text: $url 会把文本转换为 URL 安全的形式，或将其还原。选择 encode 来转义空格和特殊字符，使文本可以放入链接中；或选择 decode 将 URL 编码的字符串读回为普通文本。
+text: 第一个参数是模式，必须是 encode 或 decode。第一个分号之后的所有内容都会被视为文本，并会先被解析。
+</block>
+
+<block type="list" title="如何在应用中使用">
+item: 打开命令选项卡
+item: 点按 + 创建新命令
+item: 在名称字段中为其命名
+item: 将前缀字段设为 $url
+item: 在编辑器中编写你的脚本
+item: 将下方行粘贴到你需要的任何位置
+item: 点按保存
+</block>
+
+<block type="code" title="语法">
+text: $url[mode; text]
+</block>
+
+<block type="code" title="可复制示例">
+text: $url[encode; Hello world!!]
+text: $url[decode; Hello+world%21%21]
+</block>
+
+<block type="callout" kind="note">
+text: encode 会生成在查询字符串中安全的形式，其中空格会变成加号。在将用户文本放入 httpGet 或 httpPost URL 之前使用它。
+</block>
+
+<block type="callout" kind="warning">
+text: 模式必须是 encode 或 decode，否则会报错。解码不是有效 URL 编码的文本可能会得到意外结果。
+</block>
+</dash>
+
+<details>
+syntax: $url[mode; text]
+param: mode|text|Required|encode 或 decode 之一
+param: text|text|Required|要转换的文本。其中的值会先被解析
+</details>

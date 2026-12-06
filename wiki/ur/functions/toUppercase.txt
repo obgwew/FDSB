@@ -1,0 +1,36 @@
+<dash>
+name: $toUppercase
+desc: متن کو بڑے حروف (uppercase) میں بدل دیتا ہے۔
+category: اسٹرنگ یوٹیلیٹیز
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: متن کے ہر چھوٹے حرف کو بڑے حرف میں بدل دیا جاتا ہے، باقی سب ویسا ہی رہتا ہے۔
+text: یہ میسجز میں زور دینے، عنوان بنانے، یا ان پٹ کو نارملائز کرنے کے لیے مفید ہے۔
+</block>
+
+<block type="list" title="ایپ میں کیسے استعمال کریں">
+item: Commands ٹیب کھولیں
+item: نئی کمانڈ بنانے کے لیے + پر ٹیپ کریں
+item: Name فیلڈ میں نام دیں
+item: Prefix فیلڈ کو !upper پر سیٹ کریں
+item: نیچے دیا گیا کوڈ ایڈیٹر میں پیسٹ کریں
+item: Save پر ٹیپ کریں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $toUppercase[text]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $sendMessage[$toUppercase[$message]]
+</block>
+
+<block type="callout" kind="note">
+text: نمبرز، علامات اور ایموجی تبدیل نہیں ہوتے۔
+</block>
+</dash>
+
+<details>
+syntax: $toUppercase[text]
+param: text|text|Required|وہ متن جسے uppercase میں بدلنا ہے
+</details>

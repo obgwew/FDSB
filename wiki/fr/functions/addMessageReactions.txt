@@ -1,0 +1,43 @@
+<dash>
+name: $addMessageReactions
+desc: Ajoute une ou plusieurs r?actions emoji ? un message ? partir de son ID de canal et de message.
+category: Composants
+
+<block type="text" title="Comment fonctionne la commande ?">
+text: $addMessageReactions r?cup?re un message dans le canal que vous indiquez et y ajoute vos emojis un par un. Comme vous fournissez vous-m?me l'ID du canal et l'ID du message, elle peut r?agir ? des messages que le bot n'a pas envoy?s, y compris des messages dans d'autres canaux.
+text: Listez les emojis apr?s les deux IDs, s?par?s par des points-virgules. Tout ce que le bot peut r?soudre ? l'int?rieur est d'abord remplac?.
+</block>
+
+<block type="list" title="Comment l'utiliser dans l'application">
+item: Ouvrez l'onglet Commandes
+item: Appuyez sur + pour cr?er une nouvelle commande
+item: Donnez-lui un nom dans le champ Nom
+item: D?finissez le champ Pr?fixe sur $addMessageReactions
+item: ?crivez votre script dans l'?diteur
+item: Collez la ligne ci-dessous l? o? vous en avez besoin
+item: Appuyez sur Enregistrer
+</block>
+
+<block type="code" title="Syntaxe">
+text: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+</block>
+
+<block type="code" title="Exemple pr?t ? copier">
+text: $addMessageReactions[$channelID; $messageID; 👍; ✨]
+</block>
+
+<block type="callout" kind="note">
+text: Le bot a besoin de Voir le salon, Lire l'historique des messages et Ajouter des r?actions dans le salon cible. Il ajoute au maximum 20 emojis en un seul appel, avec une courte pause entre chacun.
+</block>
+
+<block type="callout" kind="warning">
+text: Les deux IDs doivent ?tre des nombres entiers. Un emoji personnalis? doit provenir d'un serveur o? se trouve le bot, sinon il est ignor? et signal?.
+</block>
+</dash>
+
+<details>
+syntax: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+param: channel_id|snowflake|Requis|Le canal qui contient le message
+param: message_id|snowflake|Requis|L'ID du message auquel r?agir
+param: emoji|text|Requis|Un ou plusieurs emojis, s?par?s par des points-virgules
+</details>

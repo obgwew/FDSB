@@ -1,0 +1,45 @@
+<dash>
+name: $awaitedCommand
+desc: Запускает ваш скрипт, когда кто-то отвечает после того, как $awaitInput запросил ответ.
+category: Событие
+
+<block type="text" title="Как работает событие?">
+text: Это событие работает в паре с $awaitInput. Установите в поле Prefix значение $awaitedCommand[имя], используя то же имя, что и в $awaitInput, и строки ниже выполнятся в момент получения ожидаемого ответа.
+text: Добавьте необязательный фильтр после точки с запятой внутри скобок, чтобы решать, какие ответы принимать. `<numeric>` принимает целые и дробные числа, а `<yes/no>` принимает только перечисленные слова, разделённые слэшами и без учёта регистра. Без фильтра скрипт запустится на любой ответ.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку Commands
+item: Нажмите +, чтобы создать новую команду
+item: Дайте ей имя в поле Name
+item: Установите в поле Prefix значение $awaitedCommand[age]
+item: Приложение само отметит её как событие (Event)
+item: Вставьте код ниже в редактор
+item: Нажмите Save
+</block>
+
+<block type="code" title="Синтаксис">
+text: #PREFIX:$awaitedCommand[name]
+text: #PREFIX:$awaitedCommand[name;<numeric>]
+text: #PREFIX:$awaitedCommand[name;<yes/no>]
+</block>
+
+<block type="code" title="Пример для копирования">
+text: #PREFIX:$awaitedCommand[age;<numeric>]
+text: $sendMessage[Понял, вам $message лет.]
+</block>
+
+<block type="callout" kind="note">
+text: Сам ответ — это сообщение, на котором работает скрипт, поэтому $message содержит текст, который ввёл участник. Несколько скриптов, ожидающих одно и то же имя, выполнятся все (начиная с самого старого файла), если каждый из них принимает этот ответ.
+</block>
+
+<block type="callout" kind="important">
+text: Имя должно совпадать с именем, указанным в $awaitInput, и ожидание должно быть активно в этом канале. Если ожидание не запущено, сообщение никогда не запустит этот скрипт. Укажите префикс в первой строке, иначе приложение перестанет считать файл событием.
+</block>
+</dash>
+
+<details>
+syntax: $awaitedCommand[waitName; (filter)]
+param: waitName|text|Required|Имя ожидания, совпадающее с именем в $awaitInput
+param: filter|text|Optional|Укажите в угловых скобках: numeric для чисел или список вида yes/no/true/false
+</details>

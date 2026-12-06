@@ -1,0 +1,43 @@
+<dash>
+name: $addMessageReactions
+desc: Adds one or more emoji reactions to a message by its channel and message ID.
+category: Components
+
+<block type="text" title="How does the command work?">
+text: $addMessageReactions fetches a message from the channel you name and puts your emojis on it one by one. Because you pass the channel ID and the message ID yourself, it can react to messages the bot did not send, including messages in other channels.
+text: List the emojis after the two IDs, separated by semicolons. Anything the bot can work out inside them is filled in first.
+</block>
+
+<block type="list" title="How to use it in the app">
+item: Open the Commands tab
+item: Tap + to start a new command
+item: Give it a name in the Name field
+item: Set the Prefix field to $addMessageReactions
+item: Write your script in the editor
+item: Paste the line below wherever you need it
+item: Tap Save
+</block>
+
+<block type="code" title="Syntax">
+text: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+</block>
+
+<block type="code" title="Ready-to-copy Example">
+text: $addMessageReactions[$channelID; $messageID; 👍; ✨]
+</block>
+
+<block type="callout" kind="note">
+text: The bot needs View Channel, Read Message History and Add Reactions in the target channel. It adds at most 20 emojis in a single call, with a short pause between them.
+</block>
+
+<block type="callout" kind="warning">
+text: Both IDs must be plain numbers. A custom emoji has to come from a server the bot is in, otherwise it is skipped and reported.
+</block>
+</dash>
+
+<details>
+syntax: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+param: channel_id|snowflake|Required|The channel that holds the message
+param: message_id|snowflake|Required|The ID of the message to react to
+param: emoji|text|Required|One or more emojis, separated by semicolons
+</details>

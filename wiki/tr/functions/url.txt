@@ -1,0 +1,43 @@
+<dash>
+name: $url
+desc: Metni bir URL'de kullan?lmak ?zere kodlar veya URL kodlu metni geri ??zer.
+category: Dize Ara?lar?
+
+<block type="text" title="Komut nas?l ?al???r?">
+text: $url, metni URL i?in g?venli bir bi?ime d?n??t?r?r veya geri ?evirir. Bo?luklar? ve ?zel karakterleri ka??rmak i?in encode se?in, b?ylece metin bir ba?lant?n?n i?inde durabilir; ya da URL kodlu bir metni normal metin olarak okumak i?in decode se?in.
+text: ?lk ba??ms?z de?i?ken, encode veya decode olmas? gereken moddur. ?lk noktal? virg?lden sonraki her ?ey metin olarak kabul edilir ve ?nce i?lenir.
+</block>
+
+<block type="list" title="Uygulamada nas?l kullan?l?r">
+item: Komutlar sekmesini a??n
+item: Yeni bir komut ba?latmak i?in + simgesine dokunun
+item: ?sim alan?na bir ad verin
+item: Prefix alan?n? $url olarak ayarlay?n
+item: Kodunuzu edit?re yaz?n
+item: A?a??daki sat?r? ihtiyac?n?z olan yere yap??t?r?n
+item: Kaydet'e dokunun
+</block>
+
+<block type="code" title="S?z dizimi">
+text: $url[mode; text]
+</block>
+
+<block type="code" title="Kopyalamaya haz?r ?rnek">
+text: $url[encode; Hello world!!]
+text: $url[decode; Hello+world%21%21]
+</block>
+
+<block type="callout" kind="note">
+text: encode, bir sorgu dizesi i?inde g?venli olan bir bi?im verir; burada bo?luk art? i?aretine d?n???r. Kullan?c? metnini bir httpGet veya httpPost URL'sine koymadan ?nce kullan?n.
+</block>
+
+<block type="callout" kind="warning">
+text: Mod encode veya decode olmal?d?r, aksi halde hata al?rs?n?z. Ge?erli URL kodlamas? olmayan bir metni ??zmek beklenmedik ??kt? verebilir.
+</block>
+</dash>
+
+<details>
+syntax: $url[mode; text]
+param: mode|text|Required|encode veya decode
+param: text|text|Required|D?n??t?r?lecek metin. ??indeki de?erler ?nce i?lenir
+</details>

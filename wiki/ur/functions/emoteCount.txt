@@ -1,0 +1,37 @@
+<dash>
+name: $emoteCount
+desc: بتاتا ہے کہ کسی سرور میں کتنے کسٹم ایموجی ہیں۔
+category: سرور
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: بغیر کسی چیز کے چلائیں تو بوٹ اس سرور کے کسٹم ایموجی گن لے گا جہاں اسکرپٹ چل رہی ہے۔ اگر سرور ID دیں تو وہ اسی سرور کو گنے گا، بشرطیکہ بوٹ وہاں موجود ہو۔
+text: جواب ایک سادہ نمبر ہوتا ہے جو جملے میں براہ راست لگایا جا سکتا ہے۔ یہ صرف سرور کے اپنے کسٹم ایموجی گنتا ہے، Discord کے بنے بنائے Unicode ایموجی نہیں۔
+</block>
+
+<block type="list" title="ایپ میں کیسے استعمال کریں">
+item: Commands ٹیب کھولیں
+item: نئی کمانڈ بنانے کے لیے + پر ٹیپ کریں
+item: Name فیلڈ میں نام دیں
+item: Prefix فیلڈ کو $emoteCount پر سیٹ کریں
+item: ایڈیٹر میں اپنی اسکرپٹ لکھیں
+item: نیچے دی گئی لائن جہاں چاہیے پیسٹ کریں
+item: Save پر ٹیپ کریں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $emoteCount[(guildID)]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $sendMessage[اس سرور میں $emoteCount کسٹم ایموجی ہیں!]
+</block>
+
+<block type="callout" kind="note">
+text: DM میں گننے کے لیے کوئی سرور نہیں ہوتا، اس لیے وہاں سرور ID دینا ضروری ہے۔ ایسا سرور جو بوٹ نہ دیکھ سکے یا جس کا وہ ممبر نہ ہو، صفر کے بجائے ایرر واپس کرے گا۔
+</block>
+</dash>
+
+<details>
+syntax: $emoteCount[(guildID)]
+param: guildID|snowflake|Optional|کس سرور کے ایموجی گننے ہیں؛ موجودہ کے لیے خالی چھوڑیں
+</details>

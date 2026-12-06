@@ -1,0 +1,36 @@
+<dash>
+name: $toLowercase
+desc: Преобразует текст в строчные (маленькие) буквы.
+category: Строковые утилиты
+
+<block type="text" title="Как работает команда?">
+text: Каждая заглавная буква в тексте превращается в строчную, а всё остальное остаётся без изменений.
+text: Полезно для сравнения текста без учёта регистра или нормализации пользовательского ввода.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку Commands
+item: Нажмите +, чтобы создать новую команду
+item: Дайте ей имя в поле Name
+item: Установите в поле Prefix значение !lower
+item: Вставьте код ниже в редактор
+item: Нажмите Save
+</block>
+
+<block type="code" title="Синтаксис">
+text: $toLowercase[text]
+</block>
+
+<block type="code" title="Пример для копирования">
+text: $sendMessage[$toLowercase[$message]]
+</block>
+
+<block type="callout" kind="note">
+text: Числа, символы и эмодзи не меняются.
+</block>
+</dash>
+
+<details>
+syntax: $toLowercase[text]
+param: text|text|Required|Текст, который нужно преобразовать в нижний регистр
+</details>

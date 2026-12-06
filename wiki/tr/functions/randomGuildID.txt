@@ -1,0 +1,35 @@
+<dash>
+name: $randomGuildID
+desc: Botun i?inde bulundu?u rastgele bir sunucuyu se?er ve kimli?ini d?nd?r?r.
+category: Rastgelelik
+
+<block type="text" title="Komut nas?l ?al???r?">
+text: $randomGuildID, botun ?yesi oldu?u sunuculardan birini rastgele se?er ve kimli?ini d?z rakamlar olarak geri verir. Tek ba??na kullan?ld???nda say?y? g?nderir; bir sat?r?n i?inde yazd???n?z her yere de?eri yerle?tirilir.
+</block>
+
+<block type="list" title="Uygulamada nas?l kullan?l?r">
+item: Komutlar sekmesini a??n
+item: Yeni bir komut ba?latmak i?in + simgesine dokunun
+item: ?sim alan?na bir ad verin
+item: Prefix alan?n? $randomGuildID olarak ayarlay?n
+item: Kodunuzu edit?re yaz?n
+item: A?a??daki sat?r? ihtiyac?n?z olan yere yap??t?r?n
+item: Kaydet'e dokunun
+</block>
+
+<block type="code" title="S?z dizimi">
+text: $randomGuildID
+</block>
+
+<block type="code" title="Kopyalamaya haz?r ?rnek">
+text: Random server: $randomGuildID
+</block>
+
+<block type="callout" kind="note">
+text: Botun kendi sunucu listesi kullan?ld??? i?in her ba?lamda ?al???r. Bot hi? sunucuda de?ilse bunu bildirir.
+</block>
+</dash>
+
+<details>
+syntax: $randomGuildID
+</details>

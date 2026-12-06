@@ -1,0 +1,43 @@
+<dash>
+name: $clearReactions
+desc: Entfernt eine einzelne Emoji-Reaktion oder alle Reaktionen von einer Nachricht.
+category: Komponenten
+
+<block type="text" title="Wie funktioniert der Befehl?">
+text: $clearReactions ruft eine Nachricht anhand ihrer Kanal- und Nachrichten-ID ab und entfernt Reaktionen davon. ?bergib ein Emoji, um nur dieses zu entfernen, oder das Wort !all, um alle Reaktionen auf einmal zu l?schen.
+</block>
+
+<block type="list" title="So verwendest du es in der App">
+item: ?ffne den Tab Befehle
+item: Tippe auf +, um einen neuen Befehl zu erstellen
+item: Gib im Feld Name einen Namen ein
+item: Setze das Feld Pr?fix auf $clearReactions
+item: Schreibe dein Skript im Editor
+item: F?ge die Zeile unten dort ein, wo du sie brauchst
+item: Tippe auf Speichern
+</block>
+
+<block type="code" title="Syntax">
+text: $clearReactions[channel_id; message_id; emoji/!all]
+</block>
+
+<block type="code" title="Kopierfertiges Beispiel">
+text: $clearReactions[$channelID; $messageID; ✅]
+text: $clearReactions[$channelID; $messageID; !all]
+</block>
+
+<block type="callout" kind="note">
+text: Verwende !all, um alle Reaktionen zu l?schen, oder ein einzelnes Emoji, um nur dieses zu entfernen. Der Bot ben?tigt Kanal anzeigen, Nachrichtenverlauf lesen und Nachrichten verwalten.
+</block>
+
+<block type="callout" kind="warning">
+text: Beide IDs m?ssen reine Zahlen sein. Das Entfernen einer Reaktion, die nicht auf der Nachricht ist, f?hrt zu einem Fehler.
+</block>
+</dash>
+
+<details>
+syntax: $clearReactions[channel_id; message_id; emoji/!all]
+param: channel_id|snowflake|Erforderlich|Der Kanal, der die Nachricht enth?lt
+param: message_id|snowflake|Erforderlich|Die ID der zu bereinigenden Nachricht
+param: emoji|text|Erforderlich|Das zu entfernende Emoji oder !all, um alles zu l?schen
+</details>

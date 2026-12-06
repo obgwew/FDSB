@@ -1,0 +1,43 @@
+<dash>
+name: $url
+desc: Kodiert Text f?r die Verwendung in einer URL oder dekodiert URL-kodierten Text zur?ck.
+category: Textwerkzeuge
+
+<block type="text" title="Wie funktioniert der Befehl?">
+text: $url wandelt Text in eine URL-sichere Form um oder wieder zur?ck. W?hle encode, um Leerzeichen und Sonderzeichen zu maskieren, damit der Text in einem Link stehen kann, oder decode, um einen URL-kodierten String wieder als normalen Text zu lesen.
+text: Das erste Argument ist der Modus, der encode oder decode sein muss. Alles nach dem ersten Semikolon wird als Text behandelt und zuerst aufgel?st.
+</block>
+
+<block type="list" title="So verwendest du es in der App">
+item: ?ffne den Tab Befehle
+item: Tippe auf +, um einen neuen Befehl zu erstellen
+item: Gib im Feld Name einen Namen ein
+item: Setze das Feld Pr?fix auf $url
+item: Schreibe dein Skript im Editor
+item: F?ge die Zeile unten dort ein, wo du sie brauchst
+item: Tippe auf Speichern
+</block>
+
+<block type="code" title="Syntax">
+text: $url[mode; text]
+</block>
+
+<block type="code" title="Kopierfertiges Beispiel">
+text: $url[encode; Hello world!!]
+text: $url[decode; Hello+world%21%21]
+</block>
+
+<block type="callout" kind="note">
+text: encode ergibt eine Form, die in einem Query-String sicher ist, wobei ein Leerzeichen zu einem Pluszeichen wird. Verwende es, bevor du Benutzereingaben in eine $httpGet- oder $httpPost-URL einf?gst.
+</block>
+
+<block type="callout" kind="warning">
+text: Der Modus muss encode oder decode sein, sonst erh?ltst du einen Fehler. Das Dekodieren von Text, der keine g?ltige URL-Kodierung ist, kann zu unerwarteter Ausgabe f?hren.
+</block>
+</dash>
+
+<details>
+syntax: $url[mode; text]
+param: mode|text|Erforderlich|Entweder encode oder decode
+param: text|text|Erforderlich|Der zu konvertierende Text. Darin enthaltene Werte werden zuerst aufgel?st
+</details>

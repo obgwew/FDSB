@@ -1,0 +1,43 @@
+<dash>
+name: $addMessageReactions
+desc: Добавляет одну или несколько emoji-реакций к сообщению по ID канала и сообщения.
+category: Компоненты
+
+<block type="text" title="Как работает команда?">
+text: $addMessageReactions получает сообщение из указанного вами канала и по одному добавляет на него выбранные emoji. Поскольку ID канала и ID сообщения вы передаёте сами, команда может реагировать на сообщения, отправленные не ботом, в том числе в других каналах.
+text: Перечислите emoji после двух ID, разделяя их точкой с запятой. Всё, что бот может вычислить внутри них, сначала подставляется.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку «Команды»
+item: Нажмите +, чтобы начать новую команду
+item: Введите имя в поле «Имя»
+item: Заполните поле «Префикс»: $addMessageReactions
+item: Напишите свой скрипт в редакторе
+item: Вставьте приведённую ниже строку в нужное место
+item: Нажмите «Сохранить»
+</block>
+
+<block type="code" title="Синтаксис">
+text: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+</block>
+
+<block type="code" title="Готовый пример для копирования">
+text: $addMessageReactions[$channelID; $messageID; 👍; ✨]
+</block>
+
+<block type="callout" kind="note">
+text: Боту нужны разрешения «View Channel», «Read Message History» и «Add Reactions» в целевом канале. За один вызов добавляется не более 20 emoji с небольшой паузой между ними.
+</block>
+
+<block type="callout" kind="warning">
+text: Оба ID должны быть обычными числами. Пользовательское emoji должно быть с сервера, на котором находится бот, иначе оно будет пропущено и об этом сообщено.
+</block>
+</dash>
+
+<details>
+syntax: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+param: channel_id|snowflake|Required|Канал, в котором находится сообщение
+param: message_id|snowflake|Required|ID сообщения, на которое нужно поставить реакцию
+param: emoji|text|Required|Одно или несколько emoji, разделённых точкой с запятой
+</details>

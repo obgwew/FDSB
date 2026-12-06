@@ -1,0 +1,43 @@
+<dash>
+name: $addMessageReactions
+desc: A?ade una o m?s reacciones con emoji a un mensaje mediante su ID de canal y de mensaje.
+category: Componentes
+
+<block type="text" title="?C?mo funciona el comando?">
+text: $addMessageReactions obtiene un mensaje del canal que indiques y le pone tus emojis uno por uno. Como t? mismo pasas el ID del canal y el ID del mensaje, puede reaccionar a mensajes que el bot no envi?, incluidos mensajes de otros canales.
+text: Enumera los emojis despu?s de los dos IDs, separados por punto y coma. Todo lo que el bot pueda resolver dentro de ellos se rellena primero.
+</block>
+
+<block type="list" title="C?mo usarlo en la aplicaci?n">
+item: Abre la pesta?a de comandos
+item: Toca + para crear un comando nuevo
+item: Ponle un nombre en el campo Nombre
+item: Establece el prefijo $addMessageReactions en el campo Prefijo
+item: Escribe tu script en el editor
+item: Pega la l?nea de abajo donde la necesites
+item: Toca Guardar
+</block>
+
+<block type="code" title="Sintaxis">
+text: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+</block>
+
+<block type="code" title="Ejemplo listo para copiar">
+text: $addMessageReactions[$channelID; $messageID; 👍; ✨]
+</block>
+
+<block type="callout" kind="note">
+text: El bot necesita Ver canal, Leer el historial de mensajes y A?adir reacciones en el canal de destino. A?ade como m?ximo 20 emojis en una sola llamada, con una breve pausa entre ellos.
+</block>
+
+<block type="callout" kind="warning">
+text: Ambos IDs deben ser n?meros simples. Un emoji personalizado tiene que venir de un servidor en el que est? el bot; de lo contrario se omite y se informa.
+</block>
+</dash>
+
+<details>
+syntax: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+param: channel_id|snowflake|Obligatorio|El canal que contiene el mensaje
+param: message_id|snowflake|Obligatorio|El ID del mensaje al que reaccionar
+param: emoji|text|Obligatorio|Uno o m?s emojis, separados por punto y coma
+</details>

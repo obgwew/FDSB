@@ -1,0 +1,43 @@
+<dash>
+name: $url
+desc: Encodes text for use in a URL or decodes URL-encoded text back.
+category: String Utilities
+
+<block type="text" title="How does the command work?">
+text: $url turns text into a URL-safe form, or turns it back again. Pick encode to escape spaces and special characters so the text can sit inside a link, or decode to read a URL-encoded string back as normal text.
+text: The first argument is the mode, which must be encode or decode. Everything after the first semicolon is treated as the text and is filled in first.
+</block>
+
+<block type="list" title="How to use it in the app">
+item: Open the Commands tab
+item: Tap + to start a new command
+item: Give it a name in the Name field
+item: Set the Prefix field to $url
+item: Write your script in the editor
+item: Paste the line below wherever you need it
+item: Tap Save
+</block>
+
+<block type="code" title="Syntax">
+text: $url[mode; text]
+</block>
+
+<block type="code" title="Ready-to-copy Example">
+text: $url[encode; Hello world!!]
+text: $url[decode; Hello+world%21%21]
+</block>
+
+<block type="callout" kind="note">
+text: encode gives a form that is safe inside a query string, where a space becomes a plus sign. Use it before you drop user text into an httpGet or httpPost URL.
+</block>
+
+<block type="callout" kind="warning">
+text: The mode must be encode or decode, otherwise you get an error. Decoding text that is not valid URL encoding can give unexpected output.
+</block>
+</dash>
+
+<details>
+syntax: $url[mode; text]
+param: mode|text|Required|Either encode or decode
+param: text|text|Required|The text to convert. Values inside it are filled in first
+</details>

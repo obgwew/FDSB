@@ -5,6 +5,7 @@
 
 import random
 
+from . import dev_guard
 from . import runtime_state as _state
 from .definitions import KNOWN_COMMANDS
 from .errors import FDLogicError, FDRuntimeError
@@ -15,6 +16,11 @@ from .storage_ops import _load_data, _load_ids_data
 class InlineCmdsMixin:
 
     def _apply_cmd(self, cmd_name: str, inner: str, pos: int = 0) -> str:
+        if dev_guard.is_command_blocked(cmd_name):
+            self._abort_with_error(
+                FDLogicError(dev_guard.blocked_command_message(cmd_name)), pos
+            )
+
         _ASYNC_ONLY_COMMANDS = ('httpGet', 'httpPost', 'httpPut', 'httpPatch', 'httpDelete')
         if cmd_name in _ASYNC_ONLY_COMMANDS:
             self._abort_with_error(

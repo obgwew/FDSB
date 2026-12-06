@@ -1,0 +1,41 @@
+<dash>
+name: $pinMessage
+desc: 通过频道 ID 和消息 ID 置顶一条消息。
+category: 消息发送
+
+<block type="text" title="命令如何工作？">
+text: $pinMessage 会获取你指向的消息，并在其频道中置顶。先传入频道 ID，再传入消息 ID，两者都必须是纯数字。
+</block>
+
+<block type="list" title="如何在应用中使用">
+item: 打开命令选项卡
+item: 点按 + 创建新命令
+item: 在名称字段中为其命名
+item: 将前缀字段设为 $pinMessage
+item: 在编辑器中编写你的脚本
+item: 将下方行粘贴到你需要的任何位置
+item: 点按保存
+</block>
+
+<block type="code" title="语法">
+text: $pinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="可复制示例">
+text: $pinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: 机器人需要在频道中拥有管理消息（或置顶消息）权限。
+</block>
+
+<block type="callout" kind="warning">
+text: 一个频道最多可容纳 250 条置顶消息。置顶已满时会返回错误，并且两个 ID 都必须是纯数字。
+</block>
+</dash>
+
+<details>
+syntax: $pinMessage[channel_id; message_id]
+param: channel_id|snowflake|Required|包含该消息的频道
+param: message_id|snowflake|Required|要置顶的消息 ID
+</details>

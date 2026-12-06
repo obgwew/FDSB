@@ -1,0 +1,43 @@
+<dash>
+name: $url
+desc: Mengodekan teks agar bisa dipakai di URL atau mendekode teks berkode URL kembali.
+category: Utilitas Teks
+
+<block type="text" title="Bagaimana cara kerja perintah?">
+text: $url mengubah teks menjadi bentuk yang aman untuk URL, atau mengubahnya kembali. Pilih encode untuk meng-escape spasi dan karakter khusus agar teks bisa berada di dalam tautan, atau decode untuk membaca string berkode URL kembali sebagai teks biasa.
+text: Argumen pertama adalah mode, yang harus encode atau decode. Semua yang ada setelah titik koma pertama diperlakukan sebagai teks dan diisi terlebih dahulu.
+</block>
+
+<block type="list" title="Cara menggunakannya di aplikasi">
+item: Buka tab Perintah
+item: Ketuk + untuk membuat perintah baru
+item: Beri nama di kolom Nama
+item: Atur kolom Awalan ke $url
+item: Tulis skrip Anda di editor
+item: Tempel baris di bawah di mana pun Anda perlu
+item: Ketuk Simpan
+</block>
+
+<block type="code" title="Sintaks">
+text: $url[mode; text]
+</block>
+
+<block type="code" title="Contoh siap salin">
+text: $url[encode; Hello world!!]
+text: $url[decode; Hello+world%21%21]
+</block>
+
+<block type="callout" kind="note">
+text: encode menghasilkan bentuk yang aman di dalam query string, di mana spasi menjadi tanda plus. Gunakan sebelum Anda memasukkan teks pengguna ke URL httpGet atau httpPost.
+</block>
+
+<block type="callout" kind="warning">
+text: Mode harus encode atau decode, jika tidak Anda akan mendapat error. Mendekode teks yang bukan pengodean URL yang valid bisa menghasilkan keluaran yang tidak terduga.
+</block>
+</dash>
+
+<details>
+syntax: $url[mode; text]
+param: mode|text|Wajib|Antara encode atau decode
+param: text|text|Wajib|Teks yang akan dikonversi. Nilai di dalamnya diisi terlebih dahulu
+</details>

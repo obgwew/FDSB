@@ -1,0 +1,36 @@
+<dash>
+name: $textCount
+desc: Считает все символы в тексте, включая пробелы и знаки.
+category: Строковые утилиты
+
+<block type="text" title="Как работает команда?">
+text: Передайте текст — и получите его длину в символах. Считаются все символы, включая пробелы, знаки пунктуации и эмодзи.
+text: Это удобно для проверки лимитов длины, валидации ввода или отображения статистики.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку Commands
+item: Нажмите +, чтобы создать новую команду
+item: Дайте ей имя в поле Name
+item: Установите в поле Prefix значение !len
+item: Вставьте код ниже в редактор
+item: Нажмите Save
+</block>
+
+<block type="code" title="Синтаксис">
+text: $textCount[text]
+</block>
+
+<block type="code" title="Пример для копирования">
+text: $sendMessage[Длина: $textCount[$message]]
+</block>
+
+<block type="callout" kind="note">
+text: Пустой текст возвращает 0.
+</block>
+</dash>
+
+<details>
+syntax: $textCount[text]
+param: text|text|Required|Текст, длину которого нужно посчитать
+</details>

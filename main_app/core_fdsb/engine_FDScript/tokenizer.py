@@ -15,42 +15,50 @@ def register_command_loader(fn) -> None:
     _cmd_loader = fn
 
 class Command:
-    def __init__(self, name: str, args: list[str], raw: str, line_no: int | None = None):
+    def __init__(self, name: str, args: list[str], raw: str, line_no: int | None = None,
+                 col: int | None = None):
         self.name = name
         self.args = args
         self.raw  = raw
         self.line_no = line_no
+        self.col = col
 
 class TextToken(str):
-    def __new__(cls, value: str, line_no: int | None = None):
+    def __new__(cls, value: str, line_no: int | None = None, col: int | None = None):
         obj = str.__new__(cls, value)
         obj.line_no = line_no
+        obj.col = col
         return obj
 
 def tokenise(line: str) -> 'Command | str | None':
+    raw = line
     line = line.strip()
     if not line or line.startswith("#"):
         return None
     line = _strip_inline_comment(line)
     if not line:
         return None
+    leading = raw.find(line)
+    if leading < 0 or '\n' in raw[:leading]:
+        leading = 0
+    col = leading + 1
     if not line.startswith("$"):
         return line
 
     body = line[1:]
     if body in {"else", "endif", "endwhile", "endfor", "endfunc", "break"}:
-        return Command(body, [], line)
+        return Command(body, [], line, col=col)
 
     bracket_pos = body.find("[")
     if bracket_pos == -1:
         name = body
         if name not in KNOWN_COMMANDS:
-            return Command("__unknown__", [name], line)
-        return Command(name, [], line)
+            return Command("__unknown__", [name], line, col=col)
+        return Command(name, [], line, col=col)
 
     name = body[:bracket_pos].strip()
     if name not in KNOWN_COMMANDS:
-        return Command("__unknown__", [name], line)
+        return Command("__unknown__", [name], line, col=col)
 
     rest = body[bracket_pos:]
     valid, err_msg = _check_brackets(rest)
@@ -59,7 +67,7 @@ def tokenise(line: str) -> 'Command | str | None':
 
     inner = rest[1:-1]
     args  = _split_args(inner)
-    return Command(name, args, line)
+    return Command(name, args, line, col=col)
 
 _CORE_INLINE_NO_ARGS: set[str] = {
     'message', 'messageID', 'ping', 'uptime', 'mention', 'return',
@@ -92,6 +100,7 @@ def _is_inline_capable(cmd_name: str, has_args: bool) -> bool:
     return module is not None and hasattr(module, 'resolve_inline')
 
 def tokenise_line(line: str, base_line_no: int = 1) -> list:
+    raw = line
     line = line.strip()
     if not line or line.startswith('#'):
         return []
@@ -99,8 +108,18 @@ def tokenise_line(line: str, base_line_no: int = 1) -> list:
     if not line:
         return []
 
+    leading = raw.find(line)
+    if leading < 0 or '\n' in raw[:leading]:
+        leading = 0
+
     def _line_at(pos: int) -> int:
         return base_line_no + line.count('\n', 0, pos)
+
+    def _col_at(pos: int) -> int:
+        last_nl = line.rfind('\n', 0, pos)
+        if last_nl == -1:
+            return leading + pos + 1
+        return pos - last_nl
 
     tokens:     list      = []
     text_buf:   list[str] = []
@@ -111,9 +130,12 @@ def tokenise_line(line: str, base_line_no: int = 1) -> list:
 
     def flush_text() -> None:
         nonlocal text_buf, text_start
-        chunk = ''.join(text_buf).strip()
+        raw_chunk = ''.join(text_buf)
+        chunk = raw_chunk.strip()
         if chunk:
-            tokens.append(TextToken(chunk, _line_at(text_start)))
+            lead = len(raw_chunk) - len(raw_chunk.lstrip())
+            pos = text_start + lead
+            tokens.append(TextToken(chunk, _line_at(pos), _col_at(pos)))
         text_buf = []
 
     while i < n:
@@ -146,7 +168,7 @@ def tokenise_line(line: str, base_line_no: int = 1) -> list:
                         at_boundary = False
                         continue
                     flush_text()
-                    tokens.append(Command(cmd_name, [], f'${cmd_name}', _line_at(i)))
+                    tokens.append(Command(cmd_name, [], f'${cmd_name}', _line_at(i), _col_at(i)))
                     i = j
                     at_boundary = True
                     continue
@@ -158,7 +180,8 @@ def tokenise_line(line: str, base_line_no: int = 1) -> list:
                         '__syntax_error__',
                         [f'Unclosed bracket in `${cmd_name}`'],
                         f'${cmd_name}[',
-                        _line_at(i)
+                        _line_at(i),
+                        _col_at(i)
                     ))
                     i = j + 1
                     at_boundary = False
@@ -172,7 +195,8 @@ def tokenise_line(line: str, base_line_no: int = 1) -> list:
                         '__syntax_error__',
                         [f'Bracket error in `{cmd_name}`: {err_msg}'],
                         line,
-                        _line_at(i)
+                        _line_at(i),
+                        _col_at(i)
                     ))
                     i = bracket_end + 1
                     at_boundary = True
@@ -187,14 +211,14 @@ def tokenise_line(line: str, base_line_no: int = 1) -> list:
                     continue
 
                 flush_text()
-                tokens.append(Command(cmd_name, _split_args(inner), f'${cmd_name}[{inner}]', _line_at(i)))
+                tokens.append(Command(cmd_name, _split_args(inner), f'${cmd_name}[{inner}]', _line_at(i), _col_at(i)))
                 i = bracket_end + 1
                 at_boundary = True
                 continue
 
             if cmd_name and not is_known:
                 flush_text()
-                tokens.append(Command('__unknown__', [cmd_name], f'${cmd_name}', _line_at(i)))
+                tokens.append(Command('__unknown__', [cmd_name], f'${cmd_name}', _line_at(i), _col_at(i)))
                 i = j
                 at_boundary = True
                 continue

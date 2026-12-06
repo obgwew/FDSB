@@ -1,0 +1,36 @@
+<dash>
+name: $usedEmoji
+desc: وہ ایموجی دیتا ہے جس نے چل رہا $onReaction واقعہ متحرک کیا۔
+category: متغیرات
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: جب کوئی $onReaction واقعہ فائر ہوتا ہے، $usedEmoji وہ ایموجی رکھتا ہے جس سے ممبر نے ری ایکٹ کیا، متن کی صورت میں جس کا آپ موازنہ کر سکتے ہیں یا جسے بھیج سکتے ہیں۔ ایسے واقعے کے باہر قیمت خالی ہوتی ہے۔
+</block>
+
+<block type="list" title="ایپ میں اسے کیسے استعمال کریں">
+item: کمانڈز کا ٹیب کھولیں
+item: نئی کمانڈ شروع کرنے کے لیے + پر دبائیں
+item: نام کے خانے میں اسے کوئی نام دیں
+item: پریفکس کا خانہ $onReaction پر مقرر کریں
+item: اپنا اسکرپٹ ایڈیٹر میں لکھیں
+item: ایونٹ کے اندر نیچے دی گئی لائن استعمال کریں
+item: محفوظ پر دبائیں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $usedEmoji
+text: $usedEmoji[]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $sendMessage[You reacted with $usedEmoji]
+</block>
+
+<block type="callout" kind="note">
+text: یہ صرف $onReaction واقعے کے اندر معنی رکھتا ہے، جہاں ایموجی کسی حقیقی ری ایکشن سے آیا ہو۔ عام کمانڈ میں یہ کچھ واپس نہیں کرتا۔
+</block>
+</dash>
+
+<details>
+syntax: $usedEmoji
+</details>

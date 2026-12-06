@@ -1,0 +1,39 @@
+<dash>
+name: $sort
+desc: Bir sayı listesini sıralar ve hepsini ya da yalnızca en üsttekileri döndürür.
+category: Matematik ve Sayılar
+
+<block type="text" title="Komut nasıl çalışır?">
+text: $sort'a bir sayı dizisi verin, yönü belirtin ve isteğe bağlı olarak kaç değer döndürüleceğini söyleyin. Komut sayıları sıralar ve sonucu bir liste olarak verir.
+text: `asc` artan, `desc` azalan şekilde sıralar. Miktar belirtilmezse tüm sayılar döndürülür.
+</block>
+
+<block type="list" title="Uygulamada nasıl kullanılır">
+item: Commands sekmesini açın
+item: Yeni bir komut başlatmak için + simgesine dokunun
+item: Name alanına bir ad verin
+item: Prefix alanını !sort olarak ayarlayın
+item: Aşağıdaki kodu düzenleyiciye yapıştırın
+item: Save düğmesine dokunun
+</block>
+
+<block type="code" title="Sözdizimi">
+text: $sort[numbers; type; (returnAmount; separator)]
+</block>
+
+<block type="code" title="Kopyalanmaya hazır örnek">
+text: $sendMessage[$sort[5 2 9 1; asc; ; , ]]
+</block>
+
+<block type="callout" kind="note">
+text: Giriş listesindeki sayılar boşluklarla ayrılır. Sonuçtaki ayırıcı ayrı olarak ayarlanabilir.
+</block>
+</dash>
+
+<details>
+syntax: $sort[numbers; type; (returnAmount; separator)]
+param: numbers|text|Required|Boşluklarla ayrılmış sayı listesi
+param: type|text|Required|Sıralama yönü: asc veya desc
+param: returnAmount|number|Optional|Kaç değer döndürülecek; boşsa hepsi
+param: separator|text|Optional|Sonuçtaki ayırıcı; varsayılan virgül
+</details>

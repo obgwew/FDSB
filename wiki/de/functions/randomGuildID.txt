@@ -1,0 +1,35 @@
+<dash>
+name: $randomGuildID
+desc: W?hlt einen zuf?lligen Server aus, auf dem sich der Bot befindet, und gibt seine ID zur?ck.
+category: Zufall
+
+<block type="text" title="Wie funktioniert der Befehl?">
+text: $randomGuildID w?hlt einen der Server aus, auf denen der Bot Mitglied ist, und gibt seine ID als reine Ziffern zur?ck. Alleinstehend postet er die Zahl; innerhalb einer Zeile wird sie dort eingesetzt, wo du sie geschrieben hast.
+</block>
+
+<block type="list" title="So verwendest du es in der App">
+item: ?ffne den Tab Befehle
+item: Tippe auf +, um einen neuen Befehl zu erstellen
+item: Gib im Feld Name einen Namen ein
+item: Setze das Feld Pr?fix auf $randomGuildID
+item: Schreibe dein Skript im Editor
+item: F?ge die Zeile unten dort ein, wo du sie brauchst
+item: Tippe auf Speichern
+</block>
+
+<block type="code" title="Syntax">
+text: $randomGuildID
+</block>
+
+<block type="code" title="Kopierfertiges Beispiel">
+text: Random server: $randomGuildID
+</block>
+
+<block type="callout" kind="note">
+text: Er funktioniert in jedem Kontext, da die eigene Serverliste des Bots verwendet wird. Wenn der Bot auf keinem Server ist, wird das gemeldet.
+</block>
+</dash>
+
+<details>
+syntax: $randomGuildID
+</details>

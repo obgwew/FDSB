@@ -1,0 +1,42 @@
+<dash>
+name: $onReaction
+desc: F?hrt dein Skript aus, wenn jemand mit einem von $awaitReactions erwarteten Emoji reagiert.
+category: Ereignis
+
+<block type="text" title="Wie funktioniert das Ereignis?">
+text: Gib einem Befehl das Pr?fix-Feld $onReaction[name], und die App markiert ihn automatisch als Ereignis. Es wird ausgef?hrt, wenn die Person, die die Wartezeit gestartet hat, auf die Bot-Nachricht mit dem Emoji reagiert, das in $awaitReactions mit diesem Namen verkn?pft ist.
+text: Nur der Benutzer, der den Befehl ausgef?hrt hat, kann es ausl?sen, und eine Reaktion verbraucht die gesamte Wartezeit, sodass die anderen erwarteten Emojis nicht mehr funktionieren.
+</block>
+
+<block type="list" title="So verwendest du es in der App">
+item: ?ffne den Tab Befehle
+item: Tippe auf +, um einen neuen Befehl zu erstellen
+item: Gib im Feld Name einen Namen ein
+item: Setze das Feld Pr?fix auf $onReaction[name]
+item: Die App markiert ihn f?r dich als Ereignis
+item: F?ge den Code unten in den Editor ein
+item: Tippe auf Speichern
+</block>
+
+<block type="code" title="Syntax">
+text: #PREFIX:$onReaction[name]
+</block>
+
+<block type="code" title="Kopierfertiges Beispiel">
+text: #PREFIX:$onReaction[yes]
+text:  sendMessage[You picked yes!]
+</block>
+
+<block type="callout" kind="note">
+text: Der Name muss mit einem Namen ?bereinstimmen, den du in $awaitReactions verwendet hast, und Gro?-/Kleinschreibung sowie Leerzeichen werden auf beiden Seiten ignoriert. Wartezust?nde leben im Speicher und ?berstehen daher keinen Neustart.
+</block>
+
+<block type="callout" kind="important">
+text: Innerhalb des Skripts sind $authorID, $authorName und $mention der reagierende Benutzer, $channelID und $guildID zeigen an, wo die Reaktion stattgefunden hat, $messageID ist die reagierte Nachricht und $usedEmoji ist das verwendete Emoji. $message ist leer.
+</block>
+</dash>
+
+<details>
+syntax: $onReaction[name]
+param: name|text|Erforderlich|Der Name, der im passenden $awaitReactions-Aufruf verwendet wurde
+</details>

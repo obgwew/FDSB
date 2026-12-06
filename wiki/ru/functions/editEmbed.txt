@@ -1,0 +1,44 @@
+<dash>
+name: $editEmbed
+desc: Переписывает заголовок, описание, футер или цвет embed, который бот уже отправил.
+category: Конструктор Embed
+
+<block type="text" title="Как работает команда?">
+text: Укажите ID сообщения и хотя бы одну часть для изменения — бот обновит embed в этом сообщении. Пустые части остаются без изменений, поэтому достаточно одного нового заголовка, а остальное не тронется.
+text: Сообщение ищется в текущем канале или в канале, выбранном через $useChannel. Редактировать можно только сообщения, отправленные самим ботом, и в сообщении уже должен быть embed. Цвет принимает hex-значение вроде #FF5733 или именованный цвет.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку Commands
+item: Нажмите +, чтобы создать новую команду
+item: Дайте ей имя в поле Name
+item: Установите в поле Prefix значение !editEmbed
+item: Вставьте код ниже в редактор
+item: Нажмите Save
+</block>
+
+<block type="code" title="Синтаксис">
+text: $editEmbed[messageID; (title); (description); (footer); (color)]
+</block>
+
+<block type="code" title="Пример для копирования">
+text: $editEmbed[$lastBotMessageID; Обновлённый заголовок]
+</block>
+
+<block type="callout" kind="note">
+text: Оставьте пропуск, просто поставив точку с запятой, чтобы пропустить часть. Например, новый заголовок и цвет без описания и футера: $editEmbed[123; Новый заголовок; ; ; #00FF00]. ID сообщения можно взять из $lastBotMessageID или из любого сохранённого значения.
+</block>
+
+<block type="callout" kind="warning">
+text: Бот может редактировать только свои сообщения и ему нужно право Read Message History в этом канале. Сообщение без embed или сообщение не от бота вернёт ошибку, а не будет изменено.
+</block>
+</dash>
+
+<details>
+syntax: $editEmbed[messageID; (title); (description); (footer); (color)]
+param: messageID|snowflake|Required|Сообщение, embed которого нужно отредактировать
+param: title|text|Optional|Новый заголовок; пусто — оставить старый
+param: description|text|Optional|Новый текст описания; пусто — оставить старый
+param: footer|text|Optional|Новая строка футера; пусто — оставить старую
+param: color|text|Optional|Hex-значение вроде #FF5733 или именованный цвет
+</details>

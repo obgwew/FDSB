@@ -1,0 +1,37 @@
+<dash>
+name: $mentioned
+desc: میسج میں ٹیگ کیے گئے پہلے شخص کا مینشن دیتا ہے، یا اگر کسی کو ٹیگ نہ کیا ہو تو مصنف کا۔
+category: یوٹیلیٹیز
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: جب کوئی ممبر میسج لکھے اور کسی کو ٹیگ کرے، تو $mentioned پہلے ٹیگ کیے گئے یوزر کا مینشن واپس کرتا ہے۔ اگر میسج میں کوئی مینشن نہ ہو تو کمانڈ چلانے والے کا مینشن واپس آتا ہے۔
+text: آپ انڈیکس بھی دے سکتے ہیں تاکہ پہلے کے بجائے کوئی اور مینشن لیا جا سکے۔
+</block>
+
+<block type="list" title="ایپ میں کیسے استعمال کریں">
+item: Commands ٹیب کھولیں
+item: نئی کمانڈ بنانے کے لیے + پر ٹیپ کریں
+item: Name فیلڈ میں نام دیں
+item: Prefix فیلڈ کو !hug پر سیٹ کریں
+item: نیچے دیا گیا کوڈ ایڈیٹر میں پیسٹ کریں
+item: Save پر ٹیپ کریں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $mentioned[(index; returnAuthor)]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $sendMessage[$username نے $mentioned کو گلے لگایا!]
+</block>
+
+<block type="callout" kind="note">
+text: انڈیکس 1 سے شروع ہوتا ہے۔ اگر مطلوبہ مینشن نہ ملے اور returnAuthor true ہو (ڈیفالٹ)، تو مصنف واپس آئے گا۔
+</block>
+</dash>
+
+<details>
+syntax: $mentioned[(index; returnAuthor)]
+param: index|number|Optional|کون سا مینشن لینا ہے (1 سے شروع)۔ ڈیفالٹ 1
+param: returnAuthor|yes/no|Optional|مینشن نہ ملنے پر مصنف واپس کریں؟ ڈیفالٹ yes
+</details>

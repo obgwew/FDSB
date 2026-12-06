@@ -1,0 +1,36 @@
+<dash>
+name: $toLowercase
+desc: Bir metni tamamen küçük harflere dönüştürür.
+category: Metin Araçları
+
+<block type="text" title="Komut nasıl çalışır?">
+text: Metindeki her büyük harf küçük harfe dönüştürülür, diğer her şey olduğu gibi kalır.
+text: Metni büyük/küçük harf duyarlılığı olmadan karşılaştırmak veya kullanıcı girdisini normalleştirmek için kullanışlıdır.
+</block>
+
+<block type="list" title="Uygulamada nasıl kullanılır">
+item: Commands sekmesini açın
+item: Yeni bir komut başlatmak için + simgesine dokunun
+item: Name alanına bir ad verin
+item: Prefix alanını !lower olarak ayarlayın
+item: Aşağıdaki kodu düzenleyiciye yapıştırın
+item: Save düğmesine dokunun
+</block>
+
+<block type="code" title="Sözdizimi">
+text: $toLowercase[text]
+</block>
+
+<block type="code" title="Kopyalanmaya hazır örnek">
+text: $sendMessage[$toLowercase[$message]]
+</block>
+
+<block type="callout" kind="note">
+text: Sayılar, semboller ve emojiler değişmez.
+</block>
+</dash>
+
+<details>
+syntax: $toLowercase[text]
+param: text|text|Required|Küçük harfe dönüştürülecek metin
+</details>

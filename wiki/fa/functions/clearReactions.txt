@@ -1,0 +1,43 @@
+<dash>
+name: $clearReactions
+desc: یک واکنش ایموجی مشخص یا همه واکنش‌ها را از یک پیام حذف می‌کند.
+category: کامپوننت‌ها
+
+<block type="text" title="این دستور چگونه کار می‌کند؟">
+text: $clearReactions پیامی را با شناسه کانال و شناسه پیام دریافت می‌کند و واکنش‌ها را از آن حذف می‌کند. یک ایموجی بدهید تا فقط همان حذف شود، یا کلمه !all را بدهید تا همه واکنش‌ها یک‌جا پاک شوند.
+</block>
+
+<block type="list" title="نحوه استفاده در برنامه">
+item: تب دستورها را باز کنید
+item: برای شروع یک دستور جدید روی + بزنید
+item: در فیلد نام یک نام به آن بدهید
+item: فیلد پیشوند را روی $clearReactions تنظیم کنید
+item: اسکریپت خود را در ویرایشگر بنویسید
+item: خط زیر را هر جا که لازم دارید جای‌گذاری کنید
+item: روی ذخیره بزنید
+</block>
+
+<block type="code" title="سینتکس">
+text: $clearReactions[channel_id; message_id; emoji/!all]
+</block>
+
+<block type="code" title="مثال آماده کپی">
+text: $clearReactions[$channelID; $messageID; ✅]
+text: $clearReactions[$channelID; $messageID; !all]
+</block>
+
+<block type="callout" kind="note">
+text: برای پاک کردن همه واکنش‌ها از !all استفاده کنید، یا با یک ایموجی فقط همان را حذف کنید. ربات به مجوزهای «مشاهده کانال»، «خواندن تاریخچه پیام» و «مدیریت پیام‌ها» نیاز دارد.
+</block>
+
+<block type="callout" kind="warning">
+text: هر دو شناسه باید عدد ساده باشند. حذف واکنشی که روی پیام نیست به‌صورت خطا برگردانده می‌شود.
+</block>
+</dash>
+
+<details>
+syntax: $clearReactions[channel_id; message_id; emoji/!all]
+param: شناسه کانال|snowflake|الزامی|کانالی که پیام را در خود دارد
+param: شناسه پیام|snowflake|الزامی|شناسه پیامی که باید پاک شود
+param: ایموجی|text|الزامی|ایموجی‌ای که حذف می‌شود، یا !all برای پاک کردن همه چیز
+</details>

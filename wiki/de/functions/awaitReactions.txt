@@ -1,0 +1,44 @@
+<dash>
+name: $awaitReactions
+desc: Wartet darauf, dass die Person, die den Befehl ausgef?hrt hat, mit einem deiner Emojis reagiert, und f?hrt dann ein passendes Ereignis aus.
+category: Ablaufsteuerung
+
+<block type="text" title="Wie funktioniert der Befehl?">
+text: $awaitReactions beobachtet die letzte vom Bot gesendete Nachricht und wartet darauf, dass der Benutzer, der den Befehl ausgef?hrt hat, darauf reagiert. Jedes Emoji, das du auflistest, ist mit einem Namen verkn?pft, und wenn dieses Emoji verwendet wird, wird das Skript ausgef?hrt, dessen erste Zeile `$onReaction[name]` ist.
+text: ?bergib einen Namen und ein Emoji als Paar. Nur die Person, die den Befehl ausgef?hrt hat, kann die Wartezeit ausl?sen, und sobald ein Emoji verwendet wurde, ist die gesamte Wartezeit beendet, sodass die anderen Emojis nicht mehr funktionieren.
+</block>
+
+<block type="list" title="So verwendest du es in der App">
+item: ?ffne den Tab Befehle
+item: Tippe auf +, um einen neuen Befehl zu erstellen
+item: Gib im Feld Name einen Namen ein
+item: Setze das Feld Pr?fix auf $awaitReactions
+item: Schreibe dein Skript im Editor
+item: F?ge die Zeile unten dort ein, wo du sie brauchst
+item: Erstelle das passende $onReaction-Ereignis
+item: Tippe auf Speichern
+</block>
+
+<block type="code" title="Syntax">
+text: $awaitReactions[name1; emoji1; name2; emoji2; ...]
+</block>
+
+<block type="code" title="Kopierfertiges Beispiel">
+text: $sendMessage[Yes ✅ or No ❌?]
+text: $awaitReactions[yes; ✅; no; ❌]
+</block>
+
+<block type="callout" kind="note">
+text: Der Bot muss in diesem Durchlauf bereits eine Nachricht gesendet haben, da diese Nachricht beobachtet wird. Wartezust?nde werden im Speicher gehalten und gehen daher verloren, wenn der Bot neu startet.
+</block>
+
+<block type="callout" kind="warning">
+text: Jedes Emoji muss g?ltig sein und darf in der Liste nur einmal verwendet werden. Der Name ist das, womit das $onReaction-Ereignis ?bereinstimmt, und Gro?-/Kleinschreibung wird ignoriert.
+</block>
+</dash>
+
+<details>
+syntax: $awaitReactions[name1; emoji1; name2; emoji2; ...]
+param: name|text|Erforderlich|Der Name, auf den das passende $onReaction-Ereignis h?rt
+param: emoji|text|Erforderlich|Das Emoji, das diesen Namen ausl?st
+</details>

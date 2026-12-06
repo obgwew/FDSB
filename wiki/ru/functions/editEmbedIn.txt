@@ -1,0 +1,45 @@
+<dash>
+name: $editEmbedIn
+desc: Ждёт заданное время, а затем редактирует embed в последнем отправленном ботом сообщении.
+category: Конструктор Embed
+
+<block type="text" title="Как работает команда?">
+text: Работает как $editEmbed, но вам не нужно указывать ID сообщения. Бот берёт последнее сообщение, которое он отправил в текущем канале, ждёт указанное время, а затем обновляет его embed.
+text: Время задаётся числом и единицей, например 5s, 1m или 2h. Пустые части остаются без изменений. Сообщение должно быть отправлено ботом и содержать embed.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку Commands
+item: Нажмите +, чтобы создать новую команду
+item: Дайте ей имя в поле Name
+item: Установите в поле Prefix значение !editEmbedIn
+item: Вставьте код ниже в редактор
+item: Нажмите Save
+</block>
+
+<block type="code" title="Синтаксис">
+text: $editEmbedIn[time; (title); (description); (footer); (color)]
+</block>
+
+<block type="code" title="Пример для копирования">
+text: $sendEmbedMessage[Загрузка...;;;;;;]
+text: $editEmbedIn[5s; Готово; Операция завершена;; #00FF00]
+</block>
+
+<block type="callout" kind="note">
+text: Это удобно для эффектов «загрузка → результат». Если бот ещё ничего не отправлял в этом канале, редактировать будет нечего.
+</block>
+
+<block type="callout" kind="warning">
+text: Задержка выполняется только пока бот онлайн. Если бот перезапустится до истечения времени, отложенное редактирование не выполнится.
+</block>
+</dash>
+
+<details>
+syntax: $editEmbedIn[time; (title); (description); (footer); (color)]
+param: time|duration|Required|Сколько ждать перед редактированием, например 5s, 1m, 2h
+param: title|text|Optional|Новый заголовок; пусто — оставить старый
+param: description|text|Optional|Новый текст описания; пусто — оставить старый
+param: footer|text|Optional|Новая строка футера; пусто — оставить старую
+param: color|text|Optional|Hex-значение вроде #FF5733 или именованный цвет
+</details>

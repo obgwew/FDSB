@@ -1,0 +1,35 @@
+<dash>
+name: $randomGuildID
+desc: Choisit un serveur al?atoire o? se trouve le bot et renvoie son ID.
+category: Al?atoire
+
+<block type="text" title="Comment fonctionne la commande ?">
+text: $randomGuildID choisit l'un des serveurs dont le bot est membre et renvoie son ID sous forme de chiffres. Seule, elle publie le nombre ; ? l'int?rieur d'une ligne, il est ins?r? l? o? vous l'avez tap?.
+</block>
+
+<block type="list" title="Comment l'utiliser dans l'application">
+item: Ouvrez l'onglet Commandes
+item: Appuyez sur + pour cr?er une nouvelle commande
+item: Donnez-lui un nom dans le champ Nom
+item: D?finissez le champ Pr?fixe sur $randomGuildID
+item: ?crivez votre script dans l'?diteur
+item: Collez la ligne ci-dessous l? o? vous en avez besoin
+item: Appuyez sur Enregistrer
+</block>
+
+<block type="code" title="Syntaxe">
+text: $randomGuildID
+</block>
+
+<block type="code" title="Exemple pr?t ? copier">
+text: Random server: $randomGuildID
+</block>
+
+<block type="callout" kind="note">
+text: Elle fonctionne dans n'importe quel contexte, car c'est la propre liste de serveurs du bot qui est utilis?e. Si le bot n'est dans aucun serveur, elle l'indique.
+</block>
+</dash>
+
+<details>
+syntax: $randomGuildID
+</details>

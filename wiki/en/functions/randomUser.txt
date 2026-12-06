@@ -1,0 +1,36 @@
+<dash>
+name: $randomUser
+desc: Picks a random member of the server and returns their name.
+category: Randomness
+
+<block type="text" title="How does the command work?">
+text: $randomUser picks one member of the current server at random and hands back their name as plain text, with no ping. On its own it posts the name; inside a line it is filled in wherever you typed it.
+text: For the member's ID instead, use $randomUserID; for a working mention, use $randomMention.
+</block>
+
+<block type="list" title="How to use it in the app">
+item: Open the Commands tab
+item: Tap + to start a new command
+item: Give it a name in the Name field
+item: Set the Prefix field to $randomUser
+item: Write your script in the editor
+item: Paste the line below wherever you need it
+item: Tap Save
+</block>
+
+<block type="code" title="Syntax">
+text: $randomUser
+</block>
+
+<block type="code" title="Ready-to-copy Example">
+text: The lucky member is $randomUser!
+</block>
+
+<block type="callout" kind="note">
+text: It only works inside a server. The member list has to be cached, so the Server Members intent should be enabled.
+</block>
+</dash>
+
+<details>
+syntax: $randomUser
+</details>

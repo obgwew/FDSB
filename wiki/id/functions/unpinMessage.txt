@@ -1,0 +1,41 @@
+<dash>
+name: $unpinMessage
+desc: Melepas sematan dari sebuah pesan menggunakan ID kanal dan ID pesan.
+category: Pesan
+
+<block type="text" title="Bagaimana cara kerja perintah?">
+text: $unpinMessage mengambil pesan yang Anda tunjuk dan melepas sematannya di kanalnya. Berikan ID kanal terlebih dahulu dan ID pesan kedua, keduanya sebagai angka biasa.
+</block>
+
+<block type="list" title="Cara menggunakannya di aplikasi">
+item: Buka tab Perintah
+item: Ketuk + untuk membuat perintah baru
+item: Beri nama di kolom Nama
+item: Atur kolom Awalan ke $unpinMessage
+item: Tulis skrip Anda di editor
+item: Tempel baris di bawah di mana pun Anda perlu
+item: Ketuk Simpan
+</block>
+
+<block type="code" title="Sintaks">
+text: $unpinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="Contoh siap salin">
+text: $unpinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: Bot memerlukan Kelola Pesan di kanal.
+</block>
+
+<block type="callout" kind="warning">
+text: Kedua ID harus berupa angka biasa, dan pesan yang tidak disematkan akan mengembalikan error.
+</block>
+</dash>
+
+<details>
+syntax: $unpinMessage[channel_id; message_id]
+param: channel_id|snowflake|Wajib|Kanal yang berisi pesan
+param: message_id|snowflake|Wajib|ID pesan yang akan dilepas sematannya
+</details>

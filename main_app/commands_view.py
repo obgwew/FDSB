@@ -5,9 +5,12 @@
 # main_app/commands_view.py . Flet 0.85.2+ / flet-code-editor-dsl v0.4.0
 
 import os
+import time
+import threading
 import re
 import json
 import uuid
+import dataclasses
 import flet as ft
 import asyncio
 
@@ -22,7 +25,10 @@ from flet_code_editor_dsl import (
 
 from main_app.theme.theme_engine import ThemeEngine
 from main_app.langs._translations import Translations
-from main_app.settings_app import get_current_lang, is_mobile, get_syntax_highlighting, get_show_editor_stats
+from main_app.settings_app import (
+    get_current_lang, is_mobile, get_syntax_highlighting, get_show_editor_stats,
+    get_editor_autocomplete, get_editor_auto_brackets,
+)
 
 try:
     from main_app.core_fdsb.FDCore import (
@@ -66,6 +72,112 @@ def _is_mounted(ctrl) -> bool:
         return False
 
 
+def _is_mobile_platform(page: ft.Page) -> bool:
+    if is_mobile():
+        return True
+    if not page:
+        return False
+    plat = getattr(page, 'platform', None)
+    if plat in (ft.PagePlatform.ANDROID, ft.PagePlatform.IOS):
+        return True
+    return str(plat).lower().endswith(('android', 'ios'))
+
+
+# True = يعرض شريط تشخيص أخضر أعلى الشاشة بالقيم الحقيقية. اجعله False بعد الانتهاء.
+KB_DEBUG = False
+
+_NAV_HINTS = ('main_nav', 'nav_bar', 'navbar', 'bottom_nav', 'navigation_bar', 'bottom_bar')
+_REGISTERED_NAV = []   # يمكن للتطبيق تسجيل شريط التنقل صراحةً (الأضمن)
+
+
+def register_nav_control(ctrl):
+    """سجّل شريط التنقل السفلي ليتم إخفاؤه مع ظهور لوحة المفاتيح."""
+    _REGISTERED_NAV.clear()
+    if ctrl is not None:
+        _REGISTERED_NAV.append(ctrl)
+
+
+def _iter_children(ctrl):
+    for attr in ('controls', 'content', 'bottom_appbar', 'navigation_bar'):
+        v = getattr(ctrl, attr, None)
+        if v is None:
+            continue
+        if isinstance(v, (list, tuple)):
+            for c in v:
+                if c is not None:
+                    yield c
+        elif isinstance(v, ft.Control):
+            yield v
+
+
+def _looks_like_nav(ctrl) -> bool:
+    if isinstance(ctrl, (ft.NavigationBar, ft.BottomAppBar)):
+        return True
+    for attr in ('key', 'data'):
+        v = getattr(ctrl, attr, None)
+        v = getattr(v, 'value', v)
+        if isinstance(v, str) and v.lower() in _NAV_HINTS:
+            return True
+    return False
+
+
+def _find_nav_control(page: ft.Page, anchor=None):
+    """Locate the app navigation bar (any kind: NavigationBar, custom Container...)."""
+    if not page:
+        return None
+
+    # 1) تسجيل صريح
+    for ctrl in _REGISTERED_NAV:
+        if ctrl is not None:
+            return ctrl
+
+    # 2) خصائص الصفحة المعروفة
+    for attr in ('navigation_bar', 'bottom_appbar'):
+        ctrl = getattr(page, attr, None)
+        if ctrl is not None:
+            return ctrl
+
+    # 3) بحث شجري عن NavigationBar / عنصر موسوم بمفتاح مثل main_nav
+    try:
+        stack = list(getattr(page, 'controls', []) or [])
+        for v in getattr(page, 'views', []) or []:
+            stack.extend(getattr(v, 'controls', []) or [])
+            for attr in ('navigation_bar', 'bottom_appbar'):
+                c = getattr(v, attr, None)
+                if c is not None:
+                    return c
+        seen = 0
+        while stack and seen < 4000:
+            node = stack.pop(0)
+            seen += 1
+            if _looks_like_nav(node):
+                return node
+            stack.extend(_iter_children(node))
+    except Exception:
+        pass
+
+    # 4) بنيوي: العنصر الشقيق الذي يلي محتوى هذا التبويب داخل Column
+    #    (شريط التنقل المخصص يكون عادةً أسفل المحتوى مباشرةً)
+    try:
+        node = anchor
+        hops = 0
+        while node is not None and hops < 40:
+            parent = getattr(node, 'parent', None)
+            if parent is None:
+                break
+            sibs = getattr(parent, 'controls', None)
+            if isinstance(parent, ft.Column) and sibs and node in sibs:
+                after = sibs[sibs.index(node) + 1:]
+                for c in after:
+                    if getattr(c, 'visible', True) is not False and not getattr(c, 'expand', None):
+                        return c
+            node = parent
+            hops += 1
+    except Exception:
+        pass
+    return None
+
+
 def _editor_font_family(page) -> str:
     here = os.path.dirname(os.path.abspath(__file__))
     candidates = (
@@ -91,6 +203,16 @@ _HL_FONT_SIZE_DESKTOP = 17
 
 _EDITOR_MIN_LINES = 15
 
+# ── المحرر بدون تمرير داخلي: يتوسع فقط، مع ضمان 15 سطراً كحد أدنى ──
+# نحسب ارتفاع المحرر يدوياً من عدد الأسطر الفعلي (بحد أدنى 15 سطراً)،
+# ثم نضبط height مباشرة على المحرر — وبهذا لا يحتاج المحرر لشريط تمرير
+# داخلي أبداً، ويتمدد كلما زاد المحتوى، ويبقى دائماً على 15 سطراً على الأقل.
+_VERTICAL_MODE = VerticalMode.UNLIMITED
+
+# ارتفاع تقريبي للسطر الواحد بالبكسل (محسوب لـ font_size ≈ 17 / 16)
+_LINE_HEIGHT_EST = 26.0
+_EDITOR_MIN_HEIGHT = _EDITOR_MIN_LINES * _LINE_HEIGHT_EST   # ≈ 390px
+
 _EDITOR_FONT_NAME = 'Roboto Mono'
 _EDITOR_FONT_FILE = 'fonts/RobotoMono-Regular.ttf'
 _EDITOR_FONT_FALLBACK = 'monospace'
@@ -99,12 +221,40 @@ _EDITOR_TRAILING_SPACE = 48.0
 _EDITOR_DEBOUNCE_MS = 100
 _SHOW_ERRORS = True
 
+# ── إدارة الذاكرة / المعالجة في الخلفية ──
+# للملفات الصغيرة: تأخير قصير (150ms) — استجابة شبه فورية.
+# للملفات الكبيرة (> 50KB): تأخير أطول (400ms) + تفويض عدّ الأسطر
+#   إلى thread pool حتى لا تُجمّد حلقة الأحداث (main thread).
+# ارتفاع المحرر لا يُحدَّث إلا إذا تغيّر عدد الأسطر فعلاً.
+_DEBOUNCE_PROCESS_MS       = 150
+_DEBOUNCE_PROCESS_LARGE_MS = 400
+_LARGE_TEXT_THRESHOLD      = 50_000        # حرف
+_VERY_LARGE_THRESHOLD      = 1_000_000     # حرف → يُفوَّض العدّ إلى thread
+_HEIGHT_UPDATE_MIN_DELTA   = 1             # سطر واحد
+
 _SELECTION_MENU_ITEMS = ["cut", "copy", "paste", "select_all", "undo", "redo"]
 _MAGNIFIER_SIZE   = 110.0
 _MAGNIFIER_ZOOM   = 1.6
+
+# EDITOR_FIRST: المحرر لا يمرّر داخلياً؛ التمرير يحدث على الصفحة (body_col).
 _SCROLL_MODE      = ScrollMode.EDITOR_FIRST
 
 _UNDERLINE_UNKNOWN_DOLLAR = False
+
+# ── إعدادات الإدخال التلقائي في المحرر (تُقرأ من إعدادات التطبيق) ──
+# autocomplete: اقتراحات الأوامر عند كتابة "$" — خاصية موجودة في EditorRegex.
+# auto_close_brackets: إغلاق الأقواس/علامات الاقتباس تلقائياً — خاصية غير موجودة
+# في flet-code-editor-dsl v0.4.0، لذلك نمرّرها فقط إذا كانت الحزمة تدعمها
+# (فلا يحدث TypeError مع الإصدارات القديمة).
+_AUTO_BRACKETS_ATTR = 'auto_close_brackets'
+
+def _editor_supports(attr: str) -> bool:
+    try:
+        return attr in {f.name for f in dataclasses.fields(EditorRegex)}
+    except Exception:
+        return hasattr(EditorRegex, attr)
+
+_AUTO_BRACKETS_SUPPORTED = _editor_supports(_AUTO_BRACKETS_ATTR)
 
 _FOLD_PAIRS = (
     ("if", "endif"),
@@ -117,9 +267,9 @@ _NAME_END  = r"(?![\w\u0080-\uFFFF])"
 _NAME_BODY = r"[A-Za-z_][\w\u0080-\uFFFF]*"
 
 
-def _min_editor_height(is_mob: bool) -> float:
-    font_size = _HL_FONT_SIZE if is_mob else _HL_FONT_SIZE_DESKTOP
-    return round(_EDITOR_MIN_LINES * font_size * 1.25 + 16.0)
+def _count_lines(value: str) -> int:
+    """Standalone (thread-safe) helper — used by the executor for huge texts."""
+    return value.count('\n') + 1
 
 
 def _safe_hex(key: str, default: str) -> str:
@@ -256,6 +406,8 @@ def _theme_unsub(cb):
 
 NEW_FILE_TEMPLATE = '$syncMode\n\n'
 
+_NAMELESS_PREFIX = '__nameless_'
+
 
 def _safe_cmd_name(name: str) -> str:
     name = (name or '').strip().replace(' ', '_')
@@ -263,14 +415,19 @@ def _safe_cmd_name(name: str) -> str:
     return safe or 'command'
 
 
+def _is_nameless_path(path: str) -> bool:
+    return os.path.splitext(os.path.basename(path or ''))[0].startswith(_NAMELESS_PREFIX)
+
+
 def _display_cmd_name(file_path: str) -> str:
-    return os.path.splitext(os.path.basename(file_path))[0].replace('_', ' ')
+    stem = os.path.splitext(os.path.basename(file_path))[0]
+    if stem.startswith(_NAMELESS_PREFIX):
+        return ''                      # nameless file: nothing to show
+    return stem.replace('_', ' ')
 
 
 # ── Creation order: every item stores its own number (max + 1 when created) ──
 def _birth_ns(st):
-    """Real creation time in ns, or None when the platform does not provide it
-    (Windows and macOS do, Linux/Android do not)."""
     b = getattr(st, 'st_birthtime_ns', None)
     if b:
         return b
@@ -282,8 +439,6 @@ def _birth_ns(st):
     return None
 
 def _assign_missing_orders(paths: list, existing_max: int = 0) -> dict:
-    """Numbers for files created before the order existed: oldest first by real
-    creation time when available, otherwise alphabetical, after existing_max."""
     births = {}
     for p in paths:
         try:
@@ -298,9 +453,6 @@ def _assign_missing_orders(paths: list, existing_max: int = 0) -> dict:
     return {p: existing_max + i + 1 for i, p in enumerate(ordered)}
 
 def _split_cmd_header(raw: str):
-    """Split a .fds file into (prefix, order, content, has_prefix_line, folder).
-    The "#PREFIX:", "#ORDER:" and "#FOLDER:" header lines are never part of the
-    content. #ORDER / #FOLDER may appear in any order after #PREFIX."""
     prefix, order, folder, has_prefix = '', None, '', False
     content = raw
     if content.startswith('#PREFIX:'):
@@ -372,7 +524,6 @@ def _scan_cmd_entries(bot_dir: str) -> list:
     return results
 
 def _cmd_write_order(path: str, n: int) -> bool:
-    """Insert the "#ORDER:n" header line into an old file that has none."""
     try:
         with open(path, 'r', encoding='utf-8') as f:
             raw = f.read()
@@ -483,16 +634,6 @@ def _remove_cmd_file(path: str):
         except Exception as e:
             print(f'[Commands] delete error: {e}')
 
-# ═════════════════════════════════════════════════════════════════════════
-#  Folders
-#  • Each command/event file keeps its folder in a header line "#FOLDER:<id>"
-#    (written right after #PREFIX / #ORDER). Files themselves never move, so
-#    the bot keeps loading them exactly as before.
-#  • The folder tree (id → name / parent / creation number) is stored in one
-#    small hidden file next to the commands: bot_commands/.folders.json
-#    Folders nest to any depth (parent = another folder's id).
-#  • Inside a folder, files are shown in creation order (#ORDER).
-# ═════════════════════════════════════════════════════════════════════════
 _FOLDERS_FILE = '.folders.json'
 _INDENT_PX = 16
 _MAX_INDENT_LEVELS = 6
@@ -523,8 +664,6 @@ def _folders_file(bot_dir: str) -> str:
     return os.path.join(_cmds_dir(bot_dir), _FOLDERS_FILE)
 
 def _load_folders(bot_dir: str) -> dict:
-    """{id: {'name', 'parent', 'order'}}  (parent '' = top level). Self-repairing:
-    a missing parent or a loop turns the folder into a top-level one."""
     try:
         with open(_folders_file(bot_dir), 'r', encoding='utf-8') as f:
             data = json.load(f)
@@ -1054,26 +1193,40 @@ def _confirm_folder_delete(page: ft.Page, name: str, on_confirm: callable):
 
 class CommandEditorView:
 
-    def __init__(self, page: ft.Page, on_back=None, on_saved=None, on_wiki_request=None):
+    def __init__(self, page: ft.Page, on_back=None, on_saved=None, on_wiki_request=None,
+                 on_input_focus=None, on_input_blur=None, on_keyboard_hint=None):
         self._page     = page
         self._on_back  = on_back
         self._on_saved = on_saved
         self._on_wiki_request = on_wiki_request
+        self._on_input_focus = on_input_focus
+        self._on_input_blur = on_input_blur
+        self._on_keyboard_hint = on_keyboard_hint
         self._bot_dir  = ''
         self._cmd_path = ''
         self._folder_id = ''
+        self._code_value = ''
 
         self._last_lines_count = 1
         self._body_col = None
-        self._editor_area = None
         self._is_mobile = is_mobile()
+
+        self._kb_open = False
+        self._save_btn_wrap = None
 
         self._syntax_enabled = get_syntax_highlighting()
         self._stats_enabled = get_show_editor_stats()
+        self._autocomplete_enabled = get_editor_autocomplete()
+        self._auto_brackets_enabled = get_editor_auto_brackets()
         self._stats_strip = None
 
         self._is_dirty = False
         self._snapshot: dict = {}
+
+        # ── إدارة الذاكرة / المعالجة الخلفية ──
+        self._pending_value = ''         # آخر قيمة معلَّقة للمعالجة
+        self._process_task  = None       # asyncio.Task معلَّق (يُلغى عند الكتابة مجدداً)
+        self._last_height_lines = _EDITOR_MIN_LINES
 
         self._hl_colors = _hl_colors_from(_safe_hex)
 
@@ -1092,6 +1245,8 @@ class CommandEditorView:
             keyboard_type=ft.KeyboardType.TEXT,
             enable_suggestions=True,
             on_change=self._mark_dirty,
+            on_focus=self._handle_field_focus,
+            on_blur=self._handle_field_blur,
         )
         self._prefix_field = ft.TextField(
             label=_t('prefix_label'),
@@ -1106,6 +1261,8 @@ class CommandEditorView:
             keyboard_type=ft.KeyboardType.TEXT,
             enable_suggestions=True,
             on_change=self._on_prefix_change,
+            on_focus=self._handle_field_focus,
+            on_blur=self._handle_field_blur,
             expand=True,
         )
 
@@ -1146,14 +1303,18 @@ class CommandEditorView:
             if a in openers_closers and b in openers_closers
         ]
 
-        init_height = _min_editor_height(self._is_mobile)
+        # خيارات اختيارية: تُمرَّر فقط إذا كانت الحزمة المثبتة تدعمها
+        extra_editor_opts = {}
+        if _AUTO_BRACKETS_SUPPORTED:
+            extra_editor_opts[_AUTO_BRACKETS_ATTR] = self._auto_brackets_enabled
 
+        # ── المحرر: يتوسع فقط، بدون تمرير داخلي ──
         self._editor = EditorRegex(
             value='',
             rules=_build_regex_rules(self._hl_colors),
             error_rules=_build_error_rules(),
             highlight_scope="current_line",
-            autocomplete=True,
+            autocomplete=self._autocomplete_enabled,
             autocomplete_trigger="$",
             autocomplete_words=sorted(control_set | func_set | known_set),
             remember_suggestions=True,
@@ -1164,10 +1325,9 @@ class CommandEditorView:
             show_errors=_SHOW_ERRORS,
             code_folding=True,
             wrap=False,
-            vertical_mode=VerticalMode.UNLIMITED,
-            min_lines=_EDITOR_MIN_LINES,
-            max_lines=None,
-            height=init_height,
+            vertical_mode=_VERTICAL_MODE,     # UNLIMITED
+            min_lines=_EDITOR_MIN_LINES,      # 15
+            height=_EDITOR_MIN_HEIGHT,        # ارتفاع صريح = 15 سطراً مبدئياً
             horizontal_scroll_padding=_EDITOR_TRAILING_SPACE,
             width_level=30,
             font_family=_editor_font_family(self._page),
@@ -1176,14 +1336,15 @@ class CommandEditorView:
             background_color=_c('card_bg'),
             debounce_ms=_EDITOR_DEBOUNCE_MS,
             on_change=self._on_code_change,
-            selection_menu=True,                       
+            selection_menu=True,
             selection_menu_items=_SELECTION_MENU_ITEMS,
             mobile_controls=False,
             cursor_pad=False,
-            magnifier=None,                            
+            magnifier=None,
             magnifier_size=_MAGNIFIER_SIZE,
             magnifier_zoom=_MAGNIFIER_ZOOM,
             scroll_mode=_SCROLL_MODE,
+            **extra_editor_opts,
         )
 
         self._title_text = ft.Text(
@@ -1216,7 +1377,35 @@ class CommandEditorView:
 
         ThemeEngine.subscribe(self._on_theme)
 
+    def _handle_field_focus(self, e):
+        if callable(self._on_input_focus):
+            self._on_input_focus(e)
+
+    def _handle_field_blur(self, e):
+        if callable(self._on_input_blur):
+            self._on_input_blur(e)
+
+    def set_keyboard_open(self, is_open: bool):
+        self._kb_open = is_open
+        if self._save_btn_wrap is not None:
+            self._save_btn_wrap.visible = not is_open
+            self._save_btn.visible = not is_open
+            for ctrl in (self._save_btn, self._save_btn_wrap):
+                if _is_mounted(ctrl):
+                    try:
+                        ctrl.update()
+                    except Exception:
+                        pass
+
     def dispose(self):
+        # إلغاء أي مهمة معالجة معلَّقة (تحرير الذاكرة)
+        if self._process_task is not None and not self._process_task.done():
+            try:
+                self._process_task.cancel()
+            except Exception:
+                pass
+            self._process_task = None
+        self._pending_value = ''
         _theme_unsub(self._on_theme)
 
     def _update_syntax_mode(self):
@@ -1225,6 +1414,129 @@ class CommandEditorView:
         self._editor.syntax_highlighting = self._syntax_enabled
         if _is_mounted(self._editor):
             self._editor.update()
+
+    def _apply_input_settings(self):
+        """Re-read the editor input switches (App Settings) and apply them:
+        command suggestions + auto-closing brackets. Called on every load(), so a
+        change made in Settings takes effect the next time a command is opened."""
+        self._autocomplete_enabled  = get_editor_autocomplete()
+        self._auto_brackets_enabled = get_editor_auto_brackets()
+
+        self._editor.autocomplete = self._autocomplete_enabled
+        if _AUTO_BRACKETS_SUPPORTED:
+            try:
+                setattr(self._editor, _AUTO_BRACKETS_ATTR, self._auto_brackets_enabled)
+            except Exception as ex:
+                print(f'[Commands] auto-brackets setting failed: {ex}')
+
+        if _is_mounted(self._editor):
+            try:
+                self._editor.update()
+            except Exception:
+                pass
+
+    # ── ارتفاع المحرر: 15 سطراً كحد أدنى، يتمدد مع المحتوى ──
+    def _sync_editor_height(self, value: str):
+        """(متزامن) — يُستعمل فقط عند التحميل الأولي، ليس عند كل ضغطة."""
+        lines = max((value or '').count('\n') + 1, _EDITOR_MIN_LINES)
+        self._last_height_lines = lines
+        target_h = float(lines) * _LINE_HEIGHT_EST
+        current  = getattr(self._editor, 'height', None)
+        if current is None or abs(float(current) - target_h) > 0.5:
+            self._editor.height = target_h
+            if _is_mounted(self._editor):
+                try:
+                    self._editor.update()
+                except Exception:
+                    pass
+
+    def _schedule_processing(self):
+        if self._process_task is not None and not self._process_task.done():
+            try:
+                self._process_task.cancel()
+            except Exception:
+                pass
+            self._process_task = None
+
+        if self._page is None:
+            self._process_sync(self._pending_value)
+            return
+
+        delay_ms = (_DEBOUNCE_PROCESS_LARGE_MS
+                    if len(self._pending_value) > _LARGE_TEXT_THRESHOLD
+                    else _DEBOUNCE_PROCESS_MS)
+
+        async def _run():
+            try:
+                await asyncio.sleep(delay_ms / 1000.0)
+            except asyncio.CancelledError:
+                return
+            try:
+                await self._process_async(self._pending_value)
+            except asyncio.CancelledError:
+                raise
+            except Exception as ex:
+                print(f'[Commands] background processing failed: {ex}')
+
+        try:
+            self._process_task = self._page.run_task(_run)
+        except Exception:
+            self._process_task = None
+
+    async def _process_async(self, value: str):
+        value = value or ''
+
+        if len(value) > _VERY_LARGE_THRESHOLD:
+            try:
+                loop = asyncio.get_event_loop()
+                lines = await loop.run_in_executor(None, _count_lines, value)
+            except Exception:
+                lines = value.count('\n') + 1
+        else:
+            lines = value.count('\n') + 1
+
+        if value != self._pending_value:
+            return
+
+        self._apply_stats_and_height(value, lines)
+
+    def _process_sync(self, value: str):
+        value = value or ''
+        lines = value.count('\n') + 1
+        self._apply_stats_and_height(value, lines)
+
+    def _apply_stats_and_height(self, value: str, lines: int):
+        if self._stats_enabled:
+            if lines != self._last_lines_count:
+                self._last_lines_count = lines
+                self._lines_lbl.value = str(lines)
+                if _is_mounted(self._lines_lbl):
+                    try:
+                        self._lines_lbl.update()
+                    except Exception:
+                        pass
+
+            chars_str = str(len(value))
+            if self._chars_lbl.value != chars_str:
+                self._chars_lbl.value = chars_str
+                if _is_mounted(self._chars_lbl):
+                    try:
+                        self._chars_lbl.update()
+                    except Exception:
+                        pass
+
+        target_lines = max(lines, _EDITOR_MIN_LINES)
+        if abs(target_lines - self._last_height_lines) >= _HEIGHT_UPDATE_MIN_DELTA:
+            target_h = float(target_lines) * _LINE_HEIGHT_EST
+            current  = getattr(self._editor, 'height', None)
+            if current is None or abs(float(current) - target_h) > 0.5:
+                self._editor.height = target_h
+                self._last_height_lines = target_lines
+                if _is_mounted(self._editor):
+                    try:
+                        self._editor.update()
+                    except Exception:
+                        pass
 
     def _set_name_error(self):
         self._name_field.error                = _t('name_required')
@@ -1259,19 +1571,31 @@ class CommandEditorView:
         if self._page:
             self._page.run_task(self._scroll_to_name_error_async)
 
+    def _content_is_dirty(self) -> bool:
+        snap = self._snapshot.get('content')
+        cur  = self._code_value
+        if snap is cur:
+            return False
+        if snap is None:
+            return bool(cur)
+        if cur is None:
+            return bool(snap)
+        if len(cur) != len(snap):
+            return True
+        return cur != snap
+
     def _mark_dirty(self, e=None):
         name_error_was_cleared = False
         if e is not None and e.control is self._name_field and self._name_field.error:
             self._clear_name_error()
             name_error_was_cleared = True
 
-        cur = {
-            'name':    self._name_field.value   or '',
-            'prefix':  self._prefix_field.value or '',
-            'content': self._editor.value       or '',
-            'folder':  self._folder_id,
-        }
-        dirty = cur != self._snapshot
+        dirty = (
+            (self._name_field.value   or '') != self._snapshot.get('name',   '') or
+            (self._prefix_field.value or '') != self._snapshot.get('prefix', '') or
+            self._folder_id                    != self._snapshot.get('folder', '') or
+            self._content_is_dirty()
+        )
         state_changed = dirty != self._is_dirty
         if state_changed:
             self._is_dirty          = dirty
@@ -1284,7 +1608,7 @@ class CommandEditorView:
         self._snapshot = {
             'name':    self._name_field.value   or '',
             'prefix':  self._prefix_field.value or '',
-            'content': self._editor.value       or '',
+            'content': self._code_value         or '',
             'folder':  self._folder_id,
         }
         self._is_dirty          = False
@@ -1438,24 +1762,13 @@ class CommandEditorView:
         # card 2: command trigger = prefix (alone) + where it is stored
         trigger_card = _card(ft.Column([prefix_row, self._dest_indicator], spacing=6))
 
-        cur_lines = (self._editor.value or '').count('\n') + 1
-        if cur_lines < _EDITOR_MIN_LINES:
-            init_h = _min_editor_height(self._is_mobile)
-            self._editor.height = init_h
-            self._editor.min_lines = _EDITOR_MIN_LINES
-        else:
-            init_h = None
-            self._editor.height = None
-            self._editor.min_lines = cur_lines
+        # تأكيد وضع التمدد (height يُدار عبر _sync_editor_height / _process_async)
+        self._editor.vertical_mode = _VERTICAL_MODE
+        self._editor.scroll_mode   = _SCROLL_MODE
+        self._editor.min_lines     = _EDITOR_MIN_LINES
 
-        self._editor_area = ft.Container(
-            key="cmd_editor_area",
-            content=self._editor,
-            height=init_h,
-            bgcolor=_c('card_bg'),
-        )
         editor_box = ft.Container(
-            content=ft.Column([stats_strip, self._editor_area], spacing=0),
+            content=ft.Column([stats_strip, self._editor], spacing=0),
             bgcolor=_c('card_bg'),
             border=_border_all(1, _c('card_border')),
             border_radius=10,
@@ -1478,6 +1791,14 @@ class CommandEditorView:
         )
         self._body_col = body_col
 
+        self._save_btn_wrap = ft.Container(
+            content=self._save_btn,
+            bottom=16,
+            right=16,
+            alignment=ft.Alignment(0, 0),
+            visible=not self._kb_open,
+        )
+
         return ft.Column(
             [
                 header,
@@ -1490,12 +1811,7 @@ class CommandEditorView:
                             theme=_scrollbar_theme(),
                             dark_theme=_scrollbar_theme(),
                         ),
-                        ft.Container(
-                            content=self._save_btn,
-                            bottom=16,
-                            right=16,
-                            alignment=ft.Alignment(0, 0),
-                        ),
+                        self._save_btn_wrap,
                     ],
                     expand=True,
                 ),
@@ -1541,105 +1857,83 @@ class CommandEditorView:
         else:
             self._dest_indicator.value = _t('dest_cmd')
             self._dest_indicator.color = _c('text_dim')
-        if self._page:
-            self._page.update()
+        if _is_mounted(self._dest_indicator):
+            try:
+                self._dest_indicator.update()
+            except Exception:
+                pass
 
     def _update_stats(self, value: str):
         if not self._stats_enabled:
             return
         lines = value.count('\n') + 1
-        if lines != self._last_lines_count:
-            self._last_lines_count = lines
-            self._lines_lbl.value = str(lines)
-            if _is_mounted(self._lines_lbl):
-                self._lines_lbl.update()
-
+        self._last_lines_count = lines
+        self._lines_lbl.value = str(lines)
         self._chars_lbl.value = str(len(value))
+        if _is_mounted(self._lines_lbl):
+            try: self._lines_lbl.update()
+            except Exception: pass
         if _is_mounted(self._chars_lbl):
-            self._chars_lbl.update()
-
-    def _update_editor_height(self, lines: int):
-        changed = False
-
-        if lines < _EDITOR_MIN_LINES:
-            min_h = _min_editor_height(self._is_mobile)
-            if self._editor.height != min_h:
-                self._editor.height = min_h
-                changed = True
-            if self._editor_area and self._editor_area.height != min_h:
-                self._editor_area.height = min_h
-                changed = True
-            if getattr(self._editor, 'min_lines', None) != _EDITOR_MIN_LINES:
-                self._editor.min_lines = _EDITOR_MIN_LINES
-                changed = True
-        else:
-            if self._editor.height is not None:
-                self._editor.height = None
-                changed = True
-            if self._editor_area and self._editor_area.height is not None:
-                self._editor_area.height = None
-                changed = True
-            if getattr(self._editor, 'min_lines', None) != lines:
-                self._editor.min_lines = lines
-                changed = True
-
-        if changed:
-            if self._editor_area and _is_mounted(self._editor_area):
-                self._editor_area.update()
-            if _is_mounted(self._editor):
-                self._editor.update()
+            try: self._chars_lbl.update()
+            except Exception: pass
 
     def _on_code_change(self, e):
         data = getattr(e, 'data', None)
         ctrl_val = getattr(getattr(e, 'control', None), 'value', None)
-        value = data if isinstance(data, str) else (ctrl_val if isinstance(ctrl_val, str) else (self._editor.value or ''))
-        self._editor.value = value
-
-        self._update_stats(value)
-        self._update_editor_height(value.count('\n') + 1)
+        value = data if isinstance(data, str) else (ctrl_val if isinstance(ctrl_val, str) else (self._code_value or ''))
+        self._code_value = value
+        self._pending_value = value
 
         if not self._is_dirty:
             self._is_dirty = True
             self._dirty_dot.visible = True
             if _is_mounted(self._dirty_dot):
-                self._dirty_dot.update()
+                try: self._dirty_dot.update()
+                except Exception: pass
+
+        if callable(self._on_keyboard_hint):
+            self._on_keyboard_hint()
+
+        self._schedule_processing()
 
     def load(self, bot_dir: str, cmd_data: dict = None, folder_id: str = ''):
+        if self._process_task is not None and not self._process_task.done():
+            try: self._process_task.cancel()
+            except Exception: pass
+            self._process_task = None
+
         self._bot_dir  = bot_dir
         self._cmd_path = cmd_data.get('path', '') if cmd_data else ''
         self._folder_id = (cmd_data.get('folder', '') if cmd_data else folder_id) or ''
 
         if cmd_data:
-            self._name_field.value   = cmd_data.get('name', '')
+            shown = cmd_data.get('name', '') or ''
+            code  = cmd_data.get('content', '')
+            self._name_field.value   = shown
             self._prefix_field.value = cmd_data.get('prefix', '')
-            self._editor.value       = cmd_data.get('content', '')
-            self._title_text.value   = _ar(cmd_data.get('name', 'command') + '.fds')
+            self._code_value         = code
+            self._editor.value       = code
+            self._title_text.value   = _ar(shown + '.fds') if shown else _t('new_command_file')
         else:
             self._name_field.value   = ''
             self._prefix_field.value = ''
+            self._code_value         = NEW_FILE_TEMPLATE
             self._editor.value       = NEW_FILE_TEMPLATE
             self._title_text.value   = _t('new_command_file')
 
         self._clear_name_error()
 
-        content = self._editor.value or ''
-        lines   = content.count('\n') + 1
-        self._last_lines_count = lines
+        content = self._code_value or ''
+        self._pending_value = content
 
-        if lines < _EDITOR_MIN_LINES:
-            min_h = _min_editor_height(self._is_mobile)
-            self._editor.min_lines = _EDITOR_MIN_LINES
-            self._editor.height    = min_h
-            if self._editor_area:
-                self._editor_area.height = min_h
-        else:
-            self._editor.min_lines = lines
-            self._editor.height    = None
-            if self._editor_area:
-                self._editor_area.height = None
+        # تأكيد وضع التمدد
+        self._editor.vertical_mode = _VERTICAL_MODE
+        self._editor.scroll_mode   = _SCROLL_MODE
+        self._editor.min_lines     = _EDITOR_MIN_LINES
 
-        self._lines_lbl.value = str(lines)
-        self._chars_lbl.value = str(len(content))
+        # معالجة أولية متزامنة (تحميل واحد فقط، مقبول حتى للملفات الكبيرة)
+        self._sync_editor_height(content)
+        self._update_stats(content)
 
         self._refresh_folder_field()
         self._update_dest_indicator((self._prefix_field.value or '').strip())
@@ -1648,24 +1942,26 @@ class CommandEditorView:
         self._syntax_enabled = get_syntax_highlighting()
         self._editor.syntax_highlighting = self._syntax_enabled
 
+        self._apply_input_settings()
+
         self._stats_enabled = get_show_editor_stats()
         if self._stats_strip is not None:
             self._stats_strip.visible = self._stats_enabled
             if _is_mounted(self._stats_strip):
-                self._stats_strip.update()
-
+                try: self._stats_strip.update()
+                except Exception: pass
 
     def _save(self, _) -> bool:
-        name    = (self._name_field.value or '').strip()
+        shown   = (self._name_field.value or '').strip()
         prefix  = (self._prefix_field.value or '').strip()
-        content = self._editor.value or ''
+        content = self._code_value or ''
 
-        if not name:
-            self._set_name_error()
-            if self._page:
-                self._page.update()
-            self._scroll_to_name_error()
-            return False
+        if shown:
+            name = shown
+        elif self._cmd_path and _is_nameless_path(self._cmd_path):
+            name = os.path.splitext(os.path.basename(self._cmd_path))[0]
+        else:
+            name = _NAMELESS_PREFIX + uuid.uuid4().hex[:8]
 
         safe_name = _safe_cmd_name(name)
 
@@ -1695,7 +1991,7 @@ class CommandEditorView:
                 self._page.update()
             return False
 
-        self._title_text.value = _ar(name + '.fds')
+        self._title_text.value = _ar(shown + '.fds') if shown else _t('new_command_file')
         self._clear_dirty()
 
         if self._page:
@@ -1715,19 +2011,15 @@ class CommandEditorView:
 
 
 # ── Windowed (virtual) list ───────────────────────────────────────────────
-# Same mechanism as the wiki list: only ~12-24 rows exist at any time; everything
-# above / below the window is stood in for by the list padding, so the scrollbar
-# and scroll position behave as if all rows were there. Rows have a FIXED height.
 class _VirtualList:
-    WIN_STEP    = 12   # rows added / removed per step
-    WIN_MAX     = 24   # max rows alive at once
-    AHEAD_MIN   = 5    # rows that must exist in the direction of travel
-    BEHIND_MIN  = 2    # ... and behind it
-    BEHIND_KEEP = 4    # rows kept behind the viewport when the window moves
+    WIN_STEP    = 12
+    WIN_MAX     = 24
+    AHEAD_MIN   = 5
+    BEHIND_MIN  = 2
+    BEHIND_KEEP = 4
 
     def __init__(self, page: ft.Page, build_item: callable,
                  item_height: float, gap: float = 10, bottom_pad: float = 60):
-        """build_item(number, item) -> control of exactly `item_height` px."""
         self._page       = page
         self._build_item = build_item
         self._h          = item_height
@@ -1739,11 +2031,12 @@ class _VirtualList:
         self._cache: dict = {}
         self._lo = 0
         self._hi = 0
-        self._msg_mode    = True     # showing a message (loading / empty) instead of rows
+        self._msg_mode    = True
         self._resetting   = False
         self._disposed    = False
         self._scroll_pix  = 0.0
         self._scroll_view = 600.0
+        self._held         = None
         self._last_pix    = 0.0
         self._going_down  = True
         self._sync_running = False
@@ -1756,12 +2049,14 @@ class _VirtualList:
         )
 
     # ── public API ───────────────────────────────────────────────────────────
+    def is_mounted(self) -> bool:
+        return self._is_mounted()
+
     def dispose(self):
         self._disposed = True
         self._cache.clear()
 
     def show_message(self, control: ft.Control):
-        """Loading / empty state: one free-height control, no windowing."""
         self._items = []
         self._cache.clear()
         self._lo = self._hi = 0
@@ -1785,13 +2080,11 @@ class _VirtualList:
         keep = (not reset) and (not self._msg_mode)
         had_offset = self._scroll_pix > 0
 
-        # Two-step swap: first remove the old rows on the client, then add the new
-        # ones. Patching old rows into new ones in place is what could leave a
-        # freshly added row drawn twice until the next refresh.
-        self._clear_rows()
+        if not keep:
+            self._clear_rows()
 
         self._items = list(items)
-        self._cache.clear()           # rows are rebuilt from the new data
+        self._cache.clear()
         self._msg_mode = False
 
         target = min(n - 1, int(self._scroll_pix // self._ext)) if keep else 0
@@ -1807,21 +2100,62 @@ class _VirtualList:
                 self._scroll_to(0.0)
 
     # ── internals ────────────────────────────────────────────────────────────
+    # ── keep the scroll position across list <-> editor ─────────────────────
+    def hold_scroll(self):
+        """Remember where the user is, right before the list leaves the screen."""
+        if (not self._msg_mode) and self._items:
+            self._held = max(0.0, float(self._scroll_pix))
+        else:
+            self._held = None
+
+    def restore_scroll(self):
+        """Call right AFTER the list is back on screen: the Flutter list is new
+        (offset 0) while the data window still sits where the user left it."""
+        off = self._held
+        self._held = None
+        if off is None or self._msg_mode or not self._items or self._disposed:
+            return
+        n, ext = len(self._items), self._ext
+        target = min(n - 1, int(off // ext))
+        if not (self._lo <= target < self._hi):          # window must cover the target
+            self._lo = max(0, target - self.WIN_STEP)
+            self._hi = min(n, target + self.WIN_STEP)
+            self._apply_window()
+            try:
+                self.control.update()
+            except Exception:
+                pass
+        self._resetting  = True                           # ignore the mount's own scroll events
+        self._scroll_pix = off
+        self._last_pix   = off
+
+        async def _go():
+            try:
+                for _ in range(12):
+                    try:
+                        await self.control.scroll_to(offset=off, duration=0)
+                        break
+                    except Exception:
+                        await asyncio.sleep(0.05)
+                await asyncio.sleep(0.25)
+            finally:
+                self._scroll_pix = off
+                self._last_pix   = off
+                self._resetting  = False
+        try:
+            self._page.run_task(_go)
+        except Exception:
+            self._resetting = False
+
     def _clear_rows(self):
-        """Empty the list on the client WITHOUT touching its padding, so the scroll
-        extent (and therefore the scroll offset) survives the swap."""
         lv = self.control
         if not lv.controls:
             return
         lv.controls = []
-        if self._is_mounted():             # not mounted yet -> nothing to clear
+        if self._is_mounted():
             lv.update()
 
     def _is_mounted(self) -> bool:
-        """True only while the list is registered in the live Flet session.
-        Calling a method on a control that is not registered (e.g. the editor
-        is open in its place) makes the client answer for an unknown control
-        ID; Flet then drops the connection and the whole app restarts."""
         try:
             return self.control._i in self._page.session.index
         except Exception:
@@ -1829,7 +2163,6 @@ class _VirtualList:
 
     def _scroll_to(self, offset: float):
         if not self._is_mounted():
-            # nothing to scroll: a re-mounted list starts at the top anyway
             self._scroll_pix = offset
             self._last_pix = offset
             return
@@ -1845,7 +2178,6 @@ class _VirtualList:
                         await self.control.scroll_to(offset=offset, duration=0)
                         break
                     except Exception:
-                        # the list may not be mounted yet right after a view switch
                         await asyncio.sleep(0.06)
             finally:
                 self._scroll_pix = offset
@@ -1864,11 +2196,10 @@ class _VirtualList:
         )
 
     def _apply_window(self):
-        """Materialise rows [lo, hi); stand in for all the others with padding."""
         n, lo, hi, ext = len(self._items), self._lo, self._hi, self._ext
 
         for idx in [i for i in self._cache if i < lo or i >= hi]:
-            del self._cache[idx]          # frees the UI objects that left the window
+            del self._cache[idx]
 
         rows: list = []
         for idx in range(lo, hi):
@@ -1954,14 +2285,19 @@ class CommandsListView:
     _ROW_H = 58      # fixed row height -> exact scroll maths for the windowed list
     _GAP   = 10
 
-    def __init__(self, page: ft.Page, on_open=None):
+    def __init__(self, page: ft.Page, on_open=None, on_input_focus=None, on_input_blur=None):
         self._page     = page
         self._on_open  = on_open
+        self._on_input_focus = on_input_focus
+        self._on_input_blur = on_input_blur
         self._bot_dir  = ''
         self._all_cmds = []
         self._folders  = {}
         self._expanded = set()
         self._busy     = False
+        self._needs_render = False   # something changed while the list was not on screen
+        self._kb_open  = False
+        self._fab_wrap = None
 
         self._count_label = ft.Text(
             value="",
@@ -1979,6 +2315,8 @@ class CommandsListView:
             border_radius=8,
             enable_suggestions=True,
             on_change=self._on_search,
+            on_focus=self._handle_field_focus,
+            on_blur=self._handle_field_blur,
         )
         # Windowed list: only ~12-24 rows exist at any time, however many commands there are.
         self._vlist    = _VirtualList(page, self._cmd_row, item_height=self._ROW_H,
@@ -1988,12 +2326,40 @@ class CommandsListView:
 
         ThemeEngine.subscribe(self._on_theme)
 
+    def _handle_field_focus(self, e):
+        if callable(self._on_input_focus):
+            self._on_input_focus(e)
+
+    def _handle_field_blur(self, e):
+        if callable(self._on_input_blur):
+            self._on_input_blur(e)
+
+    def set_keyboard_open(self, is_open: bool):
+        self._kb_open = is_open
+        if self._fab_wrap is not None:
+            self._fab_wrap.visible = not is_open
+            if _is_mounted(self._fab_wrap):
+                self._fab_wrap.update()
+
     def dispose(self):
         self._vlist.dispose()
         if self._search_task:
             self._search_task.cancel()
             self._search_task = None
         _theme_unsub(self._on_theme)
+
+    @property
+    def needs_render(self) -> bool:
+        return self._needs_render
+
+    def is_mounted(self) -> bool:
+        return self._vlist.is_mounted()
+
+    def render_if_needed(self):
+        """Called by the tab right after the list is put back on screen."""
+        if self._needs_render and self._bot_dir:
+            self._needs_render = False
+            self._render()
 
     def _update_cmds_count(self):
         count = len(self._all_cmds)
@@ -2007,7 +2373,11 @@ class CommandsListView:
         self._search_field.bgcolor              = g('card_bg')
         self._search_field.cursor_color         = g('accent')
         if self._bot_dir:
-            self._render()
+            if self._vlist.is_mounted():
+                self._render()
+            else:
+                self._needs_render = True      # editor is open: redraw when we come back
+                return
         if hasattr(self, '_page') and self._page:
             self._page.update()
 
@@ -2045,6 +2415,15 @@ class CommandsListView:
             on_click=lambda _: self._on_open and self._on_open(None),
             mini=True,
         )
+        self._fab_wrap = ft.Container(
+            content=fab,
+            bottom=16,
+            right=16,
+            width=44,
+            height=44,
+            alignment=ft.Alignment(0, 0),
+            visible=not self._kb_open,
+        )
 
         return ft.Column(
             [
@@ -2057,14 +2436,7 @@ class CommandsListView:
                                 padding=ft.Padding(left=12, right=12, top=8, bottom=0),
                                 expand=True,
                             ),
-                            ft.Container(
-                                content=fab,
-                                bottom=16,
-                                right=16,
-                                width=44,
-                                height=44,
-                                alignment=ft.Alignment(0, 0),
-                            ),
+                            self._fab_wrap,
                         ],
                         expand=True,
                     ),
@@ -2077,6 +2449,7 @@ class CommandsListView:
 
     def load(self, bot_dir: str, show_loading: bool = True, reset: bool = True):
         self._bot_dir  = bot_dir
+        self._needs_render = False
         if show_loading or not self._all_cmds:
             self._vlist.show_message(
                 ft.Container(
@@ -2095,6 +2468,12 @@ class CommandsListView:
         loop = asyncio.get_event_loop()
         self._all_cmds, self._folders = await loop.run_in_executor(
             None, _load_cmds_and_folders, self._bot_dir)
+        if not self._vlist.is_mounted():
+            # the user opened the editor while we were reading the files:
+            # keep the data, draw it when the list comes back
+            self._needs_render = True
+            self._update_cmds_count()
+            return
         self._render(reset=bool(reset))
 
     def _filtered(self) -> list:
@@ -2157,14 +2536,17 @@ class CommandsListView:
             return self._folder_row(cmd)
         num    = cmd.get('num', num)
         indent = min(cmd.get('depth', 0), _MAX_INDENT_LEVELS) * _INDENT_PX
-        sub_text = cmd['prefix'] or '—'
+        # a file saved without a name has no title: show its prefix instead
+        title    = cmd['name'] or cmd['prefix'] or '—'
+        sub_text = (cmd['prefix'] or '—') if cmd['name'] else ''
         if cmd.get('folder_path'):
-            sub_text = f"📁 {cmd['folder_path']}  •  {sub_text}"
+            sub_text = f"📁 {cmd['folder_path']}  •  {sub_text}" if sub_text \
+                       else f"📁 {cmd['folder_path']}"
         is_event = cmd.get('is_event', False)
 
         name_row = ft.Row(
             [
-                ft.Text(_ar(cmd['name']), size=12,
+                ft.Text(_ar(title), size=12,
                         weight=ft.FontWeight.BOLD,
                         color=_c('text'),
                         max_lines=1, overflow=ft.TextOverflow.ELLIPSIS,
@@ -2197,7 +2579,8 @@ class CommandsListView:
                                     name_row,
                                     ft.Text(_ar(sub_text), size=11,
                                             color=_c('text_dim'),
-                                            max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
+                                            max_lines=1, overflow=ft.TextOverflow.ELLIPSIS,
+                                            visible=bool(sub_text)),
                                 ],
                                 spacing=2,
                                 expand=True,
@@ -2241,7 +2624,7 @@ class CommandsListView:
     def _ask_delete(self, cmd: dict):
         _confirm_delete(
             self._page,
-            item_name=cmd.get('name', 'command'),
+            item_name=cmd.get('name') or cmd.get('prefix') or 'command',
             on_confirm=lambda: self._do_delete(cmd),
         )
 
@@ -2446,22 +2829,363 @@ class CommandsListView:
 
 
 class BotCommandsTab:
+    # عتبة ظهور لوحة المفاتيح (بالبكسل المنطقي) وفترة المراقبة
+    _KB_MIN_INSET = 40.0
+    _KB_LAYOUT_OPEN = 120.0   # انكماش الحاوية (px) الذي يُعدّ ظهور لوحة مفاتيح
+    _KB_LAYOUT_KEEP = 40.0
+    _WATCH_INTERVAL = 0.15
+
     def __init__(self, page: ft.Page, on_wiki_events_req=None):
         self._page        = page
         self._bot_dir     = ''
         self._in_editor   = False
+        self._stale       = False      # files changed while the list was hidden
         self._on_wiki_events_req = on_wiki_events_req
 
-        self._list_view   = CommandsListView(page, on_open=self._open_editor)
+        self._kb_open           = False
+        self._input_focused     = False
+        self._saw_view_insets   = False
+        self._hid_nav_control   = None
+        self._watch_task        = None
+        self._in_media          = False
+        self._in_resize         = False
+        self._lay_w            = 0.0     # حجم الحاوية الفعلي (من on_size_change)
+        self._lay_h            = 0.0
+        self._lay_base_w       = 0.0
+        self._lay_base_h       = 0.0
+        self._kb_lock          = threading.RLock()
+        self._dbg              = None
+        self._dbg_err          = ''
+        self._dbg_events       = 0
+        self._dbg_sizes        = 0
+        self._base_h            = 0.0     # �?�?�?�?�?�? �?�?���?�?�? �?�?�?�? �?�?�?�? �?�?�?�?�?�?�?�?
+        self._base_w            = 0.0
+        self._prev_media_change = getattr(self._page, 'on_media_change', None)
+        self._prev_resize       = getattr(self._page, 'on_resize', None)
+
+        self._list_view   = CommandsListView(
+            page,
+            on_open=self._open_editor,
+            on_input_focus=self._on_input_focus,
+            on_input_blur=self._on_input_blur,
+        )
         self._editor_view = CommandEditorView(
             page,
             on_back=self._close_editor,
             on_saved=self._on_editor_saved,
             on_wiki_request=self._request_wiki_events,
+            on_input_focus=self._on_input_focus,
+            on_input_blur=self._on_input_blur,
+            on_keyboard_hint=self._on_keyboard_hint,
         )
 
-        self._container = ft.Container(content=None, expand=True)
+        self._container = ft.Container(content=None, expand=True,
+                                       on_size_change=self._on_container_size)
         self._list_content = None
+
+        self._ensure_media_handler()
+
+    # ------------------------------------------------------------------ API
+    def set_nav_control(self, ctrl):
+        """(اختياري، الأضمن) مرّر شريط التنقل السفلي الخاص بالتطبيق."""
+        register_nav_control(ctrl)
+
+    # ------------------------------------------------------- keyboard sensing
+    def _in_media_chain(self, cur) -> bool:
+        for _ in range(12):
+            if cur is None:
+                return False
+            if cur == self._on_media_change:
+                return True
+            owner = getattr(cur, '__self__', None)
+            cur = getattr(owner, '_prev_media_change', None) if owner is not None else None
+        return False
+
+    def _in_resize_chain(self, cur) -> bool:
+        for _ in range(12):
+            if cur is None:
+                return False
+            if cur == self._on_resize:
+                return True
+            owner = getattr(cur, '__self__', None)
+            cur = getattr(owner, '_prev_resize', None) if owner is not None else None
+        return False
+
+    def _ensure_media_handler(self):
+        if self._page is None:
+            return
+        try:
+            cur = getattr(self._page, 'on_media_change', None)
+            if not self._in_media_chain(cur):
+                if cur is not None:
+                    self._prev_media_change = cur
+                self._page.on_media_change = self._on_media_change
+        except Exception:
+            pass
+        try:
+            cur = getattr(self._page, 'on_resize', None)
+            if not self._in_resize_chain(cur):
+                if cur is not None:
+                    self._prev_resize = cur
+                self._page.on_resize = self._on_resize
+        except Exception:
+            pass
+
+    @staticmethod
+    def _bottom_of(insets) -> float:
+        try:
+            return float(getattr(insets, 'bottom', 0) or 0)
+        except Exception:
+            return 0.0
+
+    def _keyboard_height(self, e=None) -> float:
+        """ارتفاع لوحة المفاتيح الفعلي (0 إذا كانت مخفية). يقرأ الحدث ثم page.media."""
+        best = 0.0
+        try:
+            if e is not None:
+                best = max(best, self._bottom_of(getattr(e, 'view_insets', None)))
+                best = max(best, self._bottom_of(getattr(getattr(e, 'media', None), 'view_insets', None)))
+        except Exception:
+            pass
+        try:
+            media = getattr(self._page, 'media', None)
+            best = max(best, self._bottom_of(getattr(media, 'view_insets', None)))
+        except Exception:
+            pass
+        return best
+
+    def _height_dropped(self) -> bool:
+        """احتياطي: انخفاض ارتفاع الصفحة كثيراً = لوحة مفاتيح ظهرت."""
+        try:
+            h = float(getattr(self._page, 'height', 0) or 0)
+            w = float(getattr(self._page, 'width', 0) or 0)
+        except Exception:
+            return False
+        if h <= 0:
+            return False
+        if abs(w - self._base_w) > 1 or self._base_h <= 0:
+            self._base_w, self._base_h = w, h      # تدوير الشاشة / أول قراءة
+            return False
+        drop = self._base_h - h
+        return drop > max(120.0, 0.18 * self._base_h)
+
+    def _detect_keyboard(self, e=None) -> bool:
+        """ثلاث إشارات مستقلة (أي واحدة تكفي)، وكلها مرتبطة بلوحة المفاتيح نفسها
+        وليس بمؤشر الكتابة: view_insets، انكماش الحاوية، انخفاض ارتفاع الصفحة."""
+        if self._keyboard_height(e) > self._KB_MIN_INSET:
+            self._saw_view_insets = True
+            return True
+        if self._layout_open():
+            return True
+        if self._height_dropped():
+            return True
+        try:
+            h = float(getattr(self._page, 'height', 0) or 0)
+            if h > 0:
+                self._base_h = h
+        except Exception:
+            pass
+        return False
+
+    def _on_container_size(self, e):
+        """الإشارة الأوثق: حجم الحاوية الفعلي ينكمش عندما تظهر لوحة المفاتيح
+        (حتى لو أبقى Flet قيمة view_insets صفراً)."""
+        try:
+            w = float(getattr(e, 'width', 0) or 0)
+            h = float(getattr(e, 'height', 0) or 0)
+        except Exception:
+            return
+        if h <= 0 or w <= 0:
+            return
+        self._lay_w, self._lay_h = w, h
+        self._dbg_sizes += 1
+        try:
+            self._sync_keyboard()
+        except Exception as ex:
+            self._dbg_err = repr(ex)[:80]
+
+    def _layout_open(self) -> bool:
+        h, w = self._lay_h, self._lay_w
+        if h <= 0:
+            return False
+        if abs(w - self._lay_base_w) > 1 or self._lay_base_h <= 0:
+            self._lay_base_w, self._lay_base_h = w, h      # أول قياس / تدوير الشاشة
+            return False
+        drop = self._lay_base_h - h
+        limit = max(self._KB_LAYOUT_OPEN, 0.2 * self._lay_base_h)
+        if self._kb_open:
+            limit = self._KB_LAYOUT_KEEP        # تباطؤ: يبقى مفتوحاً حتى يعود الحجم تقريباً
+        opened = drop > limit
+        # الارتفاع الأساسي لا يكبر إلا والشريط ظاهر (وإلا أفسده ارتفاع الشريط المخفي)
+        if not opened and self._hid_nav_control is None and h > self._lay_base_h:
+            self._lay_base_h = h
+        return opened
+
+    # ---------------------------------------------------------- تشخيص على الشاشة
+    def _debug_tick(self):
+        """يعرض القيم الحقيقية التي يقرأها الكود على هاتفك (KB_DEBUG)."""
+        if not KB_DEBUG or self._page is None:
+            return
+        try:
+            if self._dbg is None:
+                self._dbg = ft.Text('', size=10, color='#00FF66')
+                box = ft.Container(content=self._dbg, bgcolor='#CC000000', top=36,
+                                   left=4, right=4, padding=4, ignore_interactions=True)
+                self._page.overlay.append(box)
+                self._page.update()
+            nav = _find_nav_control(self._page, self._container)
+            self._dbg.value = (
+                f"{self.__class__.__name__}\n"
+                f"inset={self._keyboard_height():.0f}  page_h={getattr(self._page, 'height', None)}  "
+                f"events={self._dbg_events}\n"
+                f"lay_h={self._lay_h:.0f}  lay_base={self._lay_base_h:.0f}  sizes={self._dbg_sizes}\n"
+                f"kb_open={self._kb_open}  shown={self._is_shown()}  focus={self._input_focused}\n"
+                f"nav={type(nav).__name__ if nav is not None else None}  "
+                f"nav_visible={getattr(nav, 'visible', None)}\n"
+                f"err={self._dbg_err or '-'}"
+            )
+            self._dbg.update()
+        except Exception:
+            pass
+
+    def _is_shown(self) -> bool:
+        node = self._container
+        hops = 0
+        while node is not None and hops < 60:
+            if getattr(node, 'visible', True) is False:
+                return False
+            node = getattr(node, 'parent', None)
+            hops += 1
+        return True
+
+    def _set_open_final(self, is_open: bool):
+        with self._kb_lock:
+            self._set_keyboard_open(is_open)
+
+    def _schedule_keyboard_state(self, is_open: bool, delay: float = 0.18):
+        # لم يعد هناك تخمين بالتأجيل: القرار دائماً من الإشارات الفعلية
+        self._sync_keyboard()
+
+    def _sync_keyboard(self, e=None):
+        if not _is_mobile_platform(self._page) or not _is_mounted(self._container):
+            return
+        if not self._is_shown():
+            return
+        with self._kb_lock:
+            self._set_keyboard_open(self._detect_keyboard(e))
+
+    async def _watch_loop(self):
+        """مراقب دوري: شبكة أمان إضافية فوق أحداث الحجم والـ media."""
+        while True:
+            try:
+                self._ensure_media_handler()
+                self._sync_keyboard()
+            except Exception as ex:
+                self._dbg_err = repr(ex)[:80]
+            self._debug_tick()
+            await asyncio.sleep(self._WATCH_INTERVAL)
+
+    def _start_watch(self):
+        if self._page is None or not _is_mobile_platform(self._page):
+            return
+        t = self._watch_task
+        if t is not None:
+            try:
+                if not t.done():
+                    return
+            except Exception:
+                pass
+        try:
+            self._watch_task = self._page.run_task(self._watch_loop)
+        except Exception:
+            self._watch_task = None
+
+    def _stop_watch(self):
+        t, self._watch_task = self._watch_task, None
+        if t is not None:
+            try:
+                t.cancel()
+            except Exception:
+                pass
+
+    def _on_media_change(self, e):
+        self._dbg_events += 1
+        if self._in_media:
+            return
+        self._in_media = True
+        try:
+            prev = self._prev_media_change
+            if callable(prev) and prev != self._on_media_change:
+                try:
+                    prev(e)
+                except Exception:
+                    pass
+            self._sync_keyboard(e)
+        finally:
+            self._in_media = False
+
+    def _on_resize(self, e=None):
+        if self._in_resize:
+            return
+        self._in_resize = True
+        try:
+            prev = self._prev_resize
+            if callable(prev) and prev != self._on_resize:
+                try:
+                    prev(e)
+                except Exception:
+                    pass
+            self._sync_keyboard(e)
+        finally:
+            self._in_resize = False
+
+    def _on_keyboard_hint(self):
+        self._start_watch()
+        self._sync_keyboard()
+
+    def _on_input_focus(self, _=None):
+        # التركيز / المؤشر وحده لا يخفي شيئاً؛ القرار من لوحة المفاتيح الفعلية
+        self._input_focused = True
+        self._start_watch()
+        self._sync_keyboard()
+
+    def _on_input_blur(self, _=None):
+        self._input_focused = False
+        self._sync_keyboard()
+
+    def _set_keyboard_open(self, is_open: bool, update: bool = True):
+        if self._kb_open == is_open:
+            return
+        self._kb_open = is_open
+
+        self._editor_view.set_keyboard_open(is_open)
+        self._list_view.set_keyboard_open(is_open)
+
+        if is_open:
+            nav = _find_nav_control(self._page, self._container)
+            if nav is not None and getattr(nav, 'visible', True) is not False:
+                nav.visible = False
+                self._hid_nav_control = nav
+                if _is_mounted(nav):
+                    try:
+                        nav.update()
+                    except Exception:
+                        pass
+        else:
+            if self._hid_nav_control is not None:
+                nav, self._hid_nav_control = self._hid_nav_control, None
+                try:
+                    nav.visible = True
+                    if _is_mounted(nav):
+                        nav.update()
+                except Exception:
+                    pass
+
+        if update and self._page:
+            try:
+                self._page.update()
+            except Exception:
+                pass
 
     def set_wiki_events_callback(self, callback):
         self._on_wiki_events_req = callback
@@ -2477,6 +3201,12 @@ class BotCommandsTab:
         return self._list_content
 
     def dispose(self):
+        self._stop_watch()
+        self._set_keyboard_open(False, update=False)
+        if self._page is not None and getattr(self._page, 'on_media_change', None) == self._on_media_change:
+            self._page.on_media_change = self._prev_media_change
+        if self._page is not None and getattr(self._page, 'on_resize', None) == self._on_resize:
+            self._page.on_resize = self._prev_resize
         self._list_view.dispose()
         self._editor_view.dispose()
 
@@ -2490,15 +3220,34 @@ class BotCommandsTab:
         return False
 
     def on_show(self):
+        self._ensure_media_handler()
+        self._start_watch()
         if not self._in_editor and self._bot_dir and not self._list_view._all_cmds:
             self._list_view.load(self._bot_dir, show_loading=True)
 
     def on_hide(self):
-        pass
+        self._input_focused = False
+        self._set_keyboard_open(False, update=False)
+        self._stop_watch()
 
     def _on_editor_saved(self):
         self._list_view.reveal_folder(self._editor_view.folder_id)
-        self._list_view.load(self._bot_dir, show_loading=False)
+        self._stale = True
+
+    def _show_list(self):
+        """Put the list back on screen, THEN refresh it if anything changed."""
+        self._input_focused = False
+        self._set_keyboard_open(False, update=False)
+        self._in_editor = False
+        self._container.content = self._list_ui()
+        if self._page:
+            self._page.update()
+        self._list_view._vlist.restore_scroll()        # back to the exact place
+        if self._stale and self._bot_dir:
+            self._stale = False
+            self._list_view.load(self._bot_dir, show_loading=False, reset=False)
+        else:
+            self._list_view.render_if_needed()
 
     def build(self) -> ft.Control:
         content = self._list_ui()
@@ -2506,8 +3255,13 @@ class BotCommandsTab:
         return self._container
 
     def load_bot(self, bot_dir: str):
+        self._ensure_media_handler()
+        self._start_watch()
+        self._input_focused = False
+        self._set_keyboard_open(False, update=False)
         self._bot_dir   = bot_dir
         self._in_editor = False
+        self._stale     = False
         self._list_view.load(bot_dir, show_loading=True)
         content = self._list_ui()
         self._container.content = content
@@ -2515,6 +3269,12 @@ class BotCommandsTab:
             self._page.update()
 
     def _open_editor(self, cmd_data=None, folder_id: str = ''):
+        if not self._in_editor:
+            self._list_view._vlist.hold_scroll()      # remember the list scroll position
+        self._ensure_media_handler()
+        self._start_watch()
+        self._input_focused = False
+        self._set_keyboard_open(False, update=False)
         if cmd_data and 'content' not in cmd_data:
             full = _parse_cmd_file(cmd_data['path'])
             full['is_event'] = cmd_data.get('is_event', False)
@@ -2528,19 +3288,11 @@ class BotCommandsTab:
             self._page.update()
 
     def _close_editor(self):
-        self._in_editor = False
-        content = self._list_ui()
-        self._container.content = content
-        if self._page:
-            self._page.update()
+        self._show_list()
 
     def guard_tab_change(self, on_proceed: callable, on_cancel: callable = None):
         def _reset_then_proceed():
-            self._in_editor = False
-            content = self._list_ui()
-            self._container.content = content
-            if self._page:
-                self._page.update()
+            self._show_list()
             on_proceed and on_proceed()
 
         if self._in_editor and self._editor_view.is_dirty:

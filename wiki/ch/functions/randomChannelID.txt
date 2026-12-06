@@ -1,0 +1,36 @@
+<dash>
+name: $randomChannelID
+desc: 在服务器中随机选择一个频道并返回其 ID。
+category: 随机
+
+<block type="text" title="命令如何工作？">
+text: $randomChannelID 会从当前服务器中随机选择一个频道，并以纯数字形式返回其 ID。类别不参与抽取，因此你总能得到一个可用的频道。
+text: 单独使用时它会发布该数字；在行内使用时它会填入你输入的位置。
+</block>
+
+<block type="list" title="如何在应用中使用">
+item: 打开命令选项卡
+item: 点按 + 创建新命令
+item: 在名称字段中为其命名
+item: 将前缀字段设为 $randomChannelID
+item: 在编辑器中编写你的脚本
+item: 将下方行粘贴到你需要的任何位置
+item: 点按保存
+</block>
+
+<block type="code" title="语法">
+text: $randomChannelID
+</block>
+
+<block type="code" title="可复制示例">
+text: Random channel: $randomChannelID
+</block>
+
+<block type="callout" kind="note">
+text: 它仅在服务器内有效，因为私信没有可供抽取的频道列表。如果服务器没有频道，它会如此提示。
+</block>
+</dash>
+
+<details>
+syntax: $randomChannelID
+</details>

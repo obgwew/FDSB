@@ -1,0 +1,36 @@
+<dash>
+name: $usedEmoji
+desc: Возвращает emoji, которое вызвало выполняющееся событие $onReaction.
+category: Переменные
+
+<block type="text" title="Как работает команда?">
+text: Когда срабатывает событие $onReaction, $usedEmoji хранит emoji, которым отреагировал участник, в виде текста, который можно сравнить или отправить. Вне такого события значение пустое.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку «Команды»
+item: Нажмите +, чтобы начать новую команду
+item: Введите имя в поле «Имя»
+item: Заполните поле «Префикс»: $onReaction
+item: Напишите свой скрипт в редакторе
+item: Используйте приведённую ниже строку внутри события
+item: Нажмите «Сохранить»
+</block>
+
+<block type="code" title="Синтаксис">
+text: $usedEmoji
+text: $usedEmoji[]
+</block>
+
+<block type="code" title="Готовый пример для копирования">
+text: $sendMessage[You reacted with $usedEmoji]
+</block>
+
+<block type="callout" kind="note">
+text: Оно имеет смысл только внутри события $onReaction, где emoji пришло из настоящей реакции. В обычной команде оно ничего не возвращает.
+</block>
+</dash>
+
+<details>
+syntax: $usedEmoji
+</details>

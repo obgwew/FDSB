@@ -1,0 +1,36 @@
+<dash>
+name: $randomChannelID
+desc: Memilih kanal secara acak di server dan mengembalikan ID-nya.
+category: Acak
+
+<block type="text" title="Bagaimana cara kerja perintah?">
+text: $randomChannelID memilih satu kanal dari server saat ini secara acak dan mengembalikan ID-nya sebagai digit biasa. Kategori tidak ikut undian, jadi Anda selalu mendapat kanal yang bisa dipakai.
+text: Jika berdiri sendiri ia mengirim angka itu; di dalam sebuah baris nilainya diisi di mana pun Anda mengetiknya.
+</block>
+
+<block type="list" title="Cara menggunakannya di aplikasi">
+item: Buka tab Perintah
+item: Ketuk + untuk membuat perintah baru
+item: Beri nama di kolom Nama
+item: Atur kolom Awalan ke $randomChannelID
+item: Tulis skrip Anda di editor
+item: Tempel baris di bawah di mana pun Anda perlu
+item: Ketuk Simpan
+</block>
+
+<block type="code" title="Sintaks">
+text: $randomChannelID
+</block>
+
+<block type="code" title="Contoh siap salin">
+text: Random channel: $randomChannelID
+</block>
+
+<block type="callout" kind="note">
+text: Hanya berfungsi di dalam server, karena obrolan pribadi tidak memiliki daftar kanal untuk diundi. Jika server tidak memiliki kanal, ia akan memberitahukannya.
+</block>
+</dash>
+
+<details>
+syntax: $randomChannelID
+</details>

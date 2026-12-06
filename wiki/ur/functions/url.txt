@@ -1,0 +1,43 @@
+<dash>
+name: $url
+desc: متن کو URL میں استعمال کے لیے انکوڈ کرتا ہے یا URL-انکوڈ شدہ متن کو دوبارہ ڈی کوڈ کرتا ہے۔
+category: متن ٹولز
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: $url متن کو URL کے لیے محفوظ شکل میں بدلتا ہے، یا اسے دوبارہ واپس بدلتا ہے۔ خالی جگہوں اور خاص حروف کو فرار کرنے کے لیے encode چنیں تاکہ متن کسی لنک کے اندر بیٹھ سکے، یا URL-انکوڈ شدہ سٹرنگ کو عام متن کے طور پر پڑھنے کے لیے decode چنیں۔
+text: پہلا آرگیومنٹ موڈ ہے، جو encode یا decode ہونا چاہیے۔ پہلے سیمی کولن کے بعد سب کچھ متن سمجھا جاتا ہے اور پہلے بھر دیا جاتا ہے۔
+</block>
+
+<block type="list" title="ایپ میں اسے کیسے استعمال کریں">
+item: کمانڈز کا ٹیب کھولیں
+item: نئی کمانڈ شروع کرنے کے لیے + پر دبائیں
+item: نام کے خانے میں اسے کوئی نام دیں
+item: پریفکس کا خانہ $url پر مقرر کریں
+item: اپنا اسکرپٹ ایڈیٹر میں لکھیں
+item: نیچے دی گئی لائن جہاں ضرورت ہو وہاں چسپاں کریں
+item: محفوظ پر دبائیں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $url[mode; text]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $url[encode; Hello world!!]
+text: $url[decode; Hello+world%21%21]
+</block>
+
+<block type="callout" kind="note">
+text: encode ایک ایسی شکل دیتا ہے جو query string کے اندر محفوظ ہوتی ہے، جہاں خالی جگہ پلس سائن بن جاتی ہے۔ صارف کے متن کو httpGet یا httpPost URL میں ڈالنے سے پہلے اسے استعمال کریں۔
+</block>
+
+<block type="callout" kind="warning">
+text: موڈ encode یا decode ہونا چاہیے، ورنہ آپ کو غلطی ملے گی۔ ایسے متن کو ڈی کوڈ کرنا جو درست URL انکوڈنگ نہ ہو، غیر متوقع آؤٹ پٹ دے سکتا ہے۔
+</block>
+</dash>
+
+<details>
+syntax: $url[mode; text]
+param: موڈ|text|لازمی|encode یا decode
+param: متن|text|لازمی|تبدیل کرنے کا متن۔ اس کے اندر کی قیمتیں پہلے بھر دی جاتی ہیں
+</details>

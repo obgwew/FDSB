@@ -1,0 +1,35 @@
+<dash>
+name: $randomGuildID
+desc: یک سرور تصادفی که ربات در آن است انتخاب می‌کند و شناسه آن را برمی‌گرداند.
+category: تصادفی
+
+<block type="text" title="این دستور چگونه کار می‌کند؟">
+text: $randomGuildID یکی از سرورهایی که ربات عضو آن است را انتخاب می‌کند و شناسه آن را به‌صورت ارقام ساده برمی‌گرداند. به‌تنهایی همان عدد را ارسال می‌کند؛ داخل یک خط، هر جا آن را تایپ کرده باشید جای‌گذاری می‌شود.
+</block>
+
+<block type="list" title="نحوه استفاده در برنامه">
+item: تب دستورها را باز کنید
+item: برای شروع یک دستور جدید روی + بزنید
+item: در فیلد نام یک نام به آن بدهید
+item: فیلد پیشوند را روی $randomGuildID تنظیم کنید
+item: اسکریپت خود را در ویرایشگر بنویسید
+item: خط زیر را هر جا که لازم دارید جای‌گذاری کنید
+item: روی ذخیره بزنید
+</block>
+
+<block type="code" title="سینتکس">
+text: $randomGuildID
+</block>
+
+<block type="code" title="مثال آماده کپی">
+text: Random server: $randomGuildID
+</block>
+
+<block type="callout" kind="note">
+text: در هر زمینه‌ای کار می‌کند، چون از فهرست سرورهای خود ربات استفاده می‌شود. اگر ربات در هیچ سروری نباشد، همین را اعلام می‌کند.
+</block>
+</dash>
+
+<details>
+syntax: $randomGuildID
+</details>

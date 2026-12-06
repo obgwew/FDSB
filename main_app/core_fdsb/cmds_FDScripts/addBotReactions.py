@@ -34,6 +34,10 @@ async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: disc
         await _send_error(ch, FDEnvironmentError("`$addBotReactions` — no bot message was sent yet in this script execution"))
         return
 
+    if not getattr(ctx.last_bot_message, "id", 0):
+        await _send_error(ch, FDEnvironmentError("`$addBotReactions` — the message could not be sent, so there is nothing to react to"))
+        return
+
     resolved_text = "".join(ctx.resolve(arg) for arg in args)
     emojis_to_add = _extract_all_emojis(resolved_text)
 

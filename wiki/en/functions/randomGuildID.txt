@@ -1,0 +1,35 @@
+<dash>
+name: $randomGuildID
+desc: Picks a random server the bot is in and returns its ID.
+category: Randomness
+
+<block type="text" title="How does the command work?">
+text: $randomGuildID picks one of the servers the bot is a member of and hands back its ID as plain digits. On its own it posts the number; inside a line it is filled in wherever you typed it.
+</block>
+
+<block type="list" title="How to use it in the app">
+item: Open the Commands tab
+item: Tap + to start a new command
+item: Give it a name in the Name field
+item: Set the Prefix field to $randomGuildID
+item: Write your script in the editor
+item: Paste the line below wherever you need it
+item: Tap Save
+</block>
+
+<block type="code" title="Syntax">
+text: $randomGuildID
+</block>
+
+<block type="code" title="Ready-to-copy Example">
+text: Random server: $randomGuildID
+</block>
+
+<block type="callout" kind="note">
+text: It works in any context, because the bot's own server list is used. If the bot is in no servers at all, it says so.
+</block>
+</dash>
+
+<details>
+syntax: $randomGuildID
+</details>

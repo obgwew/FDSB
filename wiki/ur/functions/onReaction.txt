@@ -1,0 +1,42 @@
+<dash>
+name: $onReaction
+desc: جب کوئی ایسے ایموجی سے ری ایکٹ کرے جس کا $awaitReactions انتظار کر رہا ہو تو آپ کا اسکرپٹ چلاتا ہے۔
+category: واقعہ
+
+<block type="text" title="یہ واقعہ کیسے کام کرتا ہے؟">
+text: کسی کمانڈ کو Prefix فیلڈ $onReaction[name] دیں اور ایپ اسے آپ کے لیے ایک واقعہ کے طور پر نشان زد کر دیتی ہے۔ یہ اس وقت چلتا ہے جب وہ شخص جس نے انتظار شروع کیا، $awaitReactions میں اس نام سے منسلک ایموجی کے ساتھ بوٹ پیغام پر ری ایکٹ کرے۔
+text: صرف وہی صارف جس نے کمانڈ چلائی اسے متحرک کر سکتا ہے، اور ایک ری ایکشن پورا انتظار استعمال کر دیتا ہے، اس لیے باقی منتظر ایموجیز کام کرنا بند کر دیتے ہیں۔
+</block>
+
+<block type="list" title="ایپ میں اسے کیسے استعمال کریں">
+item: کمانڈز کا ٹیب کھولیں
+item: نئی کمانڈ شروع کرنے کے لیے + پر دبائیں
+item: نام کے خانے میں اسے کوئی نام دیں
+item: پریفکس کا خانہ $onReaction[name] پر مقرر کریں
+item: ایپ اسے آپ کے لیے ایک واقعہ کے طور پر نشان زد کرتی ہے
+item: نیچے دیا گیا کوڈ ایڈیٹر میں چسپاں کریں
+item: محفوظ پر دبائیں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: #PREFIX:$onReaction[name]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: #PREFIX:$onReaction[yes]
+text:  sendMessage[You picked yes!]
+</block>
+
+<block type="callout" kind="note">
+text: نام کو $awaitReactions میں استعمال کیے گئے نام سے مماثل ہونا چاہیے، اور دونوں طرف بڑے حروف اور خالی جگہیں نظر انداز کی جاتی ہیں۔ انتظار میموری میں رہتے ہیں، اس لیے ری اسٹارٹ کے بعد برقرار نہیں رہتے۔
+</block>
+
+<block type="callout" kind="important">
+text: اسکرپٹ کے اندر $authorID، $authorName اور $mention وہی ری ایکٹ کرنے والا صارف ہیں، $channelID اور $guildID وہ جگہ ہیں جہاں ری ایکشن ہوا، $messageID وہ پیغام ہے جس پر ری ایکٹ ہوا اور $usedEmoji استعمال شدہ ایموجی ہے۔ $message خالی ہے۔
+</block>
+</dash>
+
+<details>
+syntax: $onReaction[name]
+param: نام|text|لازمی|وہ نام جو مماثل $awaitReactions کال میں استعمال ہوا
+</details>

@@ -1,0 +1,36 @@
+<dash>
+name: $toUppercase
+desc: Преобразует текст в заглавные (большие) буквы.
+category: Строковые утилиты
+
+<block type="text" title="Как работает команда?">
+text: Каждая строчная буква в тексте становится заглавной, а всё остальное остаётся без изменений.
+text: Полезно для акцентов в сообщениях, заголовков или нормализации ввода.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку Commands
+item: Нажмите +, чтобы создать новую команду
+item: Дайте ей имя в поле Name
+item: Установите в поле Prefix значение !upper
+item: Вставьте код ниже в редактор
+item: Нажмите Save
+</block>
+
+<block type="code" title="Синтаксис">
+text: $toUppercase[text]
+</block>
+
+<block type="code" title="Пример для копирования">
+text: $sendMessage[$toUppercase[$message]]
+</block>
+
+<block type="callout" kind="note">
+text: Числа, символы и эмодзи не меняются.
+</block>
+</dash>
+
+<details>
+syntax: $toUppercase[text]
+param: text|text|Required|Текст, который нужно преобразовать в верхний регистр
+</details>

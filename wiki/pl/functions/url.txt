@@ -1,0 +1,43 @@
+<dash>
+name: $url
+desc: Koduje tekst do u?ycia w URL lub dekoduje tekst zakodowany w URL z powrotem.
+category: Narz?dzia tekstowe
+
+<block type="text" title="Jak dzia?a ta komenda?">
+text: $url zamienia tekst na bezpieczn? posta? URL lub zamienia j? z powrotem. Wybierz encode, aby zabezpieczy? spacje i znaki specjalne, tak aby tekst m?g? znale?? si? w linku, albo decode, aby odczyta? tekst zakodowany w URL jako zwyk?y tekst.
+text: Pierwszy argument to tryb, kt?ry musi by? encode lub decode. Wszystko po pierwszym ?redniku jest traktowane jako tekst i jest rozwi?zywane najpierw.
+</block>
+
+<block type="list" title="Jak u?y? tego w aplikacji">
+item: Otw?rz kart? Komendy
+item: Stuknij +, aby utworzy? now? komend?
+item: Nadaj jej nazw? w polu Nazwa
+item: Ustaw pole Prefiks na $url
+item: Napisz sw?j skrypt w edytorze
+item: Wklej poni?sz? lini? tam, gdzie jej potrzebujesz
+item: Stuknij Zapisz
+</block>
+
+<block type="code" title="Sk?adnia">
+text: $url[mode; text]
+</block>
+
+<block type="code" title="Przyk?ad gotowy do skopiowania">
+text: $url[encode; Hello world!!]
+text: $url[decode; Hello+world%21%21]
+</block>
+
+<block type="callout" kind="note">
+text: encode daje posta? bezpieczn? wewn?trz ci?gu zapytania, gdzie spacja zamienia si? w znak plus. U?yj tego, zanim wstawisz tekst u?ytkownika do adresu URL w httpGet lub httpPost.
+</block>
+
+<block type="callout" kind="warning">
+text: Tryb musi by? encode lub decode, w przeciwnym razie otrzymasz b??d. Dekodowanie tekstu, kt?ry nie jest prawid?owym kodowaniem URL, mo?e da? nieoczekiwany wynik.
+</block>
+</dash>
+
+<details>
+syntax: $url[mode; text]
+param: mode|text|Required|encode albo decode
+param: text|text|Required|Tekst do konwersji. Warto?ci w nim s? rozwi?zywane najpierw
+</details>

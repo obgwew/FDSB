@@ -1,0 +1,41 @@
+<dash>
+name: $unpinMessage
+desc: Removes the pin from a message by its channel and message ID.
+category: Messaging
+
+<block type="text" title="How does the command work?">
+text: $unpinMessage fetches the message you point at and unpins it in its channel. Pass the channel ID first and the message ID second, both as plain numbers.
+</block>
+
+<block type="list" title="How to use it in the app">
+item: Open the Commands tab
+item: Tap + to start a new command
+item: Give it a name in the Name field
+item: Set the Prefix field to $unpinMessage
+item: Write your script in the editor
+item: Paste the line below wherever you need it
+item: Tap Save
+</block>
+
+<block type="code" title="Syntax">
+text: $unpinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="Ready-to-copy Example">
+text: $unpinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: The bot needs Manage Messages in the channel.
+</block>
+
+<block type="callout" kind="warning">
+text: Both IDs must be plain numbers, and a message that is not pinned comes back as an error.
+</block>
+</dash>
+
+<details>
+syntax: $unpinMessage[channel_id; message_id]
+param: channel_id|snowflake|Required|The channel that holds the message
+param: message_id|snowflake|Required|The ID of the message to unpin
+</details>

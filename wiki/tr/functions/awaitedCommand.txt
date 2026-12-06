@@ -1,0 +1,45 @@
+<dash>
+name: $awaitedCommand
+desc: Birisi $awaitInput yanıt istedikten sonra cevap verdiğinde betiğinizi çalıştırır.
+category: Olay
+
+<block type="text" title="Olay nasıl çalışır?">
+text: Bu olay $awaitInput ile bir çift olarak çalışır. Önek alanını $awaitedCommand[name] olarak, $awaitInput'a verdiğiniz aynı adı kullanarak ayarlayın; altındaki satırlar beklenen yanıt geldiği anda çalışır.
+text: Hangi yanıtların kabul edileceğine karar vermek için köşeli parantez içinde noktalı virgülden sonra isteğe bağlı bir filtre ekleyin. `<numeric>` tam ve ondalık sayıları kabul eder; `<yes/no>` ise eğik çizgiyle ayırarak listelediğiniz ve büyük/küçük harfi dikkate almayan kelimeleri kabul eder. Hiç filtre verilmezse herhangi bir yanıt betiği uyandırır.
+</block>
+
+<block type="list" title="Uygulamada nasıl kullanılır">
+item: Komutlar sekmesini aç
+item: Yeni bir komut başlatmak için + simgesine dokun
+item: Ad alanına bir ad ver
+item: Önek alanını $awaitedCommand[age] olarak ayarla
+item: Uygulama bunu sizin için bir Olay olarak işaretler
+item: Aşağıdaki kodu düzenleyiciye yapıştır
+item: Kaydet'e dokun
+</block>
+
+<block type="code" title="Sözdizimi">
+text: #PREFIX:$awaitedCommand[name]
+text: #PREFIX:$awaitedCommand[name;<numeric>]
+text: #PREFIX:$awaitedCommand[name;<yes/no>]
+</block>
+
+<block type="code" title="Kopyalamaya Hazır Örnek">
+text: #PREFIX:$awaitedCommand[age;<numeric>]
+text: $sendMessage[Got it, you are $message years old.]
+</block>
+
+<block type="callout" kind="note">
+text: Yanıtın kendisi betiğin üzerinde çalıştığı mesajdır, bu yüzden $message üyenin yazdığı metni barındırır. Aynı adı bekleyen birden fazla betik, her biri yanıtı kabul ettiği sürece en eski dosyadan başlayarak birlikte çalışır.
+</block>
+
+<block type="callout" kind="important">
+text: Ad, $awaitInput'a verilen adla eşleşmelidir ve o kanalda etkin bir bekleme olmalıdır. Çalışan bir bekleme yokken hiçbir mesaj bu betiği uyandırmaz. Öneki ilk satıra koyun, aksi halde uygulama dosyayı bir olay olarak işlemeyi bırakır.
+</block>
+</dash>
+
+<details>
+syntax: $awaitedCommand[waitName; (filter)]
+param: waitName|text|Required|Eşleşen $awaitInput satırının kullandığı ad
+param: filter|text|Optional|Açılı parantez içine alın: sayılar için numeric ya da yes/no/true/false gibi bir liste
+</details>

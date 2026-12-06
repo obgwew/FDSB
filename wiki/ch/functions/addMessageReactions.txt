@@ -1,0 +1,43 @@
+<dash>
+name: $addMessageReactions
+desc: 通过频道 ID 和消息 ID 向一条消息添加一个或多个表情符号反应。
+category: 组件
+
+<block type="text" title="命令如何工作？">
+text: $addMessageReactions 会从你指定的频道获取一条消息，并逐个为它添加表情符号。由于频道 ID 和消息 ID 都由你传入，它可以为机器人未发送的消息添加反应，包括其他频道中的消息。
+text: 在两个 ID 之后列出表情符号，用分号分隔。其中的变量会先被解析。
+</block>
+
+<block type="list" title="如何在应用中使用">
+item: 打开命令选项卡
+item: 点按 + 创建新命令
+item: 在名称字段中为其命名
+item: 将前缀字段设为 $addMessageReactions
+item: 在编辑器中编写你的脚本
+item: 将下方行粘贴到你需要的任何位置
+item: 点按保存
+</block>
+
+<block type="code" title="语法">
+text: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+</block>
+
+<block type="code" title="可复制示例">
+text: $addMessageReactions[$channelID; $messageID; 👍; ✨]
+</block>
+
+<block type="callout" kind="note">
+text: 机器人需要在目标频道拥有查看频道、读取消息历史和添加反应的权限。单次调用最多添加 20 个表情符号，彼此之间会有短暂停顿。
+</block>
+
+<block type="callout" kind="warning">
+text: 两个 ID 都必须是纯数字。自定义表情符号必须来自机器人所在的服务器，否则会被跳过并报告。
+</block>
+</dash>
+
+<details>
+syntax: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+param: channel_id|snowflake|Required|包含该消息的频道
+param: message_id|snowflake|Required|要添加反应的消息 ID
+param: emoji|text|Required|一个或多个表情符号，用分号分隔
+</details>

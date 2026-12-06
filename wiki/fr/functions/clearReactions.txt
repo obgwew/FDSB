@@ -1,0 +1,43 @@
+<dash>
+name: $clearReactions
+desc: Supprime une seule r?action emoji ou toutes les r?actions d'un message.
+category: Composants
+
+<block type="text" title="Comment fonctionne la commande ?">
+text: $clearReactions r?cup?re un message par son ID de canal et son ID de message et en supprime les r?actions. Passez un emoji pour ne retirer que celui-l?, ou le mot !all pour supprimer toutes les r?actions d'un coup.
+</block>
+
+<block type="list" title="Comment l'utiliser dans l'application">
+item: Ouvrez l'onglet Commandes
+item: Appuyez sur + pour cr?er une nouvelle commande
+item: Donnez-lui un nom dans le champ Nom
+item: D?finissez le champ Pr?fixe sur $clearReactions
+item: ?crivez votre script dans l'?diteur
+item: Collez la ligne ci-dessous l? o? vous en avez besoin
+item: Appuyez sur Enregistrer
+</block>
+
+<block type="code" title="Syntaxe">
+text: $clearReactions[channel_id; message_id; emoji/!all]
+</block>
+
+<block type="code" title="Exemple pr?t ? copier">
+text: $clearReactions[$channelID; $messageID; ✅]
+text: $clearReactions[$channelID; $messageID; !all]
+</block>
+
+<block type="callout" kind="note">
+text: Utilisez !all pour supprimer toutes les r?actions, ou un seul emoji pour ne retirer que celui-l?. Le bot a besoin de Voir le salon, Lire l'historique des messages et G?rer les messages.
+</block>
+
+<block type="callout" kind="warning">
+text: Les deux IDs doivent ?tre des nombres entiers. Supprimer une r?action qui n'est pas sur le message renvoie une erreur.
+</block>
+</dash>
+
+<details>
+syntax: $clearReactions[channel_id; message_id; emoji/!all]
+param: channel_id|snowflake|Requis|Le canal qui contient le message
+param: message_id|snowflake|Requis|L'ID du message ? nettoyer
+param: emoji|text|Requis|L'emoji ? retirer, ou !all pour tout effacer
+</details>

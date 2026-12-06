@@ -1,0 +1,38 @@
+<dash>
+name: $not
+desc: Bir kontrolü tersine çevirir: true'yu false, false'u true yapar.
+category: Akış Kontrolü
+
+<block type="text" title="Komut nasıl çalışır?">
+text: $not tek bir kontrol alır ve bunun tersini döndürür. true/false üreten bir karşılaştırma veya koşul verin; ters sonucu alın.
+text: Bir koşul sağlanmadığında işlem yapmak istediğiniz $if ifadelerinin içinde kullanışlıdır.
+</block>
+
+<block type="list" title="Uygulamada nasıl kullanılır">
+item: Commands sekmesini açın
+item: Yeni bir komut başlatmak için + simgesine dokunun
+item: Name alanına bir ad verin
+item: Prefix alanını !not olarak ayarlayın
+item: Aşağıdaki kodu düzenleyiciye yapıştırın
+item: Save düğmesine dokunun
+</block>
+
+<block type="code" title="Sözdizimi">
+text: $not[condition]
+</block>
+
+<block type="code" title="Kopyalanmaya hazır örnek">
+text: $if[$not[$isAdmin]]
+text: $sendMessage[Yönetici izniniz yok.]
+text: $endif
+</block>
+
+<block type="callout" kind="note">
+text: true veya false döndüren herhangi bir ifadeyle çalışır.
+</block>
+</dash>
+
+<details>
+syntax: $not[condition]
+param: condition|text|Required|Sonucu tersine çevrilecek koşul veya kontrol
+</details>

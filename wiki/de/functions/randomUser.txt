@@ -1,0 +1,36 @@
+<dash>
+name: $randomUser
+desc: W?hlt ein zuf?lliges Mitglied des Servers aus und gibt seinen Namen zur?ck.
+category: Zufall
+
+<block type="text" title="Wie funktioniert der Befehl?">
+text: $randomUser w?hlt zuf?llig ein Mitglied des aktuellen Servers aus und gibt seinen Namen als Klartext zur?ck, ohne Ping. Alleinstehend postet er den Namen; innerhalb einer Zeile wird er dort eingesetzt, wo du ihn geschrieben hast.
+text: Um stattdessen die ID des Mitglieds zu erhalten, verwende $randomUserID; f?r eine funktionierende Erw?hnung verwende $randomMention.
+</block>
+
+<block type="list" title="So verwendest du es in der App">
+item: ?ffne den Tab Befehle
+item: Tippe auf +, um einen neuen Befehl zu erstellen
+item: Gib im Feld Name einen Namen ein
+item: Setze das Feld Pr?fix auf $randomUser
+item: Schreibe dein Skript im Editor
+item: F?ge die Zeile unten dort ein, wo du sie brauchst
+item: Tippe auf Speichern
+</block>
+
+<block type="code" title="Syntax">
+text: $randomUser
+</block>
+
+<block type="code" title="Kopierfertiges Beispiel">
+text: The lucky member is $randomUser!
+</block>
+
+<block type="callout" kind="note">
+text: Er funktioniert nur innerhalb eines Servers. Die Mitgliederliste muss zwischengespeichert sein, daher sollte die Server-Members-Intent aktiviert sein.
+</block>
+</dash>
+
+<details>
+syntax: $randomUser
+</details>

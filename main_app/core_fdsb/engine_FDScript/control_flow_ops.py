@@ -3,7 +3,7 @@
 
 # main_app/core_fdsb/engine_FDScript/control_flow_ops.py
 
-from .errors import FDRuntimeError, _send_error
+from .errors import FDRuntimeError
 
 
 class ControlFlowMixin:
@@ -15,9 +15,12 @@ class ControlFlowMixin:
         while i < len(tokens):
             tok = tokens[i]
             if tok.name in ("if", "elif"):
-                ctx.set_line(tok.line_no)
+                ctx.set_line(tok.line_no, tok.col)
+                ctx._command_origin = (tok.line_no, tok.col, tok.raw)
                 cond_args = list(tok.args)
                 await self._expand_inline_calls(cond_args, tokens, ctx)
+                ctx.set_line(tok.line_no, tok.col)
+                ctx._command_origin = (tok.line_no, tok.col, tok.raw)
                 cond_str = cond_args[0] if cond_args else ""
                 cond_val = self._evaluate(cond_str, ctx)
                 ctx.log_event(f"{tok.name} [{cond_str}] → {'✓' if cond_val else '✗'}")
@@ -49,9 +52,12 @@ class ControlFlowMixin:
         body_start, body_end = start + 1, self._find_closer(tokens, start + 1, "while", "endwhile")
         iterations = 0
         while True:
-            ctx.set_line(tok.line_no)
+            ctx.set_line(tok.line_no, tok.col)
+            ctx._command_origin = (tok.line_no, tok.col, tok.raw)
             cond_args = list(tok.args)
             await self._expand_inline_calls(cond_args, tokens, ctx)
+            ctx.set_line(tok.line_no, tok.col)
+            ctx._command_origin = (tok.line_no, tok.col, tok.raw)
             cond_str = cond_args[0] if cond_args else ""
             if not self._evaluate(cond_str, ctx):
                 break
@@ -65,16 +71,17 @@ class ControlFlowMixin:
     async def _exec_for(self, tokens: list, start: int, ctx) -> int:
 
         tok = tokens[start]
-        ctx.set_line(tok.line_no)
+        ctx.set_line(tok.line_no, tok.col)
+        ctx._command_origin = (tok.line_no, tok.col, tok.raw)
         count_args = list(tok.args)
         await self._expand_inline_calls(count_args, tokens, ctx)
+        ctx.set_line(tok.line_no, tok.col)
+        ctx._command_origin = (tok.line_no, tok.col, tok.raw)
         count_str = (ctx.resolve(count_args[0])) if count_args else "0"
         try:
             count = int(count_str)
         except ValueError:
-            loc = f"Line {tok.line_no}: " if tok.line_no is not None else ""
-            await _send_error(ctx.message.channel, FDRuntimeError(f"{loc}`$for` expects integer, got: `{count_str}`"))
-            count = 0
+            ctx._abort_with_error(FDRuntimeError(f"`$for` expects integer, got: `{count_str}`"))
         body_start, body_end = start + 1, self._find_closer(tokens, start + 1, "for", "endfor")
         for _ in range(count):
             if await self._run_block_slice(tokens, body_start, body_end, ctx) == "break":

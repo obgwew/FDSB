@@ -1,0 +1,42 @@
+<dash>
+name: $onReaction
+desc: Uruchamia skrypt, gdy kto? zareaguje emoji oczekiwanym przez $awaitReactions.
+category: Zdarzenie
+
+<block type="text" title="Jak dzia?a to zdarzenie?">
+text: Nadaj komendzie pole Prefiks $onReaction[name], a aplikacja oznaczy j? jako Zdarzenie. Uruchamia si?, gdy osoba, kt?ra rozpocz??a oczekiwanie, zareaguje na wiadomo?? bota emoji powi?zanym z t? nazw? w $awaitReactions.
+text: Mo?e to wywo?a? tylko u?ytkownik, kt?ry uruchomi? komend?, a jedna reakcja zu?ywa ca?e oczekiwanie, wi?c pozosta?e oczekiwane emoji przestaj? dzia?a?.
+</block>
+
+<block type="list" title="Jak u?y? tego w aplikacji">
+item: Otw?rz kart? Komendy
+item: Stuknij +, aby utworzy? now? komend?
+item: Nadaj jej nazw? w polu Nazwa
+item: Ustaw pole Prefiks na $onReaction[name]
+item: Aplikacja oznaczy to jako Zdarzenie
+item: Wklej poni?szy kod do edytora
+item: Stuknij Zapisz
+</block>
+
+<block type="code" title="Sk?adnia">
+text: #PREFIX:$onReaction[name]
+</block>
+
+<block type="code" title="Przyk?ad gotowy do skopiowania">
+text: #PREFIX:$onReaction[yes]
+text:  sendMessage[You picked yes!]
+</block>
+
+<block type="callout" kind="note">
+text: Nazwa musi pasowa? do tej u?ytej w $awaitReactions, a wielko?? liter i spacje s? ignorowane po obu stronach. Oczekiwania ?yj? w pami?ci, wi?c nie przetrwaj? restartu.
+</block>
+
+<block type="callout" kind="important">
+text: Wewn?trz skryptu $authorID, $authorName i $mention to reaguj?cy u?ytkownik, $channelID i $guildID to miejsce, gdzie nast?pi?a reakcja, $messageID to wiadomo??, na kt?r? zareagowano, a $usedEmoji to u?yte emoji. $message jest puste.
+</block>
+</dash>
+
+<details>
+syntax: $onReaction[name]
+param: name|text|Required|Nazwa u?yta w pasuj?cym wywo?aniu $awaitReactions
+</details>

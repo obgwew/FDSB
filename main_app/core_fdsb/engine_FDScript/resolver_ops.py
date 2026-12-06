@@ -12,9 +12,34 @@ from .parse_utils import _process_escapes, _find_matching_bracket, _format_uptim
 
 class ResolverMixin:
 
+    def _apply_command_origin(self, text: str) -> None:
+        origin = getattr(self, '_command_origin', None)
+        if not origin:
+            return
+        line_no, col, raw = origin
+        if not raw:
+            return
+        open_idx = raw.find('[')
+        if open_idx == -1:
+            return
+        inner = raw[open_idx + 1:-1] if raw.endswith(']') else raw[open_idx + 1:]
+        idx = inner.find(text)
+        if idx == -1:
+            return
+        idx += open_idx + 1
+        prefix = raw[:idx]
+        line_delta = prefix.count('\n')
+        if line_no is not None:
+            self.current_line_no = line_no + line_delta
+        if line_delta == 0:
+            self.current_col = (col + idx) if col is not None else idx + 1
+        else:
+            self.current_col = idx - prefix.rfind('\n')
+
     def resolve(self, text: str) -> str:
         if not text:
             return text
+        self._apply_command_origin(text)
         processed = _process_escapes(text)
         self._resolve_root_text = processed
         resolved = self._resolve_pass(processed, base_offset=0)

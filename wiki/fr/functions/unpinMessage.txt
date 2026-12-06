@@ -1,0 +1,41 @@
+<dash>
+name: $unpinMessage
+desc: Retire l'?pingle d'un message ? partir de son ID de canal et de message.
+category: Messagerie
+
+<block type="text" title="Comment fonctionne la commande ?">
+text: $unpinMessage r?cup?re le message que vous indiquez et le d?s?pingle dans son canal. Passez d'abord l'ID du canal puis l'ID du message, tous deux sous forme de nombres entiers.
+</block>
+
+<block type="list" title="Comment l'utiliser dans l'application">
+item: Ouvrez l'onglet Commandes
+item: Appuyez sur + pour cr?er une nouvelle commande
+item: Donnez-lui un nom dans le champ Nom
+item: D?finissez le champ Pr?fixe sur $unpinMessage
+item: ?crivez votre script dans l'?diteur
+item: Collez la ligne ci-dessous l? o? vous en avez besoin
+item: Appuyez sur Enregistrer
+</block>
+
+<block type="code" title="Syntaxe">
+text: $unpinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="Exemple pr?t ? copier">
+text: $unpinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: Le bot a besoin de G?rer les messages dans le canal.
+</block>
+
+<block type="callout" kind="warning">
+text: Les deux IDs doivent ?tre des nombres entiers, et un message qui n'est pas ?pingl? renvoie une erreur.
+</block>
+</dash>
+
+<details>
+syntax: $unpinMessage[channel_id; message_id]
+param: channel_id|snowflake|Requis|Le canal qui contient le message
+param: message_id|snowflake|Requis|L'ID du message ? d?s?pingler
+</details>

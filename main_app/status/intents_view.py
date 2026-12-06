@@ -46,7 +46,12 @@ def _discord_request(path: str, token: str = '', timeout: float = 6.0):
     except Exception:
         ctx = ssl._create_unverified_context()
 
-    headers = {'User-Agent': 'DiscordBot (https://github.com/obgwew/FDSB, v2.5.0)'}
+    try:
+        from main_app.version import get_app_version
+        app_ver = get_app_version()
+    except Exception:
+        app_ver = 'unknown'
+    headers = {'User-Agent': f'DiscordBot (https://github.com/obgwew/FDSB, v{app_ver})'}
     if token:
         headers['Authorization'] = f'Bot {token}'
     req = urllib.request.Request(f'{_DISCORD_API}{path}', headers=headers, method='GET')

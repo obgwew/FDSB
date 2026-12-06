@@ -3,6 +3,11 @@ import discord
 from FDScript import ExecutionContext, Command
 from FDCore import BUTTON_STYLES, FDSyntaxError, FDLogicError, _send_error
 
+try:
+    from ..engine_FDScript.button_ops import MAX_LABEL_LEN, view_from_message, pending_views
+except ImportError:
+    from engine_FDScript.button_ops import MAX_LABEL_LEN, view_from_message, pending_views
+
 
 def _find_button(view: discord.ui.View, target_id: str):
     for item in view.children:
@@ -11,7 +16,13 @@ def _find_button(view: discord.ui.View, target_id: str):
     return None
 
 
-def _apply(btn: discord.ui.Button, label: str, style: discord.ButtonStyle, disabled: bool, emoji: str | None):
+def _apply(btn: discord.ui.Button, label: str, style: discord.ButtonStyle,
+           style_str: str, disabled: bool, emoji: str | None) -> str | None:
+    """Apply the edit. Returns an error text instead of letting Discord reject it later."""
+    is_link_btn = btn.style == discord.ButtonStyle.link
+    if style_str == "link" and not is_link_btn:
+        return "a normal button can't be turned into a link button (and vice versa) — add a new one instead"
+
     if not (label and label.strip()) and not emoji:
         label = "\u200b"
     else:
@@ -20,18 +31,9 @@ def _apply(btn: discord.ui.Button, label: str, style: discord.ButtonStyle, disab
     btn.label = label
     btn.disabled = disabled
     btn.emoji = emoji
-    if btn.style != discord.ButtonStyle.link:
+    if not is_link_btn:
         btn.style = style
-
-
-def _view_from_message(message: discord.Message, *, timeout=None) -> discord.ui.View:
-    view = discord.ui.View(timeout=timeout)
-    for row_idx, action_row in enumerate(message.components):
-        for component in action_row.children:
-            item = discord.ui.Button.from_component(component)
-            item.row = row_idx
-            view.add_item(item)
-    return view
+    return None
 
 
 def _channel(ctx: ExecutionContext):
@@ -51,8 +53,61 @@ def _sync_ctx_message(ctx: ExecutionContext, updated_message: discord.Message) -
         ctx.interaction.message = updated_message
 
 
-async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: discord.abc.Messageable,
-                  *, do_edit: bool = True) -> None:
+# ── Per-message batch cache ────────────────────────────────────────────
+# {message_id: [message, view, dirty]} — a batch of $editButton lines becomes
+# ONE edit per message, and edits on different messages no longer overwrite each other.
+def _cache(ctx: ExecutionContext) -> dict:
+    c = getattr(ctx, "_edit_views", None)
+    if c is None:
+        c = {}
+        ctx._edit_views = c
+    return c
+
+
+def _cached_view(ctx: ExecutionContext, message: discord.Message) -> discord.ui.View:
+    c = _cache(ctx)
+    entry = c.get(message.id)
+    if entry is None:
+        entry = [message, view_from_message(message, timeout=None), False]
+        c[message.id] = entry
+    return entry[1]
+
+
+def _mark_dirty(ctx: ExecutionContext, message_id: int) -> None:
+    entry = _cache(ctx).get(message_id)
+    if entry is not None:
+        entry[2] = True
+
+
+async def _commit(ctx: ExecutionContext, ch) -> None:
+    c = _cache(ctx)
+    pending = [e for e in c.values() if e[2]]
+    c.clear()
+    for message, view, _dirty in pending:
+        try:
+            updated = await message.edit(view=view)
+        except discord.HTTPException as e:
+            await _send_error(ch, FDLogicError(
+                f"`$editButton` — failed to edit message `{message.id}`: `{e}`"
+            ))
+            continue
+        _sync_ctx_message(ctx, updated)
+
+
+def _candidate_messages(ctx: ExecutionContext) -> list[discord.Message]:
+    out: list[discord.Message] = []
+    seen: set[int] = set()
+    for m in (
+        ctx.interaction.message if ctx.interaction is not None else None,
+        ctx.last_bot_message,
+    ):
+        if m is not None and m.id not in seen:
+            seen.add(m.id)
+            out.append(m)
+    return out
+
+
+async def _run(cmd: Command, args: list[str], ctx: ExecutionContext, ch) -> None:
     if len(args) < 3:
         await _send_error(ch, FDSyntaxError(
             "`$editButton` requires at least 3 arguments: "
@@ -78,8 +133,15 @@ async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: disc
         ))
         return
 
+    if len(label) > MAX_LABEL_LEN:
+        await _send_error(ch, FDLogicError(
+            f"`$editButton` — the label is {len(label)} characters (max {MAX_LABEL_LEN})"
+        ))
+        return
+
     style = BUTTON_STYLES[style_str]
 
+    # ── Case 1: explicit message ID ────────────────────────────────────
     if message_id_arg is not None:
         if not message_id_arg.isdigit():
             await _send_error(ch, FDLogicError(
@@ -89,36 +151,39 @@ async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: disc
 
         channel = _channel(ctx)
         if channel is None:
-            await _send_error(ch, FDLogicError("`$editButton` — could not determine the channel to fetch the message from"))
+            await _send_error(ch, FDLogicError(
+                "`$editButton` — could not determine the channel to fetch the message from"
+            ))
             return
+
+        cached = _cache(ctx).get(int(message_id_arg))
+        if cached is not None:
+            target_message = cached[0]
+        else:
+            try:
+                target_message = await channel.fetch_message(int(message_id_arg))
+            except discord.NotFound:
+                await _send_error(ch, FDLogicError(
+                    f"`$editButton` — no message found with ID `{message_id_arg}` in this channel"
+                ))
+                return
+            except discord.HTTPException as e:
+                await _send_error(ch, FDLogicError(
+                    f"`$editButton` — failed to fetch message `{message_id_arg}`: `{e}`"
+                ))
+                return
+
+            if ctx.bot.user is None or target_message.author.id != ctx.bot.user.id:
+                await _send_error(ch, FDLogicError(
+                    "`$editButton` — the message ID (6th arg) must point to a message sent by this bot"
+                ))
+                return
 
         try:
-            target_message = await channel.fetch_message(int(message_id_arg))
-        except discord.NotFound:
-            await _send_error(ch, FDLogicError(
-                f"`$editButton` — no message found with ID `{message_id_arg}` in this channel"
-            ))
+            view = _cached_view(ctx, target_message)
+        except ValueError as e:
+            await _send_error(ch, FDLogicError(f"`$editButton` — {e}"))
             return
-        except discord.HTTPException as e:
-            await _send_error(ch, FDLogicError(
-                f"`$editButton` — failed to fetch message `{message_id_arg}`: `{e}`"
-            ))
-            return
-
-        if ctx.bot.user is None or target_message.author.id != ctx.bot.user.id:
-            await _send_error(ch, FDLogicError(
-                "`$editButton` — the message ID (6th arg) must point to a message sent by this bot"
-            ))
-            return
-
-        if (getattr(ctx, '_edit_view_msg_id', None) == target_message.id
-                and getattr(ctx, '_edit_view', None) is not None):
-            view = ctx._edit_view
-        else:
-            view = _view_from_message(target_message, timeout=None)
-            ctx._edit_view = view
-            ctx._edit_view_msg_id = target_message.id
-            ctx._edit_view_target = target_message
 
         btn = _find_button(view, target_id)
         if btn is None:
@@ -127,103 +192,53 @@ async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: disc
             ))
             return
 
-        _apply(btn, label, style, disabled, emoji)
-
-        if do_edit:
-            try:
-                updated_message = await target_message.edit(view=view)
-            except discord.HTTPException as e:
-                await _send_error(ch, FDLogicError(
-                    f"`$editButton` — failed to edit message `{message_id_arg}`: `{e}`"
-                ))
-                return
-            _sync_ctx_message(ctx, updated_message)
-
-            ctx._edit_view = None
-            ctx._edit_view_msg_id = None
-            ctx._edit_view_target = None
-
-        ctx.log_event(f"$editButton → edited [{target_id}] on message {message_id_arg}"
-                      + ("" if do_edit else " (batched)"))
+        err = _apply(btn, label, style, style_str, disabled, emoji)
+        if err:
+            await _send_error(ch, FDLogicError(f"`$editButton` — {err}"))
+            return
+        _mark_dirty(ctx, target_message.id)
+        ctx.log_event(f"$editButton → edited [{target_id}] on message {message_id_arg}")
         return
 
-    if ctx.view is not None:
-        btn = _find_button(ctx.view, target_id)
+    # ── Case 2: a button still waiting to be sent (normal view or syncMode view) ──
+    for view in pending_views(ctx):
+        btn = _find_button(view, target_id)
         if btn is not None:
-            _apply(btn, label, style, disabled, emoji)
+            err = _apply(btn, label, style, style_str, disabled, emoji)
+            if err:
+                await _send_error(ch, FDLogicError(f"`$editButton` — {err}"))
+                return
             ctx.log_event(f"$editButton → edited [{target_id}] in pending view")
             return
 
-    if ctx.interaction is not None and ctx.interaction.message is not None:
-        source_message = ctx.interaction.message
-
-        if (getattr(ctx, '_edit_view_msg_id', None) == source_message.id
-                and getattr(ctx, '_edit_view', None) is not None):
-            view = ctx._edit_view
-        else:
-            view = _view_from_message(source_message, timeout=None)
-            ctx._edit_view = view
-            ctx._edit_view_msg_id = source_message.id
-            ctx._edit_view_target = source_message
-
+    # ── Case 3: interaction source message, then the last message the bot sent ──
+    for message in _candidate_messages(ctx):
+        try:
+            view = _cached_view(ctx, message)
+        except ValueError as e:
+            await _send_error(ch, FDLogicError(f"`$editButton` — {e}"))
+            return
         btn = _find_button(view, target_id)
         if btn is None:
-            await _send_error(ch, FDLogicError(f"`$editButton` — no button with ID `{target_id}` found"))
+            continue
+        err = _apply(btn, label, style, style_str, disabled, emoji)
+        if err:
+            await _send_error(ch, FDLogicError(f"`$editButton` — {err}"))
             return
-
-        _apply(btn, label, style, disabled, emoji)
-
-        if do_edit:
-            try:
-                updated_message = await source_message.edit(view=view)
-            except discord.HTTPException as e:
-                await _send_error(ch, FDLogicError(f"`$editButton` — failed to edit the source message: `{e}`"))
-                return
-            ctx.interaction.message = updated_message
-            _sync_ctx_message(ctx, updated_message)
-            ctx._edit_view = None
-            ctx._edit_view_msg_id = None
-            ctx._edit_view_target = None
-
-        ctx.log_event(f"$editButton → edited [{target_id}] on interaction source message"
-                      + ("" if do_edit else " (batched)"))
+        _mark_dirty(ctx, message.id)
+        ctx.log_event(f"$editButton → edited [{target_id}] on message {message.id}")
         return
-
-    if ctx.last_bot_message is not None:
-        target_message = ctx.last_bot_message
-
-        if (getattr(ctx, '_edit_view_msg_id', None) == target_message.id
-                and getattr(ctx, '_edit_view', None) is not None):
-            view = ctx._edit_view
-        else:
-            view = _view_from_message(target_message, timeout=None)
-            ctx._edit_view = view
-            ctx._edit_view_msg_id = target_message.id
-            ctx._edit_view_target = target_message
-
-        btn = _find_button(view, target_id)
-        if btn is not None:
-            _apply(btn, label, style, disabled, emoji)
-
-            if do_edit:
-                try:
-                    updated_message = await target_message.edit(view=view)
-                except discord.HTTPException as e:
-                    await _send_error(ch, FDLogicError(
-                        f"`$editButton` — failed to edit the last sent message: `{e}`"
-                    ))
-                    return
-                ctx.last_bot_message = updated_message
-                _sync_ctx_message(ctx, updated_message)
-                ctx._edit_view = None
-                ctx._edit_view_msg_id = None
-                ctx._edit_view_target = None
-
-            ctx.log_event(f"$editButton → edited [{target_id}] on last sent message ({target_message.id})"
-                          + ("" if do_edit else " (batched)"))
-            return
 
     await _send_error(ch, FDLogicError(
         f"`$editButton` — no button with ID `{target_id}` found "
         f"(nothing queued yet, and no messageID / interaction context to look in)"
     ))
+
+
+async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: discord.abc.Messageable,
+                  *, do_edit: bool = True) -> None:
+    try:
+        await _run(cmd, args, ctx, ch)
+    finally:
+        if do_edit:
+            await _commit(ctx, ch)

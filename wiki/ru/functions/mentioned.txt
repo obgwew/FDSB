@@ -1,0 +1,37 @@
+<dash>
+name: $mentioned
+desc: Возвращает упоминание первого отмеченного в сообщении пользователя или автора, если никого не отметили.
+category: Утилиты
+
+<block type="text" title="Как работает команда?">
+text: Когда участник пишет сообщение и отмечает кого-то, $mentioned возвращает упоминание первого отмеченного пользователя. Если в сообщении нет упоминаний, возвращается упоминание автора команды.
+text: Можно также указать индекс, чтобы получить не первое, а другое упоминание из сообщения.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку Commands
+item: Нажмите +, чтобы создать новую команду
+item: Дайте ей имя в поле Name
+item: Установите в поле Prefix значение !hug
+item: Вставьте код ниже в редактор
+item: Нажмите Save
+</block>
+
+<block type="code" title="Синтаксис">
+text: $mentioned[(index; returnAuthor)]
+</block>
+
+<block type="code" title="Пример для копирования">
+text: $sendMessage[$username обнимает $mentioned!]
+</block>
+
+<block type="callout" kind="note">
+text: Индексация начинается с 1. Если нужного упоминания нет и returnAuthor равен true (по умолчанию), вернётся автор.
+</block>
+</dash>
+
+<details>
+syntax: $mentioned[(index; returnAuthor)]
+param: index|number|Optional|Какое по счёту упоминание взять (начиная с 1). По умолчанию 1
+param: returnAuthor|yes/no|Optional|Возвращать ли автора, если упоминание не найдено. По умолчанию yes
+</details>

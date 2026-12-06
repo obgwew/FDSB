@@ -1,0 +1,44 @@
+<dash>
+name: $awaitReactions
+desc: Komutu ?al??t?ran ki?inin emojilerinizden biriyle tepki vermesini bekler, ard?ndan e?le?en bir olay? ?al??t?r?r.
+category: Ak?? Kontrol?
+
+<block type="text" title="Komut nas?l ?al???r?">
+text: $awaitReactions, botun g?nderdi?i son mesaj? izler ve komutu ?al??t?ran kullan?c?n?n ona tepki vermesini dinler. Listeledi?iniz her emoji bir adla ili?kilendirilir ve o emoji kullan?ld???nda ilk sat?r? `$onReaction[name]` olan betik ?al???r.
+text: Bir ad ve bir emojiyi ?ift olarak verin. Beklemeyi yaln?zca komutu ?al??t?ran ki?i tetikleyebilir ve bir emoji kullan?ld???nda t?m bekleme sona erer, bu y?zden di?er emojiler ?al??may? durdurur.
+</block>
+
+<block type="list" title="Uygulamada nas?l kullan?l?r">
+item: Komutlar sekmesini a??n
+item: Yeni bir komut ba?latmak i?in + simgesine dokunun
+item: ?sim alan?na bir ad verin
+item: Prefix alan?n? $awaitReactions olarak ayarlay?n
+item: Kodunuzu edit?re yaz?n
+item: A?a??daki sat?r? ihtiyac?n?z olan yere yap??t?r?n
+item: E?le?en $onReaction olay?n? olu?turun
+item: Kaydet'e dokunun
+</block>
+
+<block type="code" title="S?z dizimi">
+text: $awaitReactions[name1; emoji1; name2; emoji2; ...]
+</block>
+
+<block type="code" title="Kopyalamaya haz?r ?rnek">
+text: $sendMessage[Yes ?? or No ??]
+text: $awaitReactions[yes; ??; no; ??]
+</block>
+
+<block type="callout" kind="note">
+text: Bot bu ?al??mada zaten bir mesaj g?ndermi? olmal?d?r, ??nk? izlenen mesaj odur. Beklemeler bellekte tutulur, bu y?zden bot yeniden ba?lat?ld???nda kaybolurlar.
+</block>
+
+<block type="callout" kind="warning">
+text: Her emoji ge?erli olmal? ve listede yaln?zca bir kez kullan?lmal?d?r. Ad, $onReaction olay?n?n e?le?ti?i ?eydir ve b?y?k/k???k harf dikkate al?nmaz.
+</block>
+</dash>
+
+<details>
+syntax: $awaitReactions[name1; emoji1; name2; emoji2; ...]
+param: name|text|Required|E?le?en $onReaction olay?n?n dinledi?i ad
+param: emoji|text|Required|Bu ad? tetikleyen emoji
+</details>

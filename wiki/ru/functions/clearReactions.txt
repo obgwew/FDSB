@@ -1,0 +1,43 @@
+<dash>
+name: $clearReactions
+desc: Удаляет одну emoji-реакцию или все реакции с сообщения.
+category: Компоненты
+
+<block type="text" title="Как работает команда?">
+text: $clearReactions получает сообщение по ID канала и сообщения и удаляет с него реакции. Передайте одно emoji, чтобы удалить только его, или слово !all, чтобы сразу стереть все реакции.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку «Команды»
+item: Нажмите +, чтобы начать новую команду
+item: Введите имя в поле «Имя»
+item: Заполните поле «Префикс»: $clearReactions
+item: Напишите свой скрипт в редакторе
+item: Вставьте приведённую ниже строку в нужное место
+item: Нажмите «Сохранить»
+</block>
+
+<block type="code" title="Синтаксис">
+text: $clearReactions[channel_id; message_id; emoji/!all]
+</block>
+
+<block type="code" title="Готовый пример для копирования">
+text: $clearReactions[$channelID; $messageID; ✅]
+text: $clearReactions[$channelID; $messageID; !all]
+</block>
+
+<block type="callout" kind="note">
+text: Используйте !all, чтобы стереть все реакции, или одно emoji, чтобы удалить только его. Боту нужны разрешения «View Channel», «Read Message History» и «Manage Messages».
+</block>
+
+<block type="callout" kind="warning">
+text: Оба ID должны быть обычными числами. Удаление реакции, которой нет на сообщении, возвращает ошибку.
+</block>
+</dash>
+
+<details>
+syntax: $clearReactions[channel_id; message_id; emoji/!all]
+param: channel_id|snowflake|Required|Канал, в котором находится сообщение
+param: message_id|snowflake|Required|ID сообщения, которое нужно очистить
+param: emoji|text|Required|Emoji для удаления или !all, чтобы очистить всё
+</details>

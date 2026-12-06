@@ -1,0 +1,42 @@
+<dash>
+name: $onReaction
+desc: Menjalankan skrip Anda ketika seseorang bereaksi dengan emoji yang ditunggu oleh $awaitReactions.
+category: Peristiwa
+
+<block type="text" title="Bagaimana cara kerja peristiwa?">
+text: Berikan sebuah perintah kolom Awalan $onReaction[name] dan aplikasi menandainya sebagai Peristiwa untuk Anda. Ini berjalan ketika orang yang memulai tunggu bereaksi pada pesan bot dengan emoji yang dikaitkan dengan nama itu di $awaitReactions.
+text: Hanya pengguna yang menjalankan perintah yang dapat memicunya, dan satu reaksi menghabiskan seluruh tunggu, sehingga emoji lain yang ditunggu berhenti bekerja.
+</block>
+
+<block type="list" title="Cara menggunakannya di aplikasi">
+item: Buka tab Perintah
+item: Ketuk + untuk membuat perintah baru
+item: Beri nama di kolom Nama
+item: Atur kolom Awalan ke $onReaction[name]
+item: Aplikasi menandainya sebagai Peristiwa untuk Anda
+item: Tempel kode di bawah ke editor
+item: Ketuk Simpan
+</block>
+
+<block type="code" title="Sintaks">
+text: #PREFIX:$onReaction[name]
+</block>
+
+<block type="code" title="Contoh siap salin">
+text: #PREFIX:$onReaction[yes]
+text:  sendMessage[You picked yes!]
+</block>
+
+<block type="callout" kind="note">
+text: Nama harus cocok dengan salah satu yang Anda gunakan di $awaitReactions, dan huruf besar/kecil serta spasi diabaikan di kedua sisi. Tunggu hidup di memori, jadi tidak bertahan setelah restart.
+</block>
+
+<block type="callout" kind="important">
+text: Di dalam skrip $authorID, $authorName dan $mention adalah pengguna yang bereaksi, $channelID dan $guildID adalah tempat reaksi terjadi, $messageID adalah pesan yang diberi reaksi dan $usedEmoji adalah emoji yang dipakai. $message kosong.
+</block>
+</dash>
+
+<details>
+syntax: $onReaction[name]
+param: name|text|Wajib|Nama yang dipakai dalam pemanggilan $awaitReactions yang cocok
+</details>

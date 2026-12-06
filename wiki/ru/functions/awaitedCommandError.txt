@@ -1,0 +1,43 @@
+<dash>
+name: $awaitedCommandError
+desc: Запускается, когда ответ после $awaitInput не соответствует заданному фильтру.
+category: Событие
+
+<block type="text" title="Как работает событие?">
+text: Это событие-компаньон для $awaitedCommand. Задайте в Prefix значение $awaitedCommandError[имя] с тем же именем ожидания, и оно сработает только тогда, когда ответ пришёл, скрипт $awaitedCommand с этим именем существует, но ответ не проходит его фильтр.
+text: Классический пример — вопрос «да или нет»: обычный awaited-скрипт обрабатывает допустимые слова, а этот вежливо сообщает, что ответ не распознан. Отклонённый текст — это сообщение, на котором работает скрипт, поэтому $message по-прежнему содержит то, что было введено.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку Commands
+item: Нажмите +, чтобы создать новую команду
+item: Дайте ей имя в поле Name
+item: Установите в поле Prefix значение $awaitedCommandError[confirm]
+item: Приложение само отметит её как событие (Event)
+item: Вставьте код ниже в редактор
+item: Нажмите Save
+</block>
+
+<block type="code" title="Синтаксис">
+text: #PREFIX:$awaitedCommandError[name]
+</block>
+
+<block type="code" title="Пример для копирования">
+text: #PREFIX:$awaitedCommandError[confirm]
+text: $sendMessage[Пожалуйста, ответьте yes или no.]
+text: $awaitInput[confirm]
+</block>
+
+<block type="callout" kind="note">
+text: У скрипта ошибки нет собственного фильтра; его запускает любой ответ, который не прошёл фильтр соответствующего $awaitedCommand. Если скрипта $awaitedCommand с таким именем вообще нет, здесь тоже ничего не произойдёт — поэтому всегда создавайте и обычный скрипт.
+</block>
+
+<block type="callout" kind="warning">
+text: Ожидание расходуется ответом, даже если он не подошёл. Чтобы спросить снова, запустите $awaitInput с тем же именем ещё раз, как показано в примере.
+</block>
+</dash>
+
+<details>
+syntax: $awaitedCommandError[waitName]
+param: waitName|text|Required|Имя ожидания, совпадающее с $awaitInput и $awaitedCommand
+</details>

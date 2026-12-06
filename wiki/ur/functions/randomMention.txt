@@ -1,0 +1,39 @@
+<dash>
+name: $randomMention
+desc: سرور کا کوئی تصادفی ممبر چنتا ہے اور ان کا منشن واپس کرتا ہے۔
+category: تصادفی
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: $randomMention موجودہ سرور کے ایک ممبر کو تصادفی طور پر چنتا ہے اور ایک حقیقی منشن واپس کرتا ہے جو انہیں پنگ کرتا ہے۔ اکیلا استعمال ہو تو منشن چھاپتا ہے؛ کسی سطر کے اندر، جہاں آپ نے اسے لکھا ہو وہاں بھر دیا جاتا ہے۔
+</block>
+
+<block type="list" title="ایپ میں اسے کیسے استعمال کریں">
+item: کمانڈز کا ٹیب کھولیں
+item: نئی کمانڈ شروع کرنے کے لیے + پر دبائیں
+item: نام کے خانے میں اسے کوئی نام دیں
+item: پریفکس کا خانہ $randomMention پر مقرر کریں
+item: اپنا اسکرپٹ ایڈیٹر میں لکھیں
+item: نیچے دی گئی لائن جہاں ضرورت ہو وہاں چسپاں کریں
+item: محفوظ پر دبائیں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $randomMention
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: Spotlight: $randomMention
+</block>
+
+<block type="callout" kind="note">
+text: یہ صرف سرور کے اندر کام کرتا ہے۔ ممبر فہرست کیش ہونا ضروری ہے، اس لیے Server Members intent فعال ہونا چاہیے۔
+</block>
+
+<block type="callout" kind="warning">
+text: ایک منشن دراصل ممبر کو پنگ کرتا ہے۔ اسے وہاں استعمال کریں جہاں پنگ خوش آمدید ہو۔
+</block>
+</dash>
+
+<details>
+syntax: $randomMention
+</details>

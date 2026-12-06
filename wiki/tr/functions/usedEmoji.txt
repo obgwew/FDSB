@@ -1,0 +1,36 @@
+<dash>
+name: $usedEmoji
+desc: ?al??an $onReaction olay?n? tetikleyen emojiyi verir.
+category: De?i?kenler
+
+<block type="text" title="Komut nas?l ?al???r?">
+text: Bir $onReaction olay? tetiklendi?inde, $usedEmoji ?yenin tepki verdi?i emojiyi, kar??la?t?rabilece?iniz veya g?nderebilece?iniz metin olarak tutar. B?yle bir olay?n d???nda de?er bo?tur.
+</block>
+
+<block type="list" title="Uygulamada nas?l kullan?l?r">
+item: Komutlar sekmesini a??n
+item: Yeni bir komut ba?latmak i?in + simgesine dokunun
+item: ?sim alan?na bir ad verin
+item: Prefix alan?n? $onReaction olarak ayarlay?n
+item: Kodunuzu edit?re yaz?n
+item: A?a??daki sat?r? olay?n i?inde kullan?n
+item: Kaydet'e dokunun
+</block>
+
+<block type="code" title="S?z dizimi">
+text: $usedEmoji
+text: $usedEmoji[]
+</block>
+
+<block type="code" title="Kopyalamaya haz?r ?rnek">
+text: $sendMessage[You reacted with $usedEmoji]
+</block>
+
+<block type="callout" kind="note">
+text: Yaln?zca bir $onReaction olay? i?inde anlaml?d?r; ??nk? emoji ger?ek bir tepkiden gelir. Normal bir komutta hi?bir ?ey d?nd?rmez.
+</block>
+</dash>
+
+<details>
+syntax: $usedEmoji
+</details>

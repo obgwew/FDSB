@@ -1,0 +1,42 @@
+<dash>
+name: $onReaction
+desc: Birisi $awaitReactions taraf?ndan beklenen bir emojiyle tepki verdi?inde beti?inizi ?al??t?r?r.
+category: Olay
+
+<block type="text" title="Olay nas?l ?al???r?">
+text: Bir komuta Prefix alan? olarak $onReaction[name] verin; uygulama bunu sizin i?in Olay olarak i?aretler. Beklemeyi ba?latan ki?i, bot mesaj?na $awaitReactions i?inde bu adla ili?kilendirilmi? emojiyle tepki verdi?inde ?al???r.
+text: Bunu yaln?zca komutu ?al??t?ran kullan?c? tetikleyebilir ve tek bir tepki t?m beklemeyi t?ketir, bu y?zden beklenen di?er emojiler ?al??may? durdurur.
+</block>
+
+<block type="list" title="Uygulamada nas?l kullan?l?r">
+item: Komutlar sekmesini a??n
+item: Yeni bir komut ba?latmak i?in + simgesine dokunun
+item: ?sim alan?na bir ad verin
+item: Prefix alan?n? $onReaction[name] olarak ayarlay?n
+item: Uygulama bunu sizin i?in Olay olarak i?aretler
+item: A?a??daki kodu edit?re yap??t?r?n
+item: Kaydet'e dokunun
+</block>
+
+<block type="code" title="S?z dizimi">
+text: #PREFIX:$onReaction[name]
+</block>
+
+<block type="code" title="Kopyalamaya haz?r ?rnek">
+text: #PREFIX:$onReaction[yes]
+text:  sendMessage[You picked yes!]
+</block>
+
+<block type="callout" kind="note">
+text: Ad, $awaitReactions i?inde kulland???n?z biriyle e?le?melidir ve her iki tarafta da b?y?k/k???k harfler ile bo?luklar yok say?l?r. Beklemeler bellekte ya?ar, bu y?zden yeniden ba?latmadan sonra kalmaz.
+</block>
+
+<block type="callout" kind="important">
+text: Betik i?inde $authorID, $authorName ve $mention tepki veren kullan?c?d?r; $channelID ve $guildID tepkinin oldu?u yerdir; $messageID tepki verilen mesajd?r ve $usedEmoji kullan?lan emojidir. $message bo?tur.
+</block>
+</dash>
+
+<details>
+syntax: $onReaction[name]
+param: name|text|Required|E?le?en $awaitReactions ?a?r?s?nda kullan?lan ad
+</details>

@@ -1,0 +1,36 @@
+<dash>
+name: $textCount
+desc: Bir metindeki boşluklar ve semboller dahil tüm karakterleri sayar.
+category: Metin Araçları
+
+<block type="text" title="Komut nasıl çalışır?">
+text: Bir metin verin; karakter cinsinden uzunluğunu geri alırsınız. Boşluklar, noktalama işaretleri ve emojiler dahil tüm karakterler sayılır.
+text: Uzunluk sınırlarını kontrol etmek, girdiyi doğrulamak veya istatistik göstermek için kullanışlıdır.
+</block>
+
+<block type="list" title="Uygulamada nasıl kullanılır">
+item: Commands sekmesini açın
+item: Yeni bir komut başlatmak için + simgesine dokunun
+item: Name alanına bir ad verin
+item: Prefix alanını !len olarak ayarlayın
+item: Aşağıdaki kodu düzenleyiciye yapıştırın
+item: Save düğmesine dokunun
+</block>
+
+<block type="code" title="Sözdizimi">
+text: $textCount[text]
+</block>
+
+<block type="code" title="Kopyalanmaya hazır örnek">
+text: $sendMessage[Uzunluk: $textCount[$message]]
+</block>
+
+<block type="callout" kind="note">
+text: Boş metin 0 döndürür.
+</block>
+</dash>
+
+<details>
+syntax: $textCount[text]
+param: text|text|Required|Uzunluğu sayılacak metin
+</details>

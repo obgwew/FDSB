@@ -1,0 +1,43 @@
+<dash>
+name: $addMessageReactions
+desc: چینل اور میسج ID کے ذریعے ایک پیغام میں ایک یا ایک سے زیادہ ایموجی ری ایکشنز شامل کرتا ہے۔
+category: کمپوننٹس
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: $addMessageReactions اس چینل سے پیغام حاصل کرتا ہے جس کا آپ نام دیتے ہیں اور آپ کے ایموجیز ایک ایک کر کے اس پر لگاتا ہے۔ چونکہ چینل ID اور میسج ID آپ خود دیتے ہیں، یہ ان پیغامات پر بھی ری ایکٹ کر سکتا ہے جو بوٹ نے نہیں بھیجے، بشمول دیگر چینلز کے پیغامات۔
+text: ایموجیز کو دونوں IDs کے بعد سیمی کولن سے الگ کر کے لکھیں۔ ان کے اندر جو کچھ بھی بوٹ حل کر سکتا ہے وہ پہلے بھر دیا جاتا ہے۔
+</block>
+
+<block type="list" title="ایپ میں اسے کیسے استعمال کریں">
+item: کمانڈز کا ٹیب کھولیں
+item: نئی کمانڈ شروع کرنے کے لیے + پر دبائیں
+item: نام کے خانے میں اسے کوئی نام دیں
+item: پریفکس کا خانہ $addMessageReactions پر مقرر کریں
+item: اپنا اسکرپٹ ایڈیٹر میں لکھیں
+item: نیچے دی گئی لائن جہاں ضرورت ہو وہاں چسپاں کریں
+item: محفوظ پر دبائیں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $addMessageReactions[$channelID; $messageID; 👍; ✨]
+</block>
+
+<block type="callout" kind="note">
+text: بوٹ کو ہدف چینل میں View Channel، Read Message History اور Add Reactions کی اجازت درکار ہے۔ یہ ایک ہی کال میں زیادہ سے زیادہ 20 ایموجیز شامل کرتا ہے، ان کے درمیان مختصر وقفے کے ساتھ۔
+</block>
+
+<block type="callout" kind="warning">
+text: دونوں IDs سادہ اعداد ہونے چاہئیں۔ کسٹم ایموجی کسی ایسے سرور سے ہونا چاہیے جس میں بوٹ موجود ہے، ورنہ اسے نظر انداز کر کے رپورٹ کیا جاتا ہے۔
+</block>
+</dash>
+
+<details>
+syntax: $addMessageReactions[channel_id; message_id; emoji1; emoji2; ...]
+param: چینل ID|snowflake|لازمی|وہ چینل جس میں پیغام موجود ہے
+param: پیغام ID|snowflake|لازمی|جس پیغام پر ری ایکٹ کرنا ہے اس کی ID
+param: ایموجی|text|لازمی|ایک یا ایک سے زیادہ ایموجیز، سیمی کولن سے الگ
+</details>

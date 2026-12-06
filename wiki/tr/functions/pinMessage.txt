@@ -1,0 +1,41 @@
+<dash>
+name: $pinMessage
+desc: Kanal ve mesaj kimli?ine g?re bir mesaj? sabitler.
+category: Mesajla?ma
+
+<block type="text" title="Komut nas?l ?al???r?">
+text: $pinMessage, i?aret etti?iniz mesaj? al?r ve kanal?nda sabitler. ?nce kanal kimli?ini, sonra mesaj kimli?ini d?z say? olarak verin.
+</block>
+
+<block type="list" title="Uygulamada nas?l kullan?l?r">
+item: Komutlar sekmesini a??n
+item: Yeni bir komut ba?latmak i?in + simgesine dokunun
+item: ?sim alan?na bir ad verin
+item: Prefix alan?n? $pinMessage olarak ayarlay?n
+item: Kodunuzu edit?re yaz?n
+item: A?a??daki sat?r? ihtiyac?n?z olan yere yap??t?r?n
+item: Kaydet'e dokunun
+</block>
+
+<block type="code" title="S?z dizimi">
+text: $pinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="Kopyalamaya haz?r ?rnek">
+text: $pinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: Botun kanalda Mesajlar? Y?net (veya Mesajlar? Sabitle) iznine ihtiyac? vard?r.
+</block>
+
+<block type="callout" kind="warning">
+text: Bir kanal en fazla 250 sabitlenmi? mesaj tutabilir. Kanal doluyken sabitlemek hata olarak d?ner ve her iki kimlik de d?z say? olmal?d?r.
+</block>
+</dash>
+
+<details>
+syntax: $pinMessage[channel_id; message_id]
+param: channel_id|snowflake|Required|Mesaj?n bulundu?u kanal
+param: message_id|snowflake|Required|Sabitlenecek mesaj?n kimli?i
+</details>

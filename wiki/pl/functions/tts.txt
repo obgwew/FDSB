@@ -1,0 +1,41 @@
+<dash>
+name: $tts
+desc: Sprawia, ?e bot odczytuje Twoj? wiadomo?? na g?os za pomoc? funkcji text-to-speech Discorda.
+category: Wiadomo?ci
+
+<block type="text" title="Jak dzia?a ta komenda?">
+text: To, co umie?cisz w nawiasach, zostanie wys?ane na bie??cy kana? jako wiadomo?? text-to-speech, a Discord odczyta j? na g?os wszystkim na kanale, kt?rzy nie wyciszyli tego rodzaju wiadomo?ci.
+text: Tekst jest u?ywany dok?adnie tak, jak zosta? napisany, wi?c najlepiej sprawdzi si? zwyk?e zdanie. Trzymaj go kr?tko i czytelnie, poniewa? g?os niezr?cznie przerywa przy linkach i d?ugich ci?gach symboli.
+</block>
+
+<block type="list" title="Jak u?ywa? tego w aplikacji">
+item: Otw?rz kart? Komendy
+item: Stuknij +, aby rozpocz?? now? komend?
+item: Nadaj jej nazw? w polu Nazwa
+item: Ustaw pole Prefiks na !say
+item: Wpisz sw?j skrypt w edytorze
+item: Wklej poni?sz? lini? do edytora
+item: Stuknij Zapisz
+</block>
+
+<block type="code" title="Sk?adnia">
+text: $tts[text]
+</block>
+
+<block type="code" title="Przyk?ad gotowy do skopiowania">
+text: $tts[Attention everyone, the event starts in five minutes!]
+</block>
+
+<block type="callout" kind="note">
+text: Tekst mo?e mie? maksymalnie 2000 znak?w. W trybie $syncMode wypowiadana wiadomo?? jest wysy?ana osobno, a nie ??czona ze zbieran? wiadomo?ci?, poniewa? Discord traktuje TTS jako osobn? wiadomo??.
+</block>
+
+<block type="callout" kind="warning">
+text: Bot potrzebuje uprawnienia Wysy?anie wiadomo?ci TTS na kanale, a u?ytkownicy mog? wy??czy? TTS po swojej stronie, wi?c nigdy nie polegaj na tym przy wa?nych og?oszeniach. U?ywaj tego oszcz?dnie, bo m?wienie ponad innymi szybko staje si? irytuj?ce.
+</block>
+</dash>
+
+<details>
+syntax: $tts[text]
+param: text|text|Required|To, co bot powinien powiedzie?, maksymalnie 2000 znak?w
+</details>

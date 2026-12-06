@@ -1,0 +1,36 @@
+<dash>
+name: $usedEmoji
+desc: ایموجی‌ای را می‌دهد که رویداد در حال اجرای $onReaction را فعال کرده است.
+category: متغیرها
+
+<block type="text" title="این دستور چگونه کار می‌کند؟">
+text: وقتی رویداد $onReaction فعال می‌شود، $usedEmoji ایموجی‌ای را که عضو با آن واکنش داده است نگه می‌دارد، به‌صورت متنی که می‌توانید با آن مقایسه کنید یا بفرستید. بیرون از چنین رویدادی مقدار خالی است.
+</block>
+
+<block type="list" title="نحوه استفاده در برنامه">
+item: تب دستورها را باز کنید
+item: برای شروع یک دستور جدید روی + بزنید
+item: در فیلد نام یک نام به آن بدهید
+item: فیلد پیشوند را روی $onReaction تنظیم کنید
+item: اسکریپت خود را در ویرایشگر بنویسید
+item: از خط زیر داخل رویداد استفاده کنید
+item: روی ذخیره بزنید
+</block>
+
+<block type="code" title="سینتکس">
+text: $usedEmoji
+text: $usedEmoji[]
+</block>
+
+<block type="code" title="مثال آماده کپی">
+text: $sendMessage[You reacted with $usedEmoji]
+</block>
+
+<block type="callout" kind="note">
+text: فقط داخل یک رویداد $onReaction معنا دارد، جایی که ایموجی از یک واکنش واقعی آمده است. در یک دستور عادی هیچ چیز برنمی‌گرداند.
+</block>
+</dash>
+
+<details>
+syntax: $usedEmoji
+</details>

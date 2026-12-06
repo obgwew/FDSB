@@ -1,0 +1,45 @@
+<dash>
+name: $awaitedCommand
+desc: جب $awaitInput جواب مانگ چکا ہو تو کسی کے جواب دینے پر آپ کی اسکرپٹ چلتی ہے۔
+category: ایونٹ
+
+<block type="text" title="یہ ایونٹ کیسے کام کرتا ہے؟">
+text: یہ ایونٹ $awaitInput کے ساتھ جوڑی میں کام کرتا ہے۔ Prefix فیلڈ کو $awaitedCommand[name] پر سیٹ کریں، وہی نام استعمال کریں جو $awaitInput میں دیا تھا، اور نیچے کی لائنیں اسی لمحے چلیں گی جب منتظر جواب آ جائے۔
+text: بریکٹس کے اندر سیمی کالن کے بعد ایک اختیاری فلٹر شامل کریں تاکہ طے ہو سکے کون سے جواب قبول ہوں۔ `<numeric>` پورے اور اعشاری نمبرز قبول کرتا ہے، جبکہ `<yes/no>` صرف وہی الفاظ قبول کرتا ہے جو آپ سلیش سے الگ کر کے دیں (بڑے/چھوٹے حروف کا فرق نہیں)۔ فلٹر نہ ہو تو کوئی بھی جواب اسکرپٹ چلا دے گا۔
+</block>
+
+<block type="list" title="ایپ میں کیسے استعمال کریں">
+item: Commands ٹیب کھولیں
+item: نئی کمانڈ بنانے کے لیے + پر ٹیپ کریں
+item: Name فیلڈ میں نام دیں
+item: Prefix فیلڈ کو $awaitedCommand[age] پر سیٹ کریں
+item: ایپ اسے خود Event کے طور پر نشان زد کر دے گی
+item: نیچے دیا گیا کوڈ ایڈیٹر میں پیسٹ کریں
+item: Save پر ٹیپ کریں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: #PREFIX:$awaitedCommand[name]
+text: #PREFIX:$awaitedCommand[name;<numeric>]
+text: #PREFIX:$awaitedCommand[name;<yes/no>]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: #PREFIX:$awaitedCommand[age;<numeric>]
+text: $sendMessage[سمجھ گیا، آپ کی عمر $message سال ہے۔]
+</block>
+
+<block type="callout" kind="note">
+text: جواب خود وہی میسج ہوتا ہے جس پر اسکرپٹ چلتی ہے، اس لیے $message میں وہی متن ہوتا ہے جو ممبر نے لکھا۔ ایک ہی نام کا انتظار کرنے والی کئی اسکرپٹس چل سکتی ہیں (پرانی فائل پہلے)، بشرطیکہ ہر ایک وہ جواب قبول کرے۔
+</block>
+
+<block type="callout" kind="important">
+text: نام وہی ہونا چاہیے جو $awaitInput کو دیا گیا تھا، اور اس چینل میں انتظار فعال ہونا چاہیے۔ اگر کوئی انتظار چل نہیں رہا تو کوئی میسج اس اسکرپٹ کو نہیں جگائے گا۔ Prefix پہلی لائن میں رکھیں، ورنہ ایپ فائل کو Event نہیں سمجھے گی۔
+</block>
+</dash>
+
+<details>
+syntax: $awaitedCommand[waitName; (filter)]
+param: waitName|text|Required|انتظار کا نام جو ملتے جلتے $awaitInput میں استعمال ہوا
+param: filter|text|Optional|اینگل بریکٹس میں دیں: نمبرز کے لیے numeric، یا yes/no/true/false جیسی فہرست
+</details>

@@ -1,0 +1,36 @@
+<dash>
+name: $findUser
+desc: یوزر ID یا مینشن کو ایسے ممبر ID میں بدلتا ہے جسے دوبارہ استعمال کیا جا سکے؛ نہ ملے تو مصنف واپس کرتا ہے۔
+category: یوٹیلیٹیز
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: کوئی یوزر ID یا مینشن دیں؛ بوٹ چیک کرے گا کہ یہ ممبر موجودہ سرور میں موجود ہے یا نہیں اور اس کی ID واپس کرے گا۔ اگر خالی ویلیو دیں یا ممبر نہ ملے تو کمانڈ چلانے والے کی ID واپس ہوگی۔
+text: یہ اس وقت مفید ہے جب کمانڈ کو مینشن اور خام ID دونوں کے ساتھ کام کرنا ہو اور ایک محفوظ ڈیفالٹ ویلیو بھی چاہیے ہو۔
+</block>
+
+<block type="list" title="ایپ میں کیسے استعمال کریں">
+item: Commands ٹیب کھولیں
+item: نئی کمانڈ بنانے کے لیے + پر ٹیپ کریں
+item: Name فیلڈ میں نام دیں
+item: Prefix فیلڈ کو !find پر سیٹ کریں
+item: نیچے دیا گیا کوڈ ایڈیٹر میں پیسٹ کریں
+item: Save پر ٹیپ کریں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $findUser[(user)]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $sendMessage[یوزر ID: $findUser[$message]]
+</block>
+
+<block type="callout" kind="note">
+text: مینشن (<@id>)، خام ID، اور وہ نام/نک نیم قبول ہیں جنہیں بوٹ سرور میں حل کر سکے۔ اگر کوئی میچ نہ ملے تو مصنف کی ID واپس آتی ہے۔
+</block>
+</dash>
+
+<details>
+syntax: $findUser[(user)]
+param: user|text|Optional|تلاش کے لیے مینشن، ID یا یوزر نیم؛ خالی ہو تو مصنف
+</details>

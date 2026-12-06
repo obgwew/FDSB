@@ -1,0 +1,41 @@
+<dash>
+name: $unpinMessage
+desc: Снимает закрепление с сообщения по ID канала и сообщения.
+category: Сообщения
+
+<block type="text" title="Как работает команда?">
+text: $unpinMessage получает указанное вами сообщение и снимает с него закрепление в соответствующем канале. Сначала передайте ID канала, затем ID сообщения — оба обычными числами.
+</block>
+
+<block type="list" title="Как использовать в приложении">
+item: Откройте вкладку «Команды»
+item: Нажмите +, чтобы начать новую команду
+item: Введите имя в поле «Имя»
+item: Заполните поле «Префикс»: $unpinMessage
+item: Напишите свой скрипт в редакторе
+item: Вставьте приведённую ниже строку в нужное место
+item: Нажмите «Сохранить»
+</block>
+
+<block type="code" title="Синтаксис">
+text: $unpinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="Готовый пример для копирования">
+text: $unpinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: Боту нужно разрешение «Manage Messages» в канале.
+</block>
+
+<block type="callout" kind="warning">
+text: Оба ID должны быть обычными числами, а сообщение без закрепления возвращает ошибку.
+</block>
+</dash>
+
+<details>
+syntax: $unpinMessage[channel_id; message_id]
+param: channel_id|snowflake|Required|Канал, в котором находится сообщение
+param: message_id|snowflake|Required|ID сообщения, с которого нужно снять закрепление
+</details>

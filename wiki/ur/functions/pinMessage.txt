@@ -1,0 +1,41 @@
+<dash>
+name: $pinMessage
+desc: چینل اور میسج ID کے ذریعے ایک پیغام پن کرتا ہے۔
+category: پیغامات
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: $pinMessage اس پیغام کو حاصل کرتا ہے جس کی طرف اشارہ کرتے ہیں اور اسے اس کے چینل میں پن کرتا ہے۔ پہلے چینل ID اور پھر میسج ID دیں، دونوں سادہ اعداد کی صورت میں۔
+</block>
+
+<block type="list" title="ایپ میں اسے کیسے استعمال کریں">
+item: کمانڈز کا ٹیب کھولیں
+item: نئی کمانڈ شروع کرنے کے لیے + پر دبائیں
+item: نام کے خانے میں اسے کوئی نام دیں
+item: پریفکس کا خانہ $pinMessage پر مقرر کریں
+item: اپنا اسکرپٹ ایڈیٹر میں لکھیں
+item: نیچے دی گئی لائن جہاں ضرورت ہو وہاں چسپاں کریں
+item: محفوظ پر دبائیں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $pinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: $pinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: بوٹ کو چینل میں Manage Messages (یا Pin Messages) کی ضرورت ہے۔
+</block>
+
+<block type="callout" kind="warning">
+text: ایک چینل زیادہ سے زیادہ 250 پن شدہ پیغامات رکھ سکتا ہے۔ بھرے ہونے پر پن کرنا غلطی کے طور پر واپس آتا ہے، اور دونوں IDs سادہ اعداد ہونے چاہئیں۔
+</block>
+</dash>
+
+<details>
+syntax: $pinMessage[channel_id; message_id]
+param: چینل ID|snowflake|لازمی|وہ چینل جس میں پیغام موجود ہے
+param: پیغام ID|snowflake|لازمی|جس پیغام کو پن کرنا ہے اس کی ID
+</details>

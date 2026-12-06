@@ -1,0 +1,43 @@
+<dash>
+name: $randomCategoryID
+desc: Wybiera losow? kategori? z serwera i zwraca jej ID.
+category: Losowo??
+
+<block type="text" title="Jak dzia?a ta komenda?">
+text: $randomCategoryID losowo wybiera jedn? z kategorii serwera i zwraca jej ID jako zwyk?e cyfry. U?yta samodzielnie wysy?a t? liczb?; w linii warto?? jest wstawiana wsz?dzie tam, gdzie j? wpisano.
+text: Pozostaw nawiasy puste, aby u?y? bie??cego serwera, albo podaj ID serwera, aby wylosowa? z innego serwera, na kt?rym jest bot.
+</block>
+
+<block type="list" title="Jak u?y? tego w aplikacji">
+item: Otw?rz kart? Komendy
+item: Stuknij +, aby utworzy? now? komend?
+item: Nadaj jej nazw? w polu Nazwa
+item: Ustaw pole Prefiks na $randomCategoryID
+item: Napisz sw?j skrypt w edytorze
+item: Wklej poni?sz? lini? tam, gdzie jej potrzebujesz
+item: Stuknij Zapisz
+</block>
+
+<block type="code" title="Sk?adnia">
+text: $randomCategoryID
+text: $randomCategoryID[(guild_id)]
+</block>
+
+<block type="code" title="Przyk?ad gotowy do skopiowania">
+text: Random category: $randomCategoryID
+text: $randomCategoryID[$guildID]
+</block>
+
+<block type="callout" kind="note">
+text: Bez ID u?ywa bie??cego serwera. W prywatnym czacie nie ma serwera, wi?c musisz poda? ID.
+</block>
+
+<block type="callout" kind="warning">
+text: Serwer musi mie? co najmniej jedn? kategori?, a podane ID musi nale?e? do serwera, na kt?rym jest bot.
+</block>
+</dash>
+
+<details>
+syntax: $randomCategoryID[(guild_id)]
+param: guild_id|snowflake|Optional|Serwer, z kt?rego ma nast?pi? losowanie. Pozostaw puste dla bie??cego serwera
+</details>

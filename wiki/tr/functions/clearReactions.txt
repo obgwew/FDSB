@@ -1,0 +1,43 @@
+<dash>
+name: $clearReactions
+desc: Bir mesajdan tek bir emoji tepkisini veya t?m tepkileri kald?r?r.
+category: Bile?enler
+
+<block type="text" title="Komut nas?l ?al???r?">
+text: $clearReactions, bir mesaj? kanal ve mesaj kimli?ine g?re al?r ve ?zerindeki tepkileri kald?r?r. Yaln?zca o emojiyi kald?rmak i?in tek bir emoji ge?in ya da t?m tepkileri bir kerede silmek i?in !all kelimesini ge?in.
+</block>
+
+<block type="list" title="Uygulamada nas?l kullan?l?r">
+item: Komutlar sekmesini a??n
+item: Yeni bir komut ba?latmak i?in + simgesine dokunun
+item: ?sim alan?na bir ad verin
+item: Prefix alan?n? $clearReactions olarak ayarlay?n
+item: Kodunuzu edit?re yaz?n
+item: A?a??daki sat?r? ihtiyac?n?z olan yere yap??t?r?n
+item: Kaydet'e dokunun
+</block>
+
+<block type="code" title="S?z dizimi">
+text: $clearReactions[channel_id; message_id; emoji/!all]
+</block>
+
+<block type="code" title="Kopyalamaya haz?r ?rnek">
+text: $clearReactions[$channelID; $messageID; ??]
+text: $clearReactions[$channelID; $messageID; !all]
+</block>
+
+<block type="callout" kind="note">
+text: T?m tepkileri silmek i?in !all kullan?n veya yaln?zca o emojiyi kald?rmak i?in tek bir emoji kullan?n. Botun Kanal? G?r?nt?le, Mesaj Ge?mi?ini Oku ve Mesajlar? Y?net izinlerine ihtiyac? vard?r.
+</block>
+
+<block type="callout" kind="warning">
+text: Her iki kimlik de d?z say? olmal?d?r. Mesajda olmayan bir tepkiyi kald?rmak hata olarak d?ner.
+</block>
+</dash>
+
+<details>
+syntax: $clearReactions[channel_id; message_id; emoji/!all]
+param: channel_id|snowflake|Required|Mesaj?n bulundu?u kanal
+param: message_id|snowflake|Required|Temizlenecek mesaj?n kimli?i
+param: emoji|text|Required|Kald?r?lacak emoji ya da her ?eyi temizlemek i?in !all
+</details>

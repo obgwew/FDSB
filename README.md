@@ -1,7 +1,7 @@
 ![FDSB](./main_app/icons/FDSB.png)
 
 <p>
-  <img src="https://img.shields.io/badge/Version-2.5.1-blue?style=for-the-badge" alt="Version" />
+  <img src="https://img.shields.io/badge/Version-2.5.2-blue?style=for-the-badge" alt="Version" />
   <img src="https://img.shields.io/badge/Source-AGPL--3.0-blue?style=for-the-badge" alt="License" />
   <img src="https://img.shields.io/badge/Status-Alpha-orange?style=for-the-badge" alt="Status" />
   <img src="https://img.shields.io/badge/Languages-12-brightgreen?style=for-the-badge" alt="Languages" />
@@ -116,13 +116,14 @@ FDSB is a cross-platform application for creating and running Discord bots local
 - Began development of FDScript Gen 2.5
 - Fixed Android and notification errors, with stability on Android 13 and earlier
 
-### 2.5.x — CodeEditor and Discord Status
-- Added CodeEditor for FDScript
-- Added Time/Blacklist commands and Discord Status UI
+### 2.5.x — CodeEditor, Multi-Bot and Discord Status
+- Added CodeEditor for FDScript, with improved fluidity
+- Added Time/Blacklist/more random commands and Discord Status UI
 - Added Indonesian and Spanish
-- Fixed several UI issues and commands and andriod UI
-- Added Backup Storage System On Andriod
-- Added The Ability To Create Folders
+- Added bot switching, a new bot creation mechanism, folder creation, and Developer Mode for testers
+- Added Backup Storage System on Android and Windows (data recovery after app deletion works only on Windows for now)
+- Fixed UI issues, routine commands, Android UI, and bot data import/export
+- Known issue: occasional unexplained crashes
 
 ---
 

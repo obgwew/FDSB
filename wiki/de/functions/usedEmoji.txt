@@ -1,0 +1,36 @@
+<dash>
+name: $usedEmoji
+desc: Gibt das Emoji zur?ck, das das laufende $onReaction-Ereignis ausgel?st hat.
+category: Variablen
+
+<block type="text" title="Wie funktioniert der Befehl?">
+text: Wenn ein $onReaction-Ereignis ausgel?st wird, enth?lt $usedEmoji das Emoji, mit dem das Mitglied reagiert hat, als Text, den du vergleichen oder senden kannst. Au?erhalb eines solchen Ereignisses ist der Wert leer.
+</block>
+
+<block type="list" title="So verwendest du es in der App">
+item: ?ffne den Tab Befehle
+item: Tippe auf +, um einen neuen Befehl zu erstellen
+item: Gib im Feld Name einen Namen ein
+item: Setze das Feld Pr?fix auf $onReaction
+item: Schreibe dein Skript im Editor
+item: Verwende die Zeile unten innerhalb des Ereignisses
+item: Tippe auf Speichern
+</block>
+
+<block type="code" title="Syntax">
+text: $usedEmoji
+text: $usedEmoji[]
+</block>
+
+<block type="code" title="Kopierfertiges Beispiel">
+text: $sendMessage[You reacted with $usedEmoji]
+</block>
+
+<block type="callout" kind="note">
+text: Er ist nur innerhalb eines $onReaction-Ereignisses sinnvoll, wo das Emoji von einer echten Reaktion stammt. In einem normalen Befehl gibt er nichts zur?ck.
+</block>
+</dash>
+
+<details>
+syntax: $usedEmoji
+</details>

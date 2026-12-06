@@ -1,0 +1,43 @@
+<dash>
+name: $randomCategoryID
+desc: Picks a random category from a server and returns its ID.
+category: Randomness
+
+<block type="text" title="How does the command work?">
+text: $randomCategoryID picks one of the server's categories at random and hands back its ID as plain digits. On its own it posts the number; inside a line it is filled in wherever you typed it.
+text: Leave the brackets off to use the current server, or pass a server ID to draw from another server the bot is in.
+</block>
+
+<block type="list" title="How to use it in the app">
+item: Open the Commands tab
+item: Tap + to start a new command
+item: Give it a name in the Name field
+item: Set the Prefix field to $randomCategoryID
+item: Write your script in the editor
+item: Paste the line below wherever you need it
+item: Tap Save
+</block>
+
+<block type="code" title="Syntax">
+text: $randomCategoryID
+text: $randomCategoryID[(guild_id)]
+</block>
+
+<block type="code" title="Ready-to-copy Example">
+text: Random category: $randomCategoryID
+text: $randomCategoryID[$guildID]
+</block>
+
+<block type="callout" kind="note">
+text: Without an ID it uses the current server. In a private chat there is no server, so you have to pass one.
+</block>
+
+<block type="callout" kind="warning">
+text: The server must have at least one category, and a given ID must belong to a server the bot is in.
+</block>
+</dash>
+
+<details>
+syntax: $randomCategoryID[(guild_id)]
+param: guild_id|snowflake|Optional|The server to draw from. Leave empty for the current server
+</details>

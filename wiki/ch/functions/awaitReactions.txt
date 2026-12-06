@@ -1,0 +1,44 @@
+<dash>
+name: $awaitReactions
+desc: 等待运行命令的人用你指定的表情符号作出反应，然后运行匹配的事件。
+category: 流程控制
+
+<block type="text" title="命令如何工作？">
+text: $awaitReactions 会监视机器人发送的最后一条消息，并监听运行命令的用户对该消息作出的反应。你列出的每个表情符号都会关联一个名称，当使用该表情符号时，首行为 `$onReaction[name]` 的脚本就会运行。
+text: 将一个名称和一个表情符号成对传入。只有运行命令的人能触发等待，并且一旦使用了某个表情符号，整个等待就会结束，因此其他表情符号将不再生效。
+</block>
+
+<block type="list" title="如何在应用中使用">
+item: 打开命令选项卡
+item: 点按 + 创建新命令
+item: 在名称字段中为其命名
+item: 将前缀字段设为 $awaitReactions
+item: 在编辑器中编写你的脚本
+item: 将下方行粘贴到你需要的任何位置
+item: 创建匹配的 $onReaction 事件
+item: 点按保存
+</block>
+
+<block type="code" title="语法">
+text: $awaitReactions[name1; emoji1; name2; emoji2; ...]
+</block>
+
+<block type="code" title="可复制示例">
+text: $sendMessage[Yes ✅ or No ❌?]
+text: $awaitReactions[yes; ✅; no; ❌]
+</block>
+
+<block type="callout" kind="note">
+text: 机器人必须在此次运行中已经发送过一条消息，因为被监视的正是那条消息。等待保存在内存中，因此机器人重启后会丢失。
+</block>
+
+<block type="callout" kind="warning">
+text: 每个表情符号都必须有效，并且在列表中只能使用一次。名称是 $onReaction 事件匹配的依据，大小写会被忽略。
+</block>
+</dash>
+
+<details>
+syntax: $awaitReactions[name1; emoji1; name2; emoji2; ...]
+param: name|text|Required|匹配的 $onReaction 事件所监听的名称
+param: emoji|text|Required|触发该名称的表情符号
+</details>

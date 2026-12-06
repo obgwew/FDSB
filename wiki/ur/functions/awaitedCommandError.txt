@@ -1,0 +1,43 @@
+<dash>
+name: $awaitedCommandError
+desc: جب $awaitInput کے بعد آنے والا جواب آپ کے فلٹر سے نہ ملے تو یہ چلتا ہے۔
+category: ایونٹ
+
+<block type="text" title="یہ ایونٹ کیسے کام کرتا ہے؟">
+text: یہ $awaitedCommand کا ساتھی ایونٹ ہے۔ Prefix کو $awaitedCommandError[name] پر سیٹ کریں (وہی انتظار والا نام)، اور یہ صرف تب چلے گا جب جواب آئے، اس نام کی $awaitedCommand اسکرپٹ موجود ہو، مگر جواب اس کے فلٹر پر پورا نہ اترے۔
+text: عام مثال ہاں/نہیں والا سوال ہے: عام awaited اسکرپٹ درست الفاظ سنبھالتی ہے، جبکہ یہ والا نرمی سے بتاتا ہے کہ جواب سمجھ نہیں آیا۔ مسترد شدہ متن بھی وہی میسج ہے جس پر اسکرپٹ چلتی ہے، اس لیے $message میں اب بھی وہی لکھا ہوا متن ہوتا ہے۔
+</block>
+
+<block type="list" title="ایپ میں کیسے استعمال کریں">
+item: Commands ٹیب کھولیں
+item: نئی کمانڈ بنانے کے لیے + پر ٹیپ کریں
+item: Name فیلڈ میں نام دیں
+item: Prefix فیلڈ کو $awaitedCommandError[confirm] پر سیٹ کریں
+item: ایپ اسے خود Event کے طور پر نشان زد کر دے گی
+item: نیچے دیا گیا کوڈ ایڈیٹر میں پیسٹ کریں
+item: Save پر ٹیپ کریں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: #PREFIX:$awaitedCommandError[name]
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: #PREFIX:$awaitedCommandError[confirm]
+text: $sendMessage[براہ کرم yes یا no میں جواب دیں۔]
+text: $awaitInput[confirm]
+</block>
+
+<block type="callout" kind="note">
+text: ایرر اسکرپٹ کا اپنا کوئی فلٹر نہیں ہوتا؛ ملتے جلتے $awaitedCommand کے فلٹر میں فیل ہونے والا کوئی بھی جواب اسے چلا دیتا ہے۔ اگر اس نام کی کوئی $awaitedCommand اسکرپٹ موجود ہی نہ ہو تو یہاں بھی کچھ نہیں ہوگا، اس لیے ہمیشہ عام اسکرپٹ بھی بنائیں۔
+</block>
+
+<block type="callout" kind="warning">
+text: جواب آنے پر انتظار ختم ہو جاتا ہے، چاہے جواب غلط ہی کیوں نہ ہو۔ دوبارہ پوچھنے کے لیے اسی نام کے ساتھ $awaitInput دوبارہ چلائیں، جیسا کہ مثال میں ہے۔
+</block>
+</dash>
+
+<details>
+syntax: $awaitedCommandError[waitName]
+param: waitName|text|Required|انتظار کا نام جو $awaitInput اور $awaitedCommand میں استعمال ہوا
+</details>

@@ -1,0 +1,36 @@
+<dash>
+name: $randomUser
+desc: 随机选择服务器中的一名成员并返回其名称。
+category: 随机
+
+<block type="text" title="命令如何工作？">
+text: $randomUser 会随机选择当前服务器中的一名成员，并以纯文本形式返回其名称，不会发出通知。单独使用时它会发布该名称；在行内使用时它会填入你输入的位置。
+text: 如果需要成员的 ID，请使用 $randomUserID；如果需要可用的提及，请使用 $randomMention。
+</block>
+
+<block type="list" title="如何在应用中使用">
+item: 打开命令选项卡
+item: 点按 + 创建新命令
+item: 在名称字段中为其命名
+item: 将前缀字段设为 $randomUser
+item: 在编辑器中编写你的脚本
+item: 将下方行粘贴到你需要的任何位置
+item: 点按保存
+</block>
+
+<block type="code" title="语法">
+text: $randomUser
+</block>
+
+<block type="code" title="可复制示例">
+text: The lucky member is $randomUser!
+</block>
+
+<block type="callout" kind="note">
+text: 它仅在服务器内有效。成员列表必须已缓存，因此应启用 Server Members 意图。
+</block>
+</dash>
+
+<details>
+syntax: $randomUser
+</details>

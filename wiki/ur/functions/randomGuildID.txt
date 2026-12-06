@@ -1,0 +1,35 @@
+<dash>
+name: $randomGuildID
+desc: کوئی تصادفی سرور جس میں بوٹ موجود ہے چنتا ہے اور اس کی ID واپس کرتا ہے۔
+category: تصادفی
+
+<block type="text" title="یہ کمانڈ کیسے کام کرتی ہے؟">
+text: $randomGuildID ان سرورز میں سے ایک چنتا ہے جن کا بوٹ ممبر ہے اور اس کی ID سادہ ہندسوں کی صورت میں واپس کرتا ہے۔ اکیلا استعمال ہو تو وہی عدد چھاپتا ہے؛ کسی سطر کے اندر، جہاں آپ نے اسے لکھا ہو وہاں بھر دیا جاتا ہے۔
+</block>
+
+<block type="list" title="ایپ میں اسے کیسے استعمال کریں">
+item: کمانڈز کا ٹیب کھولیں
+item: نئی کمانڈ شروع کرنے کے لیے + پر دبائیں
+item: نام کے خانے میں اسے کوئی نام دیں
+item: پریفکس کا خانہ $randomGuildID پر مقرر کریں
+item: اپنا اسکرپٹ ایڈیٹر میں لکھیں
+item: نیچے دی گئی لائن جہاں ضرورت ہو وہاں چسپاں کریں
+item: محفوظ پر دبائیں
+</block>
+
+<block type="code" title="سینٹیکس">
+text: $randomGuildID
+</block>
+
+<block type="code" title="کاپی کرنے کے لیے تیار مثال">
+text: Random server: $randomGuildID
+</block>
+
+<block type="callout" kind="note">
+text: یہ ہر سیاق و سباق میں کام کرتا ہے، کیونکہ بوٹ کی اپنی سرور فہرست استعمال ہوتی ہے۔ اگر بوٹ کسی بھی سرور میں نہ ہو تو یہ یہی بتا دیتا ہے۔
+</block>
+</dash>
+
+<details>
+syntax: $randomGuildID
+</details>

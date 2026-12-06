@@ -1,0 +1,36 @@
+<dash>
+name: $randomUser
+desc: Memilih anggota server secara acak dan mengembalikan namanya.
+category: Acak
+
+<block type="text" title="Bagaimana cara kerja perintah?">
+text: $randomUser memilih satu anggota server saat ini secara acak dan mengembalikan namanya sebagai teks biasa, tanpa ping. Jika berdiri sendiri ia mengirim nama itu; di dalam sebuah baris nilainya diisi di mana pun Anda mengetiknya.
+text: Untuk mendapatkan ID anggota sebagai gantinya, gunakan $randomUserID; untuk sebutan yang berfungsi, gunakan $randomMention.
+</block>
+
+<block type="list" title="Cara menggunakannya di aplikasi">
+item: Buka tab Perintah
+item: Ketuk + untuk membuat perintah baru
+item: Beri nama di kolom Nama
+item: Atur kolom Awalan ke $randomUser
+item: Tulis skrip Anda di editor
+item: Tempel baris di bawah di mana pun Anda perlu
+item: Ketuk Simpan
+</block>
+
+<block type="code" title="Sintaks">
+text: $randomUser
+</block>
+
+<block type="code" title="Contoh siap salin">
+text: The lucky member is $randomUser!
+</block>
+
+<block type="callout" kind="note">
+text: Hanya berfungsi di dalam server. Daftar anggota harus ada di cache, jadi intent Server Members sebaiknya diaktifkan.
+</block>
+</dash>
+
+<details>
+syntax: $randomUser
+</details>

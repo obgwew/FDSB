@@ -1,0 +1,44 @@
+<dash>
+name: $awaitReactions
+desc: Espera a que la persona que ejecut? el comando reaccione con uno de tus emojis y luego ejecuta un evento coincidente.
+category: Control de flujo
+
+<block type="text" title="?C?mo funciona el comando?">
+text: $awaitReactions vigila el ?ltimo mensaje que envi? el bot y escucha a que el usuario que ejecut? el comando reaccione a ?l. Cada emoji que enumeras se vincula a un nombre, y cuando se usa ese emoji se ejecuta el script cuya primera l?nea es `$onReaction[name]`.
+text: Pasa un nombre y un emoji como un par. Solo la persona que ejecut? el comando puede activar la espera y, una vez que se usa un emoji, toda la espera termina, as? que los dem?s emojis dejan de funcionar.
+</block>
+
+<block type="list" title="C?mo usarlo en la aplicaci?n">
+item: Abre la pesta?a de comandos
+item: Toca + para crear un comando nuevo
+item: Ponle un nombre en el campo Nombre
+item: Establece el prefijo $awaitReactions en el campo Prefijo
+item: Escribe tu script en el editor
+item: Pega la l?nea de abajo donde la necesites
+item: Crea el evento $onReaction correspondiente
+item: Toca Guardar
+</block>
+
+<block type="code" title="Sintaxis">
+text: $awaitReactions[name1; emoji1; name2; emoji2; ...]
+</block>
+
+<block type="code" title="Ejemplo listo para copiar">
+text: $sendMessage[Yes ✅ or No ❌?]
+text: $awaitReactions[yes; ✅; no; ❌]
+</block>
+
+<block type="callout" kind="note">
+text: El bot ya debe haber enviado un mensaje en esta ejecuci?n, porque ese es el mensaje que se vigila. Las esperas se guardan en memoria, as? que se pierden cuando el bot se reinicia.
+</block>
+
+<block type="callout" kind="warning">
+text: Cada emoji debe ser v?lido y usarse solo una vez en la lista. El nombre es lo que coincide con el evento $onReaction y se ignoran las may?sculas.
+</block>
+</dash>
+
+<details>
+syntax: $awaitReactions[name1; emoji1; name2; emoji2; ...]
+param: name|text|Obligatorio|El nombre que escucha el evento $onReaction correspondiente
+param: emoji|text|Obligatorio|El emoji que activa este nombre
+</details>

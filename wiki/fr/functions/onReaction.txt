@@ -1,0 +1,42 @@
+<dash>
+name: $onReaction
+desc: Ex?cute votre script lorsque quelqu'un r?agit avec un emoji attendu par $awaitReactions.
+category: ?v?nement
+
+<block type="text" title="Comment fonctionne l'?v?nement ?">
+text: Donnez ? une commande le champ Pr?fixe $onReaction[name] et l'application la marque automatiquement comme ?v?nement. Il s'ex?cute lorsque la personne qui a lanc? l'attente r?agit au message du bot avec l'emoji li? ? ce nom dans $awaitReactions.
+text: Seul l'utilisateur qui a ex?cut? la commande peut le d?clencher, et une r?action consomme toute l'attente, donc les autres emojis attendus cessent de fonctionner.
+</block>
+
+<block type="list" title="Comment l'utiliser dans l'application">
+item: Ouvrez l'onglet Commandes
+item: Appuyez sur + pour cr?er une nouvelle commande
+item: Donnez-lui un nom dans le champ Nom
+item: D?finissez le champ Pr?fixe sur $onReaction[name]
+item: L'application la marque comme ?v?nement pour vous
+item: Collez le code ci-dessous dans l'?diteur
+item: Appuyez sur Enregistrer
+</block>
+
+<block type="code" title="Syntaxe">
+text: #PREFIX:$onReaction[name]
+</block>
+
+<block type="code" title="Exemple pr?t ? copier">
+text: #PREFIX:$onReaction[yes]
+text:  sendMessage[You picked yes!]
+</block>
+
+<block type="callout" kind="note">
+text: Le nom doit correspondre ? celui que vous avez utilis? dans $awaitReactions, et les majuscules ainsi que les espaces sont ignor?s des deux c?t?s. Les attentes vivent en m?moire, elles ne survivent donc pas ? un red?marrage.
+</block>
+
+<block type="callout" kind="important">
+text: ? l'int?rieur du script, $authorID, $authorName et $mention sont l'utilisateur qui a r?agi, $channelID et $guildID indiquent o? la r?action a eu lieu, $messageID est le message ayant re?u la r?action et $usedEmoji est l'emoji utilis?. $message est vide.
+</block>
+</dash>
+
+<details>
+syntax: $onReaction[name]
+param: name|text|Requis|Le nom utilis? dans l'appel $awaitReactions correspondant
+</details>

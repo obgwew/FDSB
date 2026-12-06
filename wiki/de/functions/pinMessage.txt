@@ -1,0 +1,41 @@
+<dash>
+name: $pinMessage
+desc: Heftet eine Nachricht anhand ihrer Kanal- und Nachrichten-ID an.
+category: Nachrichten
+
+<block type="text" title="Wie funktioniert der Befehl?">
+text: $pinMessage ruft die angegebene Nachricht ab und heftet sie in ihrem Kanal an. ?bergib zuerst die Kanal-ID und dann die Nachrichten-ID, beide als reine Zahlen.
+</block>
+
+<block type="list" title="So verwendest du es in der App">
+item: ?ffne den Tab Befehle
+item: Tippe auf +, um einen neuen Befehl zu erstellen
+item: Gib im Feld Name einen Namen ein
+item: Setze das Feld Pr?fix auf $pinMessage
+item: Schreibe dein Skript im Editor
+item: F?ge die Zeile unten dort ein, wo du sie brauchst
+item: Tippe auf Speichern
+</block>
+
+<block type="code" title="Syntax">
+text: $pinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="Kopierfertiges Beispiel">
+text: $pinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: Der Bot ben?tigt im Kanal die Berechtigung Nachrichten verwalten (oder Nachrichten anheften).
+</block>
+
+<block type="callout" kind="warning">
+text: Ein Kanal kann h?chstens 250 angeheftete Nachrichten enthalten. Das Anheften bei vollem Kanal f?hrt zu einem Fehler, und beide IDs m?ssen reine Zahlen sein.
+</block>
+</dash>
+
+<details>
+syntax: $pinMessage[channel_id; message_id]
+param: channel_id|snowflake|Erforderlich|Der Kanal, der die Nachricht enth?lt
+param: message_id|snowflake|Erforderlich|Die ID der anzupinnenden Nachricht
+</details>

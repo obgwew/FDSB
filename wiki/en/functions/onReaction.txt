@@ -1,0 +1,42 @@
+<dash>
+name: $onReaction
+desc: Runs your script when somebody reacts with an emoji awaited by $awaitReactions.
+category: Event
+
+<block type="text" title="How does the event work?">
+text: Give a command the Prefix field $onReaction[name] and the app marks it as an Event for you. It runs when the person who started the wait reacts to the bot message with the emoji linked to that name in $awaitReactions.
+text: Only the user who ran the command can trigger it, and one reaction uses up the whole wait, so the other awaited emojis stop working.
+</block>
+
+<block type="list" title="How to use it in the app">
+item: Open the Commands tab
+item: Tap + to start a new command
+item: Give it a name in the Name field
+item: Set the Prefix field to $onReaction[name]
+item: The app marks it as an Event for you
+item: Paste the code below into the editor
+item: Tap Save
+</block>
+
+<block type="code" title="Syntax">
+text: #PREFIX:$onReaction[name]
+</block>
+
+<block type="code" title="Ready-to-copy Example">
+text: #PREFIX:$onReaction[yes]
+text:  sendMessage[You picked yes!]
+</block>
+
+<block type="callout" kind="note">
+text: The name must match one you used in $awaitReactions, and capitals and spaces are ignored on both sides. Waits live in memory, so they do not survive a restart.
+</block>
+
+<block type="callout" kind="important">
+text: Inside the script $authorID, $authorName and $mention are the reacting user, $channelID and $guildID are where the reaction happened, $messageID is the reacted message and $usedEmoji is the emoji used. $message is empty.
+</block>
+</dash>
+
+<details>
+syntax: $onReaction[name]
+param: name|text|Required|The name used in the matching $awaitReactions call
+</details>

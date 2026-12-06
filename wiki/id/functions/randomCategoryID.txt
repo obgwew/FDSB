@@ -1,0 +1,43 @@
+<dash>
+name: $randomCategoryID
+desc: Memilih kategori secara acak dari sebuah server dan mengembalikan ID-nya.
+category: Acak
+
+<block type="text" title="Bagaimana cara kerja perintah?">
+text: $randomCategoryID memilih salah satu kategori server secara acak dan mengembalikan ID-nya sebagai digit biasa. Jika berdiri sendiri ia mengirim angka itu; di dalam sebuah baris nilainya diisi di mana pun Anda mengetiknya.
+text: Biarkan kurung kosong untuk memakai server saat ini, atau berikan ID server untuk mengambil dari server lain tempat bot berada.
+</block>
+
+<block type="list" title="Cara menggunakannya di aplikasi">
+item: Buka tab Perintah
+item: Ketuk + untuk membuat perintah baru
+item: Beri nama di kolom Nama
+item: Atur kolom Awalan ke $randomCategoryID
+item: Tulis skrip Anda di editor
+item: Tempel baris di bawah di mana pun Anda perlu
+item: Ketuk Simpan
+</block>
+
+<block type="code" title="Sintaks">
+text: $randomCategoryID
+text: $randomCategoryID[(guild_id)]
+</block>
+
+<block type="code" title="Contoh siap salin">
+text: Random category: $randomCategoryID
+text: $randomCategoryID[$guildID]
+</block>
+
+<block type="callout" kind="note">
+text: Tanpa ID ia memakai server saat ini. Di obrolan pribadi tidak ada server, jadi Anda harus memberikannya.
+</block>
+
+<block type="callout" kind="warning">
+text: Server harus memiliki setidaknya satu kategori, dan ID yang diberikan harus milik server tempat bot berada.
+</block>
+</dash>
+
+<details>
+syntax: $randomCategoryID[(guild_id)]
+param: guild_id|snowflake|Opsional|Server yang akan diambil. Biarkan kosong untuk server saat ini
+</details>

@@ -1,0 +1,41 @@
+<dash>
+name: $pinMessage
+desc: Fija un mensaje mediante su ID de canal y de mensaje.
+category: Mensajes
+
+<block type="text" title="?C?mo funciona el comando?">
+text: $pinMessage obtiene el mensaje al que apuntas y lo fija en su canal. Pasa primero el ID del canal y segundo el ID del mensaje, ambos como n?meros simples.
+</block>
+
+<block type="list" title="C?mo usarlo en la aplicaci?n">
+item: Abre la pesta?a de comandos
+item: Toca + para crear un comando nuevo
+item: Ponle un nombre en el campo Nombre
+item: Establece el prefijo $pinMessage en el campo Prefijo
+item: Escribe tu script en el editor
+item: Pega la l?nea de abajo donde la necesites
+item: Toca Guardar
+</block>
+
+<block type="code" title="Sintaxis">
+text: $pinMessage[channel_id; message_id]
+</block>
+
+<block type="code" title="Ejemplo listo para copiar">
+text: $pinMessage[$channelID; $messageID]
+</block>
+
+<block type="callout" kind="note">
+text: El bot necesita Gestionar mensajes (o Fijar mensajes) en el canal.
+</block>
+
+<block type="callout" kind="warning">
+text: Un canal puede tener como m?ximo 250 mensajes fijados. Fijar cuando est? lleno devuelve un error, y ambos IDs deben ser n?meros simples.
+</block>
+</dash>
+
+<details>
+syntax: $pinMessage[channel_id; message_id]
+param: channel_id|snowflake|Obligatorio|El canal que contiene el mensaje
+param: message_id|snowflake|Obligatorio|El ID del mensaje a fijar
+</details>

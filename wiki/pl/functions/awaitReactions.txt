@@ -1,0 +1,44 @@
+<dash>
+name: $awaitReactions
+desc: Czeka, a? osoba, kt?ra uruchomi?a komend?, zareaguje jednym z twoich emoji, a nast?pnie uruchamia pasuj?ce zdarzenie.
+category: Sterowanie przep?ywem
+
+<block type="text" title="Jak dzia?a ta komenda?">
+text: $awaitReactions obserwuje ostatni? wiadomo?? wys?an? przez bota i nas?uchuje, a? u?ytkownik, kt?ry uruchomi? komend?, zareaguje na ni?. Ka?de podane emoji jest powi?zane z nazw?, a gdy to emoji zostanie u?yte, uruchamia si? skrypt, kt?rego pierwsza linia to `$onReaction[name]`.
+text: Podaj nazw? i emoji jako par?. Oczekiwanie mo?e uruchomi? tylko osoba, kt?ra uruchomi?a komend?, a gdy jedno emoji zostanie u?yte, ca?e oczekiwanie ko?czy si?, wi?c pozosta?e emoji przestaj? dzia?a?.
+</block>
+
+<block type="list" title="Jak u?y? tego w aplikacji">
+item: Otw?rz kart? Komendy
+item: Stuknij +, aby utworzy? now? komend?
+item: Nadaj jej nazw? w polu Nazwa
+item: Ustaw pole Prefiks na $awaitReactions
+item: Napisz sw?j skrypt w edytorze
+item: Wklej poni?sz? lini? tam, gdzie jej potrzebujesz
+item: Utw?rz pasuj?ce zdarzenie $onReaction
+item: Stuknij Zapisz
+</block>
+
+<block type="code" title="Sk?adnia">
+text: $awaitReactions[name1; emoji1; name2; emoji2; ...]
+</block>
+
+<block type="code" title="Przyk?ad gotowy do skopiowania">
+text: $sendMessage[Yes ?? or No ??]
+text: $awaitReactions[yes; ??; no; ??]
+</block>
+
+<block type="callout" kind="note">
+text: Bot musi ju? wys?a? wiadomo?? w tym przebiegu, poniewa? to w?a?nie ta wiadomo?? jest obserwowana. Oczekiwania s? przechowywane w pami?ci, wi?c znikaj? po restarcie bota.
+</block>
+
+<block type="callout" kind="warning">
+text: Ka?de emoji musi by? prawid?owe i u?yte na li?cie tylko raz. Nazwa jest tym, do czego pasuje zdarzenie $onReaction, a wielko?? liter jest ignorowana.
+</block>
+</dash>
+
+<details>
+syntax: $awaitReactions[name1; emoji1; name2; emoji2; ...]
+param: name|text|Required|Nazwa, kt?rej nas?uchuje pasuj?ce zdarzenie $onReaction
+param: emoji|text|Required|Emoji, kt?re wyzwala t? nazw?
+</details>

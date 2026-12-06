@@ -78,6 +78,8 @@ from .FDCore import (
 from .engine_FDScript.control_flow_ops import ControlFlowMixin
 from .engine_FDScript.functions_ops import FunctionsMixin
 from .engine_FDScript.sync_mode_ops import SyncModeMixin, sync_add_text, sync_merge_view
+from .engine_FDScript.button_ops import sync_active
+from .engine_FDScript import dev_guard
 
 # ─────────────────────────────────────────────
 # Command Registry
@@ -252,6 +254,13 @@ class Interpreter(ControlFlowMixin, FunctionsMixin, SyncModeMixin):
 
     # ── Main entry point ──────────────────────────────────────
     async def run(self, ctx: ExecutionContext):
+        if dev_guard.scripts_blocked():
+            message = dev_guard.blocked_scripts_message()
+            ctx.log_event(message)
+            print(f"[FDScript] {message}")
+            return
+
+        ctx.script_lines = self.source_lines
         tokens = self._tokenise_all()
         errors = self._validate(tokens)
 
@@ -267,19 +276,20 @@ class Interpreter(ControlFlowMixin, FunctionsMixin, SyncModeMixin):
             ch = getattr(ctx.message, 'channel', None)
 
             if ctx.suppress_errors:
-                ctx.log_event(f"[suppressed] {err._category}: {err.msg}")
+                ctx.log_event(f"[suppressed] {err._category}: {err.formatted()}")
                 if ctx.suppress_errors_message and ch is not None:
                     try:
-                        await ch.send(ctx.suppress_errors_message)
+                        await ch.send(ctx.suppress_errors_message,
+                                      allowed_mentions=discord.AllowedMentions.none())
                     except Exception as e:
                         print(f"[FDScript] Failed to send suppressed-error message: {e}")
                 return
 
-            msg = f"{err._icon} **{err._category}** — {err.msg}"
+            msg = f"{err._icon} **{err._category}** — {err.display()}"
             if ch is not None:
-                await ch.send(msg)
+                await ch.send(msg, allowed_mentions=discord.AllowedMentions.none())
             else:
-                print(f"[Error] {err._category}: {err.msg}")
+                print(f"[Error] {err._category}: {err.display()}")
             return
 
         if ctx.ephemeral and ctx.interaction is not None:
@@ -443,7 +453,7 @@ class Interpreter(ControlFlowMixin, FunctionsMixin, SyncModeMixin):
 
     # ── Flush a standalone $addButton chain (no text/embed) ────
     async def _flush_view_only(self, ctx: ExecutionContext):
-        if ctx.sync_mode and not ctx._sync_flushing:
+        if sync_active(ctx):
             sync_merge_view(ctx, ctx.view)
             ctx.view = None
             return
@@ -548,7 +558,7 @@ class Interpreter(ControlFlowMixin, FunctionsMixin, SyncModeMixin):
                 toks = tokenise_line(block, line_no)
                 result.extend(toks)
             except SyntaxError as e:
-                result.append(Command("__syntax_error__", [str(e)], block, line_no))
+                result.append(Command("__syntax_error__", [str(e)], block, line_no, 1))
         return result
 
     # ── Validate ──────────────────────────────────────────────
@@ -556,6 +566,14 @@ class Interpreter(ControlFlowMixin, FunctionsMixin, SyncModeMixin):
         stack = []
         OPENERS = {"if": "endif", "while": "endwhile", "for": "endfor", "func": "endfunc"}
         CLOSERS = {"endif": "if", "endwhile": "while", "endfor": "for", "endfunc": "func"}
+
+        def _err(cls, tok, message):
+            line = getattr(tok, 'line_no', None)
+            col = getattr(tok, 'col', None)
+            source_line = None
+            if line is not None and 1 <= line <= len(self.source_lines):
+                source_line = self.source_lines[line - 1]
+            return cls(message, line=line, col=col, source_line=source_line)
 
         func_names = {
             tok.args[0].strip()
@@ -566,75 +584,72 @@ class Interpreter(ControlFlowMixin, FunctionsMixin, SyncModeMixin):
 
         for tok in tokens:
             if isinstance(tok, Command) and tok.name == "__syntax_error__":
-                line_num = tok.line_no if tok.line_no is not None else '?'
-                return [FDSyntaxError(f"Line {line_num}: {tok.args[0]}")]
+                return [_err(FDSyntaxError, tok, tok.args[0])]
 
             if isinstance(tok, Command) and tok.name == "__unknown__":
-                line_num = tok.line_no if tok.line_no is not None else '?'
-                return [FDSyntaxError(f"Line {line_num}: Unknown command `{tok.args[0]}`")]
+                return [_err(FDSyntaxError, tok, f"Unknown command `{tok.args[0]}`")]
 
             if isinstance(tok, str):
                 continue
 
-            line_num = tok.line_no if tok.line_no is not None else '?'
+            if dev_guard.loops_blocked() and dev_guard.is_loop_command(tok.name):
+                return [_err(FDLogicError, tok, dev_guard.blocked_loops_message())]
+
+            if dev_guard.is_command_blocked(tok.name):
+                return [_err(FDLogicError, tok, dev_guard.blocked_command_message(tok.name))]
 
             if tok.name in OPENERS:
-                stack.append((tok.name, line_num))
+                stack.append((tok.name, tok))
                 if tok.name == "func":
                     name = tok.args[0].strip() if tok.args else ""
                     if not name:
-                        return [FDLogicError(
-                            f"Line {line_num}: `$func[]` — function name cannot be empty"
-                        )]
+                        return [_err(FDLogicError, tok, "`$func[]` — function name cannot be empty")]
                     if name in seen_func_names:
-                        return [FDLogicError(
-                            f"Line {line_num}: duplicate function `{name}` — "
-                            f"already defined with `$func` elsewhere"
-                        )]
+                        return [_err(FDLogicError, tok, f"duplicate function `{name}` — already defined with `$func` elsewhere")]
                     seen_func_names.add(name)
                 continue
 
             if tok.name in CLOSERS:
                 expected = CLOSERS[tok.name]
                 if not stack:
-                    return [FDSyntaxError(f"Line {line_num}: `${tok.name}` without `${expected}`")]
+                    return [_err(FDSyntaxError, tok, f"`${tok.name}` without `${expected}`")]
                 if stack[-1][0] != expected:
-                    return [FDLogicError(f"Line {line_num}: `${tok.name}` does not match `${stack[-1][0]}`")]
+                    opener = stack[-1][1]
+                    opener_line = opener.line_no if opener.line_no is not None else '?'
+                    return [_err(FDLogicError, tok, f"`${tok.name}` does not match `${stack[-1][0]}` opened on line {opener_line}")]
                 stack.pop()
                 continue
 
             if tok.name == "break":
                 if not any(t[0] in ("while", "for") for t in stack):
-                    return [FDLogicError(f"Line {line_num}: `$break` outside loops")]
+                    return [_err(FDLogicError, tok, "`$break` outside loops")]
                 continue
 
             if tok.name == "call":
                 if not tok.args or not tok.args[0].strip():
-                    return [FDLogicError(f"Line {line_num}: `$call[]` — function name cannot be empty")]
+                    return [_err(FDLogicError, tok, "`$call[]` — function name cannot be empty")]
                 raw = tok.args[0].strip()
                 if '$' not in raw and raw not in func_names:
-                    return [FDLogicError(
-                        f"Line {line_num}: `$call[{raw}]` — no function named `{raw}` is defined "
-                        f"(define it with `$func[{raw}] ... $endfunc`)"
-                    )]
+                    return [_err(FDLogicError, tok, f"`$call[{raw}]` — no function named `{raw}` is defined (define it with `$func[{raw}] ... $endfunc`)")]
                 continue
 
             if tok.name == "log" and (not tok.args or not tok.args[0].strip()):
-                return [FDLogicError(f"Line {line_num}: `$log` requires at least a channel ID")]
+                return [_err(FDLogicError, tok, "`$log` requires at least a channel ID")]
 
             if tok.name == "dm" and tok.args and not any(a.strip() for a in tok.args):
-                return [FDLogicError(f"Line {line_num}: `$dm[]` — target cannot be empty.")]
+                return [_err(FDLogicError, tok, "`$dm[]` — target cannot be empty.")]
 
         if stack:
-            opener, line_num = stack[0]
-            return [FDSyntaxError(f"Line {line_num}: `${opener}` not closed with `${OPENERS[opener]}`")]
+            opener, opener_tok = stack[0]
+            return [_err(FDSyntaxError, opener_tok, f"`${opener}` not closed with `${OPENERS[opener]}`")]
 
         return []
 
     # ── Append resolved text ──────────────────────────────────
     async def _append_text(self, ctx: ExecutionContext, tok) -> None:
         line_no = getattr(tok, 'line_no', None)
-        ctx.set_line(line_no)
+        ctx.set_line(line_no, getattr(tok, 'col', None))
+        ctx._command_origin = None
         tok = await self._expand_inline_text(tok, None, ctx)
         resolved_text = ctx.resolve(tok)
         await self._drain_pending_inline(ctx)
@@ -721,7 +736,8 @@ class Interpreter(ControlFlowMixin, FunctionsMixin, SyncModeMixin):
 
     async def _process_text_token(self, tokens: list, tok, next_idx: int, ctx: ExecutionContext) -> int:
         line_no = getattr(tok, 'line_no', None)
-        ctx.set_line(line_no)
+        ctx.set_line(line_no, getattr(tok, 'col', None))
+        ctx._command_origin = None
         tok = await self._expand_inline_text(tok, tokens, ctx)
 
         capture = getattr(ctx, '_capture_out', None)
@@ -739,7 +755,7 @@ class Interpreter(ControlFlowMixin, FunctionsMixin, SyncModeMixin):
             return next_idx
 
         next_idx, wait_cmd = await self._collect_trailing_buttons(tokens, next_idx, ctx)
-        if ctx.sync_mode and not ctx._sync_flushing:
+        if sync_active(ctx):
             sync_add_text(ctx, resolved_text, line_no)
             sync_merge_view(ctx, ctx.view)
             ctx.view = None
@@ -795,20 +811,39 @@ class Interpreter(ControlFlowMixin, FunctionsMixin, SyncModeMixin):
     # ── $useChannel ──
     async def _exec_use_channel(self, cmd: Command, ctx: ExecutionContext) -> None:
         args = cmd.args
-        if len(args) < 2:
-            ctx.log_event("[useChannel] requires guildID and channelID")
+
+        async def _fail(err) -> None:
+            ctx.log_event(f"[useChannel] {err.display()}")
+            await _send_error(await ctx.get_dest(raw=True), ctx.locate_error(err))
+
+        if len(args) != 2:
+            await _fail(FDSyntaxError(
+                f"`$useChannel` takes exactly 2 arguments, got {len(args)}: "
+                f"`$useChannel[guildID; channelID]`"
+            ))
             return
 
         guild_id_raw   = (ctx.resolve(args[0])).strip()
         channel_id_raw = (ctx.resolve(args[1])).strip()
 
+        if not guild_id_raw or not channel_id_raw:
+            await _fail(FDSyntaxError(
+                "`$useChannel` — neither `guildID` nor `channelID` can be empty: "
+                "`$useChannel[guildID; channelID]`"
+            ))
+            return
+
         if not (guild_id_raw.isdigit() and channel_id_raw.isdigit()):
-            ctx.log_event("[useChannel] guildID/channelID must be literal numeric IDs")
+            await _fail(FDLogicError(
+                "`$useChannel` — guildID and channelID must be numeric IDs"
+            ))
             return
 
         target_guild = ctx.bot.get_guild(int(guild_id_raw))
         if not target_guild:
-            ctx.log_event(f"[useChannel] guild {guild_id_raw} not found (bot may not be a member)")
+            await _fail(FDLogicError(
+                f"`$useChannel` — guild `{guild_id_raw}` not found (the bot may not be a member)"
+            ))
             return
 
         target_channel = target_guild.get_channel(int(channel_id_raw))
@@ -820,7 +855,9 @@ class Interpreter(ControlFlowMixin, FunctionsMixin, SyncModeMixin):
                 target_channel = None
 
         if not target_channel:
-            ctx.log_event(f"[useChannel] channel {channel_id_raw} not found in guild {guild_id_raw}")
+            await _fail(FDLogicError(
+                f"`$useChannel` — channel `{channel_id_raw}` not found in guild `{guild_id_raw}`"
+            ))
             return
 
         ctx._channel_override = target_channel
@@ -839,11 +876,19 @@ class Interpreter(ControlFlowMixin, FunctionsMixin, SyncModeMixin):
 
     # ── command dispatch ──────────────────────────────────────
     async def _exec_command(self, cmd: Command, ctx: ExecutionContext, tokens: list | None = None) -> None:
+        ctx.set_line(cmd.line_no, getattr(cmd, 'col', None))
+        ctx._command_origin = (cmd.line_no, getattr(cmd, 'col', None), cmd.raw)
         await self._expand_inline_calls(cmd.args, tokens, ctx)
+        ctx.set_line(cmd.line_no, getattr(cmd, 'col', None))
+        ctx._command_origin = (cmd.line_no, getattr(cmd, 'col', None), cmd.raw)
 
         if cmd.name == "suppressErrors":
             return
         if cmd.name == "useChannel":
+            if ctx.sync_mode:
+                # send what syncMode collected so far to the CURRENT channel first,
+                # so it doesn't leak out after the redirect
+                await self._flush_sync_batch(ctx)
             await self._exec_use_channel(cmd, ctx)
             return
         if cmd.name == "syncMode":
@@ -856,18 +901,30 @@ class Interpreter(ControlFlowMixin, FunctionsMixin, SyncModeMixin):
             ctx.log_event(f"syncMode → ${cmd.name}: sending the batch so far, then waiting")
             await self._flush_sync_batch(ctx)
 
+        # reaction commands never go through the syncMode batch: they run right
+        # away on the real channel. Commands that need a message that already
+        # exists on Discord ($addBotReactions) get the batch sent first.
+        sync_flush_first = ctx.sync_mode and cmd.name in self._SYNC_FLUSH_FIRST
+        if sync_flush_first:
+            ctx.log_event(f"syncMode → ${cmd.name}: sending the batch so far, then running it right away")
+            await self._flush_sync_batch(ctx)
+        sync_raw = (is_sync_timer or sync_flush_first
+                    or (ctx.sync_mode and cmd.name in self._SYNC_RAW))
+
         module = _load_cmd(cmd.name)
-        ch = await ctx.get_dest(raw=is_sync_timer)
+        ch = await ctx.get_dest(raw=sync_raw)
 
         if module is None:
-            await _send_error(await ctx.get_dest(raw=True), FDLogicError(f"Unknown command: `${cmd.name}`"))
+            err = ctx.locate_error(FDLogicError(f"Unknown command: `${cmd.name}`"))
+            await _send_error(await ctx.get_dest(raw=True), err)
             return
 
         if not hasattr(module, "execute"):
-            await _send_error(await ctx.get_dest(raw=True), FDLogicError(
+            err = ctx.locate_error(FDLogicError(
                 f"`${cmd.name}` has no `execute()` — it may be an inline-only command "
                 f"and can't be used as a standalone statement."
             ))
+            await _send_error(await ctx.get_dest(raw=True), err)
             return
 
         try:
@@ -876,13 +933,18 @@ class Interpreter(ControlFlowMixin, FunctionsMixin, SyncModeMixin):
         except FDAbortScript:
             raise
         except Exception as e:
-            await _send_error(await ctx.get_dest(raw=True), FDLogicError(f"`${cmd.name}` raised an error: `{e}`"))
+            err = ctx.locate_error(FDLogicError(f"`${cmd.name}` raised an error: `{e}`"))
+            await _send_error(await ctx.get_dest(raw=True), err)
 
     # ── command Lookahead Wrapper ────────────
     _SEND_COMMANDS = ("sendMessage", "sendEmbedMessage", "reply", "replyIn", "editMessage")
 
     async def _exec_command_with_lookahead(self, cmd: Command, tokens: list, next_idx: int, ctx: ExecutionContext) -> int:
+        ctx.set_line(cmd.line_no, getattr(cmd, 'col', None))
+        ctx._command_origin = (cmd.line_no, getattr(cmd, 'col', None), cmd.raw)
         await self._expand_inline_calls(cmd.args, tokens, ctx)
+        ctx.set_line(cmd.line_no, getattr(cmd, 'col', None))
+        ctx._command_origin = (cmd.line_no, getattr(cmd, 'col', None), cmd.raw)
 
         wait_cmd = None
         standalone_buttons = cmd.name == "addButton"
@@ -954,6 +1016,8 @@ class Interpreter(ControlFlowMixin, FunctionsMixin, SyncModeMixin):
 
             for i, edit_cmd in enumerate(edit_cmds):
                 is_last = (i == len(edit_cmds) - 1)
+                ctx.set_line(edit_cmd.line_no, getattr(edit_cmd, 'col', None))
+                ctx._command_origin = (edit_cmd.line_no, getattr(edit_cmd, 'col', None), edit_cmd.raw)
                 module = _load_cmd("editButton")
                 ch = await ctx.get_dest()
                 if module and hasattr(module, "execute"):

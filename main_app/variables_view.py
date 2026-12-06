@@ -5,6 +5,8 @@
 # main_app/variables_view.py . migrated to Flet 0.85.2+ / v1 API
 
 import os
+import time
+import threading
 import json
 import uuid
 import asyncio
@@ -17,6 +19,121 @@ from main_app.core_fdsb.FDCore   import set_vars_dir as _fd_set_vars_dir
 
 def _vars_dir(bot_dir: str) -> str:
     return os.path.join(os.path.dirname(os.path.abspath(bot_dir)), 'bot_vars')
+
+def _norm_path(path: str) -> str:
+    return os.path.normcase(os.path.abspath(path)) if path else ''
+
+def _is_mobile(page: ft.Page) -> bool:
+    if not page:
+        return False
+    plat = getattr(page, 'platform', None)
+    if plat in (ft.PagePlatform.ANDROID, ft.PagePlatform.IOS):
+        return True
+    return str(plat).lower().endswith(('android', 'ios'))
+
+def _is_mounted(ctrl) -> bool:
+    if ctrl is None:
+        return False
+    try:
+        return ctrl.page is not None
+    except RuntimeError:
+        return False
+
+
+# True = يعرض شريط تشخيص أخضر أعلى الشاشة بالقيم الحقيقية. اجعله False بعد الانتهاء.
+KB_DEBUG = False
+
+_NAV_HINTS = ('main_nav', 'nav_bar', 'navbar', 'bottom_nav', 'navigation_bar', 'bottom_bar')
+_REGISTERED_NAV = []   # يمكن للتطبيق تسجيل شريط التنقل صراحةً (الأضمن)
+
+
+def register_nav_control(ctrl):
+    """سجّل شريط التنقل السفلي ليتم إخفاؤه مع ظهور لوحة المفاتيح."""
+    _REGISTERED_NAV.clear()
+    if ctrl is not None:
+        _REGISTERED_NAV.append(ctrl)
+
+
+def _iter_children(ctrl):
+    for attr in ('controls', 'content', 'bottom_appbar', 'navigation_bar'):
+        v = getattr(ctrl, attr, None)
+        if v is None:
+            continue
+        if isinstance(v, (list, tuple)):
+            for c in v:
+                if c is not None:
+                    yield c
+        elif isinstance(v, ft.Control):
+            yield v
+
+
+def _looks_like_nav(ctrl) -> bool:
+    if isinstance(ctrl, (ft.NavigationBar, ft.BottomAppBar)):
+        return True
+    for attr in ('key', 'data'):
+        v = getattr(ctrl, attr, None)
+        v = getattr(v, 'value', v)
+        if isinstance(v, str) and v.lower() in _NAV_HINTS:
+            return True
+    return False
+
+
+def _find_nav_control(page: ft.Page, anchor=None):
+    """Locate the app navigation bar (any kind: NavigationBar, custom Container...)."""
+    if not page:
+        return None
+
+    # 1) تسجيل صريح
+    for ctrl in _REGISTERED_NAV:
+        if ctrl is not None:
+            return ctrl
+
+    # 2) خصائص الصفحة المعروفة
+    for attr in ('navigation_bar', 'bottom_appbar'):
+        ctrl = getattr(page, attr, None)
+        if ctrl is not None:
+            return ctrl
+
+    # 3) بحث شجري عن NavigationBar / عنصر موسوم بمفتاح مثل main_nav
+    try:
+        stack = list(getattr(page, 'controls', []) or [])
+        for v in getattr(page, 'views', []) or []:
+            stack.extend(getattr(v, 'controls', []) or [])
+            for attr in ('navigation_bar', 'bottom_appbar'):
+                c = getattr(v, attr, None)
+                if c is not None:
+                    return c
+        seen = 0
+        while stack and seen < 4000:
+            node = stack.pop(0)
+            seen += 1
+            if _looks_like_nav(node):
+                return node
+            stack.extend(_iter_children(node))
+    except Exception:
+        pass
+
+    # 4) بنيوي: العنصر الشقيق الذي يلي محتوى هذا التبويب داخل Column
+    #    (شريط التنقل المخصص يكون عادةً أسفل المحتوى مباشرةً)
+    try:
+        node = anchor
+        hops = 0
+        while node is not None and hops < 40:
+            parent = getattr(node, 'parent', None)
+            if parent is None:
+                break
+            sibs = getattr(parent, 'controls', None)
+            if isinstance(parent, ft.Column) and sibs and node in sibs:
+                after = sibs[sibs.index(node) + 1:]
+                for c in after:
+                    if getattr(c, 'visible', True) is not False and not getattr(c, 'expand', None):
+                        return c
+            node = parent
+            hops += 1
+    except Exception:
+        pass
+    return None
+
 
 def _theme_unsub(cb):
     """Remove a ThemeEngine subscription (works even without ThemeEngine.unsubscribe)."""
@@ -116,6 +233,14 @@ def _t(key: str) -> str:
 
 def _ar(text: str) -> str:
     return text
+
+def _unnamed_label() -> str:
+    """Text shown for a variable that has no name."""
+    try:
+        v = _t('unnamed_variable')
+    except Exception:
+        v = ''
+    return v if v and v != 'unnamed_variable' else '(no name)'
 
 def _c(key: str) -> str:
     return ThemeEngine.hex(key)
@@ -241,9 +366,9 @@ def _ensure_vars_dir(bot_dir: str) -> str:
     return path
 
 def _var_file_exists(bot_dir: str, safe_name: str, exclude_path: str = '') -> bool:
-    exclude_abs = os.path.abspath(exclude_path) if exclude_path else ''
+    exclude_norm = _norm_path(exclude_path)
     candidate = os.path.join(_vars_dir(bot_dir), f'{safe_name}.json')
-    if os.path.isfile(candidate) and os.path.abspath(candidate) != exclude_abs:
+    if os.path.isfile(candidate) and _norm_path(candidate) != exclude_norm:
         return True
     return False
 
@@ -330,6 +455,7 @@ def _load_all_vars(bot_dir: str) -> list:
     os.makedirs(d, exist_ok=True)
     result = []
     loaded_names = set()
+    loaded_safe  = set()
 
     if os.path.isdir(d):
         for fname in sorted(os.listdir(d)):
@@ -340,55 +466,76 @@ def _load_all_vars(bot_dir: str) -> list:
                 with open(fpath, 'r', encoding='utf-8') as f:
                     data = json.load(f)
                 if isinstance(data, dict):
+                    raw_name = (data.get('name') or '').strip()
+                    if not raw_name:                      # unnamed variable: keep it
+                        data['name']  = ''
+                        data['_path'] = fpath
+                        result.append(data)
+                        continue
+                    norm_name = raw_name.lower()
+                    safe_key  = _safe_name(raw_name).lower()
+                    if norm_name in loaded_names or safe_key in loaded_safe:
+                        continue
+                    data['name']  = raw_name
                     data['_path'] = fpath
-                    name = data.get('name', '')
-                    if name:
-                        loaded_names.add(name)
+                    loaded_names.add(norm_name)
+                    loaded_safe.add(safe_key)
                     result.append(data)
             except Exception as e:
                 print(f'[Variables] load error {fpath}: {e}')
 
     _var_ensure_orders(bot_dir, result)
 
-    uv_dir = _user_vars_dir(bot_dir)
-    if os.path.isdir(uv_dir):
-        for fname in sorted(os.listdir(uv_dir)):
-            if fname.endswith('.json'):
-                try:
-                    with open(os.path.join(uv_dir, fname), 'r', encoding='utf-8') as f:
-                        data = json.load(f)
-                    name = data.get('name', '')
-                    if name and name not in loaded_names:
-                        p = _write_var(bot_dir, name, '')
-                        loaded_names.add(name)
-                        result.append({'name': name, 'value': '', '_path': p,
-                                       'order': _read_var_order(p)})
-                except Exception:
-                    pass
-
-    gv_dir = _guild_vars_dir(bot_dir)
-    if os.path.isdir(gv_dir):
-        for fname in sorted(os.listdir(gv_dir)):
-            if fname.endswith('.json'):
-                try:
-                    with open(os.path.join(gv_dir, fname), 'r', encoding='utf-8') as f:
-                        data = json.load(f)
-                    name = data.get('name', '')
-                    if name and name not in loaded_names:
-                        p = _write_var(bot_dir, name, '')
-                        loaded_names.add(name)
-                        result.append({'name': name, 'value': '', '_path': p,
-                                       'order': _read_var_order(p)})
-                except Exception:
-                    pass
+    for scoped_dir in (_user_vars_dir(bot_dir), _guild_vars_dir(bot_dir)):
+        if not os.path.isdir(scoped_dir):
+            continue
+        for fname in sorted(os.listdir(scoped_dir)):
+            if not fname.endswith('.json'):
+                continue
+            try:
+                with open(os.path.join(scoped_dir, fname), 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+                if not isinstance(data, dict):
+                    continue
+                raw_name = (data.get('name') or '').strip()
+                if not raw_name:
+                    continue
+                norm_name = raw_name.lower()
+                safe_key  = _safe_name(raw_name).lower()
+                if norm_name not in loaded_names and safe_key not in loaded_safe:
+                    p = _write_var(bot_dir, raw_name, '')
+                    loaded_names.add(norm_name)
+                    loaded_safe.add(safe_key)
+                    result.append({'name': raw_name, 'value': '', '_path': p,
+                                   'order': _read_var_order(p)})
+            except Exception:
+                pass
 
     # oldest first, newest last (by the creation number stored in the file)
     result.sort(key=lambda v: v['order'] if _has_order(v) else 0)
     return result
 
+def _unnamed_stem(bot_dir: str, old_path: str = '') -> str:
+    """File name (without .json) for a variable that has no name.
+    A variable that is already stored unnamed keeps its file; otherwise the
+    first free  unnamed_<n>  is used, so several unnamed variables can coexist."""
+    if old_path and os.path.isfile(old_path):
+        try:
+            with open(old_path, 'r', encoding='utf-8') as f:
+                d = json.load(f)
+            if isinstance(d, dict) and not (d.get('name') or '').strip():
+                return os.path.splitext(os.path.basename(old_path))[0]
+        except Exception:
+            pass
+    d = _vars_dir(bot_dir)
+    i = 1
+    while os.path.exists(os.path.join(d, f'unnamed_{i}.json')):
+        i += 1
+    return f'unnamed_{i}'
+
 def _write_var(bot_dir: str, name: str, value: str, old_path: str = '',
-               folder: str = '') -> str:
-    safe = _safe_name(name)
+               folder: str = '', file_stem: str = '') -> str:
+    safe = file_stem or _safe_name(name)
     new_path = os.path.join(_vars_dir(bot_dir), f'{safe}.json')
 
     # keep the creation number of an existing file (also on rename),
@@ -402,7 +549,7 @@ def _write_var(bot_dir: str, name: str, value: str, old_path: str = '',
     if order is None:
         order = _var_next_order(bot_dir)
 
-    if old_path and os.path.abspath(old_path) != os.path.abspath(new_path):
+    if old_path and _norm_path(old_path) != _norm_path(new_path):
         if os.path.isfile(old_path):
             try:
                 os.remove(old_path)
@@ -417,15 +564,16 @@ def _write_var(bot_dir: str, name: str, value: str, old_path: str = '',
     return new_path
 
 def _delete_var(bot_dir: str, path: str, name: str):
-    if os.path.isfile(path):
+    if path and os.path.isfile(path):
         try:
             os.remove(path)
         except Exception:
             pass
-    _delete_scoped_file(_user_vars_dir(bot_dir), name)
-    _delete_scoped_file(_guild_vars_dir(bot_dir), name)
+    if name:
+        _delete_scoped_file(_user_vars_dir(bot_dir), name)
+        _delete_scoped_file(_guild_vars_dir(bot_dir), name)
     ids_data = _load_ids_data(bot_dir)
-    if name in ids_data:
+    if name and name in ids_data:
         ids_data.pop(name, None)
         _save_ids_data(bot_dir, ids_data)
 
@@ -901,6 +1049,7 @@ class _VirtualList:
         self._disposed    = False
         self._scroll_pix  = 0.0
         self._scroll_view = 600.0
+        self._held         = None
         self._last_pix    = 0.0
         self._going_down  = True
         self._sync_running = False
@@ -936,7 +1085,7 @@ class _VirtualList:
         list); reset=False -> stay where the user is (theme change, delete, poll)."""
         n = len(items)
         if n == 0:
-            self.show_message(ft.Container(height=0))
+            self.show_message(ft.Container(key="vlist_empty_placeholder", height=0))
             return
 
         keep = (not reset) and (not self._msg_mode)
@@ -945,7 +1094,8 @@ class _VirtualList:
         # Two-step swap: first remove the old rows on the client, then add the new
         # ones. Patching old rows into new ones in place is what could leave a
         # freshly added row drawn twice until the next refresh.
-        self._clear_rows()
+        if not keep:
+            self._clear_rows()
 
         self._items = list(items)
         self._cache.clear()           # rows are rebuilt from the new data
@@ -964,6 +1114,53 @@ class _VirtualList:
                 self._scroll_to(0.0)
 
     # ── internals ────────────────────────────────────────────────────────────
+    # ── keep the scroll position across list <-> editor ─────────────────────
+    def hold_scroll(self):
+        """Remember where the user is, right before the list leaves the screen."""
+        if (not self._msg_mode) and self._items:
+            self._held = max(0.0, float(self._scroll_pix))
+        else:
+            self._held = None
+
+    def restore_scroll(self):
+        """Call right AFTER the list is back on screen: the Flutter list is new
+        (offset 0) while the data window still sits where the user left it."""
+        off = self._held
+        self._held = None
+        if off is None or self._msg_mode or not self._items or self._disposed:
+            return
+        n, ext = len(self._items), self._ext
+        target = min(n - 1, int(off // ext))
+        if not (self._lo <= target < self._hi):          # window must cover the target
+            self._lo = max(0, target - self.WIN_STEP)
+            self._hi = min(n, target + self.WIN_STEP)
+            self._apply_window()
+            try:
+                self.control.update()
+            except Exception:
+                pass
+        self._resetting  = True                           # ignore the mount's own scroll events
+        self._scroll_pix = off
+        self._last_pix   = off
+
+        async def _go():
+            try:
+                for _ in range(12):
+                    try:
+                        await self.control.scroll_to(offset=off, duration=0)
+                        break
+                    except Exception:
+                        await asyncio.sleep(0.05)
+                await asyncio.sleep(0.25)
+            finally:
+                self._scroll_pix = off
+                self._last_pix   = off
+                self._resetting  = False
+        try:
+            self._page.run_task(_go)
+        except Exception:
+            self._resetting = False
+
     def _clear_rows(self):
         """Empty the list on the client WITHOUT touching its padding, so the scroll
         extent (and therefore the scroll offset) survives the swap."""
@@ -997,8 +1194,16 @@ class _VirtualList:
         except Exception:
             self._resetting = False
 
+    def _item_key(self, idx: int) -> str:
+        item = self._items[idx]
+        if item.get('kind') == 'folder':
+            return f"slot_fld_{item.get('id', idx)}"
+        ident = _norm_path(item.get('_path', '')) or item.get('name', idx)
+        return f"slot_var_{ident}_{item.get('num', idx)}"
+
     def _slot(self, idx: int) -> ft.Container:
         return ft.Container(
+            key=self._item_key(idx),
             content=self._build_item(idx + 1, self._items[idx]),
             height=self._ext,
             padding=ft.Padding(0, 0, 0, self._gap),
@@ -1120,13 +1325,353 @@ class BotVariablesTab:
         self._json_editor_var = ''
         self._json_editor_dirty = False
 
+        self._kb_open          = False
+        self._input_focused    = False
+        self._saw_view_insets  = False
+        self._hid_nav_control  = None
+        self._watch_task       = None
+        self._base_h           = 0.0     # �?�?�?�?�?�? �?�?���?�?�? �?�?�?�? �?�?�?�? �?�?�?�?�?�?�?�?
+        self._base_w           = 0.0
+        self._in_media         = False
+        self._in_resize        = False
+        self._lay_w            = 0.0     # حجم الحاوية الفعلي (من on_size_change)
+        self._lay_h            = 0.0
+        self._lay_base_w       = 0.0
+        self._lay_base_h       = 0.0
+        self._kb_lock          = threading.RLock()
+        self._dbg              = None
+        self._dbg_err          = ''
+        self._dbg_events       = 0
+        self._dbg_sizes        = 0
+        self._prev_media_change = getattr(self._page, 'on_media_change', None)
+        self._prev_resize       = getattr(self._page, 'on_resize', None)
+
         self._build_controls()
         self._build_json_editor_dialog()
         self._list_root.key = "vars_list"
         self._editor_root.key = "vars_editor"
-        self._container = ft.Container(content=self._list_root, expand=True)
+        self._container = ft.Container(content=self._list_root, expand=True,
+                                       on_size_change=self._on_container_size)
+
+        self._ensure_media_handler()
 
         ThemeEngine.subscribe(self._on_theme)
+
+    # ------------------------------------------------------------------ API
+    def set_nav_control(self, ctrl):
+        """(اختياري، الأضمن) مرّر شريط التنقل السفلي الخاص بالتطبيق."""
+        register_nav_control(ctrl)
+
+    # ------------------------------------------------------- keyboard sensing
+    _KB_MIN_INSET = 40.0
+    _KB_LAYOUT_OPEN = 120.0   # انكماش الحاوية (px) الذي يُعدّ ظهور لوحة مفاتيح
+    _KB_LAYOUT_KEEP = 40.0
+    _WATCH_INTERVAL = 0.15
+
+    def _in_media_chain(self, cur) -> bool:
+        for _ in range(12):
+            if cur is None:
+                return False
+            if cur == self._on_media_change:
+                return True
+            owner = getattr(cur, '__self__', None)
+            cur = getattr(owner, '_prev_media_change', None) if owner is not None else None
+        return False
+
+    def _in_resize_chain(self, cur) -> bool:
+        for _ in range(12):
+            if cur is None:
+                return False
+            if cur == self._on_resize:
+                return True
+            owner = getattr(cur, '__self__', None)
+            cur = getattr(owner, '_prev_resize', None) if owner is not None else None
+        return False
+
+    def _ensure_media_handler(self):
+        if self._page is None:
+            return
+        try:
+            cur = getattr(self._page, 'on_media_change', None)
+            if not self._in_media_chain(cur):
+                if cur is not None:
+                    self._prev_media_change = cur
+                self._page.on_media_change = self._on_media_change
+        except Exception:
+            pass
+        try:
+            cur = getattr(self._page, 'on_resize', None)
+            if not self._in_resize_chain(cur):
+                if cur is not None:
+                    self._prev_resize = cur
+                self._page.on_resize = self._on_resize
+        except Exception:
+            pass
+
+    @staticmethod
+    def _bottom_of(insets) -> float:
+        try:
+            return float(getattr(insets, 'bottom', 0) or 0)
+        except Exception:
+            return 0.0
+
+    def _keyboard_height(self, e=None) -> float:
+        """ارتفاع لوحة المفاتيح الفعلي (0 إذا كانت مخفية). يقرأ الحدث ثم page.media."""
+        best = 0.0
+        try:
+            if e is not None:
+                best = max(best, self._bottom_of(getattr(e, 'view_insets', None)))
+                best = max(best, self._bottom_of(getattr(getattr(e, 'media', None), 'view_insets', None)))
+        except Exception:
+            pass
+        try:
+            media = getattr(self._page, 'media', None)
+            best = max(best, self._bottom_of(getattr(media, 'view_insets', None)))
+        except Exception:
+            pass
+        return best
+
+    def _height_dropped(self) -> bool:
+        """احتياطي: انخفاض ارتفاع الصفحة كثيراً = لوحة مفاتيح ظهرت."""
+        try:
+            h = float(getattr(self._page, 'height', 0) or 0)
+            w = float(getattr(self._page, 'width', 0) or 0)
+        except Exception:
+            return False
+        if h <= 0:
+            return False
+        if abs(w - self._base_w) > 1 or self._base_h <= 0:
+            self._base_w, self._base_h = w, h      # تدوير الشاشة / أول قراءة
+            return False
+        return (self._base_h - h) > max(120.0, 0.18 * self._base_h)
+
+    def _detect_keyboard(self, e=None) -> bool:
+        """ثلاث إشارات مستقلة (أي واحدة تكفي)، وكلها مرتبطة بلوحة المفاتيح نفسها
+        وليس بمؤشر الكتابة: view_insets، انكماش الحاوية، انخفاض ارتفاع الصفحة."""
+        if self._keyboard_height(e) > self._KB_MIN_INSET:
+            self._saw_view_insets = True
+            return True
+        if self._layout_open():
+            return True
+        if self._height_dropped():
+            return True
+        try:
+            h = float(getattr(self._page, 'height', 0) or 0)
+            if h > 0:
+                self._base_h = h
+        except Exception:
+            pass
+        return False
+
+    def _on_container_size(self, e):
+        """الإشارة الأوثق: حجم الحاوية الفعلي ينكمش عندما تظهر لوحة المفاتيح
+        (حتى لو أبقى Flet قيمة view_insets صفراً)."""
+        try:
+            w = float(getattr(e, 'width', 0) or 0)
+            h = float(getattr(e, 'height', 0) or 0)
+        except Exception:
+            return
+        if h <= 0 or w <= 0:
+            return
+        self._lay_w, self._lay_h = w, h
+        self._dbg_sizes += 1
+        try:
+            self._sync_keyboard()
+        except Exception as ex:
+            self._dbg_err = repr(ex)[:80]
+
+    def _layout_open(self) -> bool:
+        h, w = self._lay_h, self._lay_w
+        if h <= 0:
+            return False
+        if abs(w - self._lay_base_w) > 1 or self._lay_base_h <= 0:
+            self._lay_base_w, self._lay_base_h = w, h      # أول قياس / تدوير الشاشة
+            return False
+        drop = self._lay_base_h - h
+        limit = max(self._KB_LAYOUT_OPEN, 0.2 * self._lay_base_h)
+        if self._kb_open:
+            limit = self._KB_LAYOUT_KEEP        # تباطؤ: يبقى مفتوحاً حتى يعود الحجم تقريباً
+        opened = drop > limit
+        # الارتفاع الأساسي لا يكبر إلا والشريط ظاهر (وإلا أفسده ارتفاع الشريط المخفي)
+        if not opened and self._hid_nav_control is None and h > self._lay_base_h:
+            self._lay_base_h = h
+        return opened
+
+    # ---------------------------------------------------------- تشخيص على الشاشة
+    def _debug_tick(self):
+        """يعرض القيم الحقيقية التي يقرأها الكود على هاتفك (KB_DEBUG)."""
+        if not KB_DEBUG or self._page is None:
+            return
+        try:
+            if self._dbg is None:
+                self._dbg = ft.Text('', size=10, color='#00FF66')
+                box = ft.Container(content=self._dbg, bgcolor='#CC000000', top=36,
+                                   left=4, right=4, padding=4, ignore_interactions=True)
+                self._page.overlay.append(box)
+                self._page.update()
+            nav = _find_nav_control(self._page, self._container)
+            self._dbg.value = (
+                f"{self.__class__.__name__}\n"
+                f"inset={self._keyboard_height():.0f}  page_h={getattr(self._page, 'height', None)}  "
+                f"events={self._dbg_events}\n"
+                f"lay_h={self._lay_h:.0f}  lay_base={self._lay_base_h:.0f}  sizes={self._dbg_sizes}\n"
+                f"kb_open={self._kb_open}  shown={self._is_shown()}  focus={self._input_focused}\n"
+                f"nav={type(nav).__name__ if nav is not None else None}  "
+                f"nav_visible={getattr(nav, 'visible', None)}\n"
+                f"err={self._dbg_err or '-'}"
+            )
+            self._dbg.update()
+        except Exception:
+            pass
+
+    def _is_shown(self) -> bool:
+        node = self._container
+        hops = 0
+        while node is not None and hops < 60:
+            if getattr(node, 'visible', True) is False:
+                return False
+            node = getattr(node, 'parent', None)
+            hops += 1
+        return True
+
+    def _set_open_final(self, is_open: bool):
+        with self._kb_lock:
+            self._set_keyboard_open(is_open)
+
+    def _schedule_keyboard_state(self, is_open: bool, delay: float = 0.18):
+        # لم يعد هناك تخمين بالتأجيل: القرار دائماً من الإشارات الفعلية
+        self._sync_keyboard()
+
+    def _sync_keyboard(self, e=None):
+        if not _is_mobile(self._page) or not _is_mounted(self._container):
+            return
+        if not self._is_shown():
+            return
+        with self._kb_lock:
+            self._set_keyboard_open(self._detect_keyboard(e))
+
+    async def _watch_loop(self):
+        """مراقب دوري: شبكة أمان إضافية فوق أحداث الحجم والـ media."""
+        while True:
+            try:
+                self._ensure_media_handler()
+                self._sync_keyboard()
+            except Exception as ex:
+                self._dbg_err = repr(ex)[:80]
+            self._debug_tick()
+            await asyncio.sleep(self._WATCH_INTERVAL)
+
+    def _start_watch(self):
+        if self._page is None or not _is_mobile(self._page):
+            return
+        t = self._watch_task
+        if t is not None:
+            try:
+                if not t.done():
+                    return
+            except Exception:
+                pass
+        try:
+            self._watch_task = self._page.run_task(self._watch_loop)
+        except Exception:
+            self._watch_task = None
+
+    def _stop_watch(self):
+        t, self._watch_task = self._watch_task, None
+        if t is not None:
+            try:
+                t.cancel()
+            except Exception:
+                pass
+
+    def _on_media_change(self, e):
+        self._dbg_events += 1
+        if self._in_media:
+            return
+        self._in_media = True
+        try:
+            prev = self._prev_media_change
+            if callable(prev) and prev != self._on_media_change:
+                try:
+                    prev(e)
+                except Exception:
+                    pass
+            self._sync_keyboard(e)
+        finally:
+            self._in_media = False
+
+    def _on_resize(self, e=None):
+        if self._in_resize:
+            return
+        self._in_resize = True
+        try:
+            prev = self._prev_resize
+            if callable(prev) and prev != self._on_resize:
+                try:
+                    prev(e)
+                except Exception:
+                    pass
+            self._sync_keyboard(e)
+        finally:
+            self._in_resize = False
+
+    def _on_input_focus(self, _=None):
+        # التركيز / المؤشر وحده لا يخفي شيئاً؛ القرار من لوحة المفاتيح الفعلية
+        self._input_focused = True
+        self._start_watch()
+        self._sync_keyboard()
+
+    def _on_input_blur(self, _=None):
+        self._input_focused = False
+        self._sync_keyboard()
+
+    def _set_keyboard_open(self, is_open: bool, update: bool = True):
+        if self._kb_open == is_open:
+            return
+        self._kb_open = is_open
+
+        # زر الحفظ (في المحرر) وزر الإضافة (في القائمة): نخفي الزر والحاوية معاً
+        for wrap_name, btn_name in (('_save_btn_wrap', '_save_btn'),
+                                    ('_fab_wrap', '_fab')):
+            wrap = getattr(self, wrap_name, None)
+            btn  = getattr(self, btn_name, None)
+            if wrap is not None:
+                wrap.visible = not is_open
+            if btn is not None:
+                btn.visible = not is_open
+            if update:
+                for ctrl in (btn, wrap):
+                    if ctrl is not None and _is_mounted(ctrl):
+                        try:
+                            ctrl.update()
+                        except Exception:
+                            pass
+
+        if is_open:
+            nav = _find_nav_control(self._page, self._container)
+            if nav is not None and getattr(nav, 'visible', True) is not False:
+                nav.visible = False
+                self._hid_nav_control = nav
+                if _is_mounted(nav):
+                    try:
+                        nav.update()
+                    except Exception:
+                        pass
+        else:
+            if self._hid_nav_control is not None:
+                nav, self._hid_nav_control = self._hid_nav_control, None
+                try:
+                    nav.visible = True
+                    if _is_mounted(nav):
+                        nav.update()
+                except Exception:
+                    pass
+
+        if update and self._page:
+            try:
+                self._page.update()
+            except Exception:
+                pass
 
     def swipe_blocked(self) -> bool:
         return self._current_view == 'editor'
@@ -1160,17 +1705,37 @@ class BotVariablesTab:
         self._count_label.value = _t('total_vars_count').format(count=count)
 
     def on_show(self):
-        self._last_sig = None
+        self._ensure_media_handler()
+        self._start_watch()
+        if self._bot_dir and self._current_view == 'list':
+            sig = self._dir_signature()
+            if sig != self._last_sig:
+                self._last_sig = sig
+                self._refresh_list(reset=False)
+        else:
+            self._last_sig = None
         self._start_polling()
 
     def on_hide(self):
         self._stop_polling()
+        self._input_focused = False
+        self._set_keyboard_open(False, update=False)
+        self._stop_watch()
 
     def dispose(self):
         self._stop_polling()
+        self._stop_watch()
+        self._set_keyboard_open(False, update=False)
+        if self._page is not None and getattr(self._page, 'on_media_change', None) == self._on_media_change:
+            self._page.on_media_change = self._prev_media_change
+        if self._page is not None and getattr(self._page, 'on_resize', None) == self._on_resize:
+            self._page.on_resize = self._prev_resize
+        self._vlist.dispose()
         _theme_unsub(self._on_theme)
 
     def _dir_signature(self) -> tuple:
+        if not self._bot_dir:
+            return ()
         sig = []
         dirs = (_vars_dir(self._bot_dir), _user_vars_dir(self._bot_dir), _guild_vars_dir(self._bot_dir))
         for d in dirs:
@@ -1178,7 +1743,7 @@ class BotVariablesTab:
                 with os.scandir(d) as it:
                     for e in it:
                         if e.name.endswith('.json'):
-                            sig.append((e.name, e.stat().st_mtime_ns))
+                            sig.append((d, e.name, e.stat().st_mtime_ns))
             except OSError:
                 pass
         try:
@@ -1194,7 +1759,7 @@ class BotVariablesTab:
         return tuple(sorted(sig))
 
     def _start_polling(self):
-        if self._poll_task is not None:
+        if self._poll_task is not None and not self._poll_task.done():
             return
         self._poll_task = self._page.run_task(self._poll_loop)
 
@@ -1206,13 +1771,13 @@ class BotVariablesTab:
     async def _poll_loop(self):
         try:
             while True:
+                await asyncio.sleep(2)
                 if self._bot_dir and self._current_view == 'list':
                     loop = asyncio.get_event_loop()
                     sig = await loop.run_in_executor(None, self._dir_signature)
-                    if sig != self._last_sig:
+                    if self._bot_dir and self._current_view == 'list' and sig != self._last_sig:
                         self._last_sig = sig
                         self._refresh_list()
-                await asyncio.sleep(2)
         except asyncio.CancelledError:
             pass
 
@@ -1233,6 +1798,9 @@ class BotVariablesTab:
             self._name_inp.focused_border_color = _c('accent')
 
     def _mark_dirty(self, e=None):
+        self._sync_keyboard()
+        if _is_mobile(self._page):
+            self._schedule_keyboard_state(True, delay=0.08)
         name_error_was_cleared = False
         if e is not None and e.control is self._name_inp and self._name_inp.error:
             self._clear_name_error()
@@ -1284,6 +1852,8 @@ class BotVariablesTab:
 
     def guard_tab_change(self, on_proceed: callable, on_cancel: callable = None):
         def _reset_then_proceed():
+            self._input_focused = False
+            self._set_keyboard_open(False, update=False)
             _sync_fdcore(self._bot_dir)
             self._current_view = 'list'
             self._refresh_list_data(reset=True)
@@ -1297,7 +1867,7 @@ class BotVariablesTab:
             _reset_then_proceed()
 
     def _save_then_proceed(self, on_proceed, on_cancel: callable = None):
-        if self._perform_save():
+        if self._perform_save(do_update=True):
             on_proceed and on_proceed()
         else:
             on_cancel and on_cancel()
@@ -1353,8 +1923,8 @@ class BotVariablesTab:
 
         if self._current_view == 'list':
             self._refresh_list()
-
-        self._page.update()
+        else:
+            self._page.update()
 
     def _build_controls(self):
         self._build_list_view()
@@ -1376,6 +1946,8 @@ class BotVariablesTab:
             border_color=_c('card_border'),
             border_radius=8,
             on_change=lambda _: self._refresh_list(reset=True),
+            on_focus=self._on_input_focus,
+            on_blur=self._on_input_blur,
         )
 
         header = ft.Container(
@@ -1436,6 +2008,14 @@ class BotVariablesTab:
             mini=True,
             on_click=lambda _: self._open_editor(''),
         )
+        self._fab_wrap = ft.Container(
+            content=self._fab,
+            bottom=16,
+            right=16,
+            width=44,
+            height=44,
+            alignment=ft.Alignment(0, 0),
+        )
 
         self._list_root = ft.Column(
             [
@@ -1453,14 +2033,7 @@ class BotVariablesTab:
                                 padding=ft.Padding(left=12, right=12, top=8, bottom=0),
                                 expand=True,
                             ),
-                            ft.Container(
-                                content=self._fab,
-                                bottom=16,
-                                right=16,
-                                width=44,
-                                height=44,
-                                alignment=ft.Alignment(0, 0),
-                            ),
+                            self._fab_wrap,
                         ],
                         expand=True,
                     ),
@@ -1517,6 +2090,8 @@ class BotVariablesTab:
             border_radius=8,
             expand=True,
             on_change=self._mark_dirty,
+            on_focus=self._on_input_focus,
+            on_blur=self._on_input_blur,
         )
         self._value_inp = ft.TextField(
             hint_text=_t('var_value_hint'),
@@ -1529,6 +2104,8 @@ class BotVariablesTab:
             border_radius=8,
             expand=True,
             on_change=self._mark_dirty,
+            on_focus=self._on_input_focus,
+            on_blur=self._on_input_blur,
         )
 
         # folder selector: looks like a field, opens the folder tree dialog
@@ -1563,6 +2140,12 @@ class BotVariablesTab:
             ),
             on_click=self._save_variable,
             style=_btn_style(_c('success')),
+        )
+        self._save_btn_wrap = ft.Container(
+            content=self._save_btn,
+            bottom=16,
+            right=16,
+            alignment=ft.Alignment(0, 0),
         )
 
         # card 1: variable info = name + folder      card 2: the value, on its own
@@ -1625,12 +2208,7 @@ class BotVariablesTab:
                             padding=ft.Padding(left=12, right=12, top=8, bottom=0),
                             expand=True,
                         ),
-                        ft.Container(
-                            content=self._save_btn,
-                            bottom=16,
-                            right=16,
-                            alignment=ft.Alignment(0, 0),
-                        ),
+                        self._save_btn_wrap,
                     ],
                     expand=True,
                 ),
@@ -1640,15 +2218,24 @@ class BotVariablesTab:
         )
 
     def _show_list(self):
+        self._input_focused = False
+        self._set_keyboard_open(False, update=False)
         _sync_fdcore(self._bot_dir)
         self._current_view      = 'list'
-        self._refresh_list_data(reset=True)      # list was re-mounted -> back to the top
+        self._refresh_list_data(reset=False)     # keep the user's place
         self._list_root.key     = "vars_list"
         self._container.content = self._list_root
         self._page.update()
+        self._vlist.restore_scroll()             # list was re-mounted at 0 -> back to the exact place
 
     def _open_editor(self, var_path: str, folder_id: str = None):
         """folder_id: folder preselected for a NEW variable (default: the open folder)."""
+        if self._current_view == 'list':
+            self._vlist.hold_scroll()             # remember the list scroll position
+        self._ensure_media_handler()
+        self._start_watch()
+        self._input_focused = False
+        self._set_keyboard_open(False, update=False)
         self._edit_path    = var_path
         self._current_view = 'editor'
 
@@ -1658,11 +2245,12 @@ class BotVariablesTab:
             self._editor_title.value = _t('new_variable_file')
             self._folder_id          = (self._cur_folder if folder_id is None else folder_id) or ''
         else:
-            var  = next((v for v in self._variables if v.get('_path') == var_path), {})
+            norm_target = _norm_path(var_path)
+            var  = next((v for v in self._variables if _norm_path(v.get('_path', '')) == norm_target), {})
             name = var.get('name', '')
             self._name_inp.value     = name
             self._value_inp.value    = var.get('value', '')
-            self._editor_title.value = _ar(f'{name}.json')
+            self._editor_title.value = _ar(f"{name or os.path.splitext(os.path.basename(var_path))[0]}.json")
             self._folder_id          = var.get('folder', '') or ''
 
         self._refresh_folder_field()
@@ -1680,7 +2268,8 @@ class BotVariablesTab:
 
     def _refresh_list(self, reset: bool = False):
         self._refresh_list_data(reset=reset)
-        self._page.update()
+        if self._page:
+            self._page.update()
 
     def _refresh_list_data(self, reset: bool = False):
         """reset=True -> back to the top (search / re-mounted list / folder change);
@@ -1692,13 +2281,18 @@ class BotVariablesTab:
         if self._cur_folder and self._cur_folder not in self._folders:
             self._cur_folder = ''
 
-        seen   = set()
-        unique = []
+        seen_paths = set()
+        seen_names = set()
+        unique     = []
         for v in self._variables:
-            key = v.get('_path', id(v))
-            if key not in seen:
-                seen.add(key)
-                unique.append(v)
+            path_key = _norm_path(v.get('_path', '')) or str(id(v))
+            name_key = (v.get('name') or '').strip().lower()
+            if path_key in seen_paths or (name_key and name_key in seen_names):
+                continue
+            seen_paths.add(path_key)
+            if name_key:
+                seen_names.add(name_key)
+            unique.append(v)
         self._variables = unique
 
         q = (self._search_inp.value or '').strip().lower()
@@ -1723,6 +2317,8 @@ class BotVariablesTab:
         self._vlist.set_items(rows, reset=reset)
 
         self._update_vars_count()
+        if self._bot_dir:
+            self._last_sig = self._dir_signature()
 
     def _var_card(self, num: int, var: dict) -> ft.Control:
         if var.get('kind') == 'folder':
@@ -1730,6 +2326,7 @@ class BotVariablesTab:
         num  = var.get('num', num)
         path = var.get('_path', '')
         name = var.get('name', '')
+        card_key = f"var_card_{_norm_path(path) or name}"
         sub_text = var.get('value', '') or '—'
         if var.get('folder_path'):
             sub_text = f"📁 {var['folder_path']}  •  {sub_text}"
@@ -1745,9 +2342,9 @@ class BotVariablesTab:
                         [
                             ft.Column(
                                 [
-                                    ft.Text(_ar(name), size=12,
+                                    ft.Text(_ar(name or _unnamed_label()), size=12,
                                             weight=ft.FontWeight.BOLD,
-                                            color=_c('text'),
+                                            color=_c('text') if name else _c('text_dim'),
                                             max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
                                     ft.Text(_ar(sub_text), size=11,
                                             color=_c('text_dim'),
@@ -1787,6 +2384,7 @@ class BotVariablesTab:
                     expand=True,
                 ),
             ],
+            key=card_key,
             spacing=6,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
         )
@@ -1794,7 +2392,7 @@ class BotVariablesTab:
     def _ask_delete(self, path: str, name: str):
         _confirm_delete(
             self._page,
-            item_name=name,
+            item_name=name or _unnamed_label(),
             on_confirm=lambda: self._do_delete(path, name),
         )
 
@@ -1803,23 +2401,21 @@ class BotVariablesTab:
         _sync_fdcore(self._bot_dir)
         self._show_list()
 
-    def _perform_save(self) -> bool:
+    def _perform_save(self, do_update: bool = True) -> bool:
         name  = (self._name_inp.value  or '').strip()
         value = (self._value_inp.value or '').strip()
 
-        if not name:
-            self._set_name_error()
-            if self._page:
-                self._page.update()
-            return False
+        stem = ''
+        if name:
+            safe_name = _safe_name(name)
 
-        safe_name = _safe_name(name)
-
-        if _var_file_exists(self._bot_dir, safe_name, self._edit_path):
-            self._set_name_taken_error()
-            if self._page:
-                self._page.update()
-            return False
+            if _var_file_exists(self._bot_dir, safe_name, self._edit_path):
+                self._set_name_taken_error()
+                if self._page:
+                    self._page.update()
+                return False
+        else:                                   # no name: store it in its own unique file
+            stem = _unnamed_stem(self._bot_dir, self._edit_path)
 
         self._clear_name_error()
 
@@ -1829,12 +2425,14 @@ class BotVariablesTab:
 
         _sync_fdcore(self._bot_dir)
         self._edit_path = _write_var(
-            self._bot_dir, name, value, self._edit_path, self._folder_id
+            self._bot_dir, name, value, self._edit_path, self._folder_id,
+            file_stem=stem,
         )
         self._cur_folder = self._folder_id          # list opens on the folder it was saved in
 
-        self._editor_title.value = _ar(f'{name}.json')
+        self._editor_title.value = _ar(f"{name or os.path.splitext(os.path.basename(self._edit_path))[0]}.json")
         self._variables = _load_all_vars(self._bot_dir)
+        self._last_sig  = self._dir_signature()
         self._update_vars_count()
         self._clear_dirty()
 
@@ -1846,12 +2444,13 @@ class BotVariablesTab:
                     duration=2000,
                 )
             )
-            self._page.update()
+            if do_update:
+                self._page.update()
 
         return True
 
     def _save_variable(self, _):
-        if self._perform_save():
+        if self._perform_save(do_update=False):
             self._show_list()
 
     # ── folders: navigation (drill-down with a breadcrumb bar) ───────────────
@@ -1934,6 +2533,7 @@ class BotVariablesTab:
                 ),
                 card,
             ],
+            key=f"folder_row_{fid}",
             spacing=6,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
         )

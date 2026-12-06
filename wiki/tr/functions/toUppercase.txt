@@ -1,0 +1,36 @@
+<dash>
+name: $toUppercase
+desc: Bir metni tamamen büyük harflere dönüştürür.
+category: Metin Araçları
+
+<block type="text" title="Komut nasıl çalışır?">
+text: Metindeki her küçük harf büyük harfe dönüştürülür, diğer her şey olduğu gibi kalır.
+text: Mesajlarda vurgu yapmak, başlıklar oluşturmak veya girdiyi normalleştirmek için kullanışlıdır.
+</block>
+
+<block type="list" title="Uygulamada nasıl kullanılır">
+item: Commands sekmesini açın
+item: Yeni bir komut başlatmak için + simgesine dokunun
+item: Name alanına bir ad verin
+item: Prefix alanını !upper olarak ayarlayın
+item: Aşağıdaki kodu düzenleyiciye yapıştırın
+item: Save düğmesine dokunun
+</block>
+
+<block type="code" title="Sözdizimi">
+text: $toUppercase[text]
+</block>
+
+<block type="code" title="Kopyalanmaya hazır örnek">
+text: $sendMessage[$toUppercase[$message]]
+</block>
+
+<block type="callout" kind="note">
+text: Sayılar, semboller ve emojiler değişmez.
+</block>
+</dash>
+
+<details>
+syntax: $toUppercase[text]
+param: text|text|Required|Büyük harfe dönüştürülecek metin
+</details>

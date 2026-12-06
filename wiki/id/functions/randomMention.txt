@@ -1,0 +1,39 @@
+<dash>
+name: $randomMention
+desc: Memilih anggota server secara acak dan mengembalikan sebutan untuknya.
+category: Acak
+
+<block type="text" title="Bagaimana cara kerja perintah?">
+text: $randomMention memilih satu anggota server saat ini secara acak dan mengembalikan sebutan nyata yang melakukan ping kepadanya. Jika berdiri sendiri ia mengirim sebutan itu; di dalam sebuah baris nilainya diisi di mana pun Anda mengetiknya.
+</block>
+
+<block type="list" title="Cara menggunakannya di aplikasi">
+item: Buka tab Perintah
+item: Ketuk + untuk membuat perintah baru
+item: Beri nama di kolom Nama
+item: Atur kolom Awalan ke $randomMention
+item: Tulis skrip Anda di editor
+item: Tempel baris di bawah di mana pun Anda perlu
+item: Ketuk Simpan
+</block>
+
+<block type="code" title="Sintaks">
+text: $randomMention
+</block>
+
+<block type="code" title="Contoh siap salin">
+text: Spotlight: $randomMention
+</block>
+
+<block type="callout" kind="note">
+text: Hanya berfungsi di dalam server. Daftar anggota harus ada di cache, jadi intent Server Members sebaiknya diaktifkan.
+</block>
+
+<block type="callout" kind="warning">
+text: Sebutan benar-benar melakukan ping ke anggota. Gunakan di tempat ping memang diinginkan.
+</block>
+</dash>
+
+<details>
+syntax: $randomMention
+</details>
