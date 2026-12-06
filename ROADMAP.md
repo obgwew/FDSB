@@ -2,15 +2,15 @@
 
 ## v2.6.x
 - [ ] Slash commands support
-- [ ] Create via no-code
-- [ ] Modifying colors and command formats
+- [ ] Wiki via Web Feature
 
 ## v2.7.x
 - [ ] Creating custom commands within the application
-- [ ] Wiki via Web Feature
+- [ ] Modifying colors and command formats
 
 ## v2.8.x
 - [ ] Access to 400+ commands
+- [ ] Create via no-code
 
 ## Future
 - [ ] Audio system
