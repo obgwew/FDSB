@@ -45,6 +45,10 @@ FDSB is a cross-platform application for creating and running Discord bots local
 
 ---
 
+> Notes for those who are wondering: The fdsb on github does not contain any ads, but it will no longer send app update notifications like before, and you must update it yourself.
+
+---
+
 ## Notes and Warnings
 
 ### Setup Notes
@@ -61,10 +65,10 @@ FDSB is a cross-platform application for creating and running Discord bots local
 ### Background Execution
 
 > [!WARNING]
-> The application can run in the background, provided that battery optimization is disabled for it and no network restrictions are applied to it.
+> The application can run in the background, provided that battery optimization is disabled, And also in some cases Network accessibility (on Android 14+ only).
 
 > [!CAUTION]
-> The settings above are documented for **Android 13 and earlier**. For **Android 14 and later**, background operation is not supported. The only workaround is to convert the application into an "app bubble" and keep it visible on the foreground interface.
+> The settings above are documented for **Android 13 and earlier**. For **Android 14 and later**, background operation is not supported((This is not possible on some phones, but it may work on others; check for yourself.)but if is not work, The only workaround is to convert the application into an "app bubble" and keep it visible on the foreground interface.
 
 ### Development Status
 
