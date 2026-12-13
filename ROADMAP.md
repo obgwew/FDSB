@@ -7,6 +7,7 @@
 ## v2.7.x
 - [ ] Creating custom commands within the application
 - [ ] Modifying colors and command formats
+- [ ] commands Store System.
 
 ## v2.8.x
 - [ ] Access to 400+ commands
@@ -17,4 +18,3 @@
 - [ ] Official version release
 - [ ] Providing the ability to connect to a server/vps
 - [ ] The app was published on the Google Play Store.
-- [ ] commands Store System.
