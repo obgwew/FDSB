@@ -18,3 +18,5 @@
 - [ ] Official version release
 - [ ] Providing the ability to connect to a server/vps
 - [ ] The app was published on the Google Play Store.
+
+> note: Priorities may change for several reasons.
