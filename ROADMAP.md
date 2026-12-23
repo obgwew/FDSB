@@ -3,6 +3,8 @@
 ## v2.6.x
 - [ ] Slash commands support
 - [ ] Wiki via Web Feature
+- [X] The app was published on the Google Play Store.
+
 
 ## v2.7.x
 - [ ] Creating custom commands within the application
@@ -17,6 +19,5 @@
 - [ ] Audio system
 - [ ] Official version release
 - [ ] Providing the ability to connect to a server/vps
-- [ ] The app was published on the Google Play Store.
 
 > note: Priorities may change for several reasons.
