@@ -120,14 +120,13 @@ FDSB is a cross-platform application for creating and running Discord bots local
 - Began development of FDScript Gen 2.5
 - Fixed Android and notification errors, with stability on Android 13 and earlier
 
-### 2.5.x — CodeEditor, Multi-Bot and Discord Status
-- Added CodeEditor for FDScript, with improved fluidity
-- Added Time/Blacklist/more random commands and Discord Status UI
-- Added Indonesian and Spanish
-- Added bot switching, a new bot creation mechanism, folder creation, and Developer Mode for testers
-- Added Backup Storage System on Android and Windows (data recovery after app deletion works only on Windows for now)
-- Fixed UI issues, routine commands, Android UI, and bot data import/export
-- Known issue: occasional unexplained crashes
+### 2.5.x — Editor, Multi-Bot, and Improvements
+- Added the FDScript CodeEditor, bot switching and creation features, folders, and Developer Mode.
+- Expanded commands and events, including math, random generation, server, emoji, shard, and reaction functionality.
+- Improved app settings, theme and font customization, editor controls, and bot notification-limit handling.
+- Fixed command and interface issues; added Indonesian and Spanish.
+- Removed in-app updates and data recovery; added ads to bot creation and theme changes.
+- Known issue: occasional unexplained crashes.
 
 ---
 
