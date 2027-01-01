@@ -1,0 +1,44 @@
+[project]
+name = "Free Desing Studio Bot"
+version = "2.5.3"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "flet==0.85.2",
+    "flet-android-notifications",
+    "flet-android-background==0.0.4",
+    "flet-permission-handler==0.85.2",
+    "flet-secure-storage==0.85.2",
+    "arabic-reshaper==3.0.0",
+    "python-bidi==0.4.2",
+    "certifi>=2025.6.15",
+    "aiohttp>=3.14.0",
+    "discord.py @ git+https://github.com/DA-344/d.py.git@b699e7e5e569646b6b4208ef6b60bf432ee7cf4b",
+    "flet-code-editor-dsl>=0.4.1",
+]
+
+[tool.flet]
+org = "com.freedesingstudiobot"
+
+[tool.flet.app]
+name = "Free Desing Studio Bot"
+module = "Free Desing Studio Bot"
+exclude = []
+
+# [tool.flet.flutter.pubspec.dependency_overrides]
+# jni = "1.1.0"
+
+# Signing: set FLET_ANDROID_SIGNING_KEY_STORE and FLET_ANDROID_SIGNING_KEY_ALIAS env vars.
+
+[tool.flet.android.permission]
+"android.permission.POST_NOTIFICATIONS" = true
+"android.permission.FOREGROUND_SERVICE" = true
+"android.permission.FOREGROUND_SERVICE_DATA_SYNC" = true
+"android.permission.WAKE_LOCK" = true
+"android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" = true
+"android.permission.INTERNET" = true
+"android.permission.ACCESS_NETWORK_STATE" = true
+"android.permission.ACCESS_WIFI_STATE" = true
+
+[tool.flet.android.manifest_application]
+"allowBackup" = "false"
+"hasFragileUserData" = "true"

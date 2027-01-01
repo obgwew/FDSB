@@ -126,10 +126,6 @@ def _inject_into_context():
 
 _inject_into_context()
 
-def resolve_inline(args: list[str], ctx: ExecutionContext) -> str:
-    return ""
-
-
 async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: discord.abc.Messageable) -> None:
     if not args or not args[0].strip():
         await _send_error(ch, FDSyntaxError("`$deleteIn` — requires a duration, e.g. `$deleteIn[3s]`"))

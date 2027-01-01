@@ -4,17 +4,31 @@ import random
 import discord
 from FDScript import (
     ExecutionContext, Command,
-    FDSyntaxError, FDEnvironmentError,
+    FDSyntaxError, FDLogicError, FDEnvironmentError,
     _send_error,
 )
+
+_TYPES = {
+    "users": "users", "user": "users", "humans": "users", "human": "users",
+    "bots": "bots", "bot": "bots",
+    "all": "all", "everyone": "all",
+}
 
 
 def _pick(ctx: ExecutionContext, args: list[str]):
     """Return (value, error). Exactly one of them is None."""
-    if any(a.strip() for a in args):
+    if len(args) > 1:
         return None, FDSyntaxError(
-            "`$randomMention` — takes no arguments (syntax: `$randomMention`)"
+            "`$randomMention` — takes at most 1 argument "
+            "(syntax: `$randomMention[(users|bots|all)]`)"
         )
+    raw = ctx.resolve(args[0]).strip().lower() if args else ""
+    kind = _TYPES.get(raw) if raw else "users"
+    if kind is None:
+        return None, FDLogicError(
+            f"`$randomMention` — invalid type `{raw}`. Use `users`, `bots` or `all`"
+        )
+
     guild = ctx.message.guild
     if guild is None:
         return None, FDEnvironmentError(
@@ -25,6 +39,14 @@ def _pick(ctx: ExecutionContext, args: list[str]):
         return None, FDEnvironmentError(
             "`$randomMention` — the server has no cached members "
             "(check that the Server Members intent is enabled)"
+        )
+    if kind == "users":
+        members = [m for m in members if not m.bot]
+    elif kind == "bots":
+        members = [m for m in members if m.bot]
+    if not members:
+        return None, FDEnvironmentError(
+            f"`$randomMention` — no matching members found for type `{kind}`"
         )
     return random.choice(members).mention, None
 
@@ -43,4 +65,4 @@ async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: disc
         return
     ctx.stop_typing()
     await ch.send(value)
-    ctx.log_event(f"randomMention → {value}")
+    ctx.log_event(f"randomMention → {value!r}")

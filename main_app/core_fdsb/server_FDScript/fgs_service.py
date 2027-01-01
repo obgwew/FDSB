@@ -6,6 +6,7 @@
 
 import os
 import sys
+import time
 import asyncio
 from datetime import datetime
 import flet as ft
@@ -66,6 +67,7 @@ _SERVICE_CHANNEL_ID = "fdsb_service"
 _DOWNLOAD_CHANNEL_ID = "fdsb_downloads"
 
 _FGS_MAX_SECONDS = 5 * 3600 + 50 * 60
+_LIMIT_CHECK_INTERVAL = 20   # seconds between wall-clock checks of the deadline
 _DOWNLOAD_DONE_VISIBLE_MS = 4000
 
 _bot_should_run = False
@@ -78,6 +80,13 @@ _download_dismiss_task = None
 _fgs_bot_name = ''
 _fgs_bot_image = ''
 _fgs_start_time = None
+
+# Run window. Set ONCE, when the foreground service first starts for a run, and
+# kept (absolute wall-clock epoch seconds) until the bot really stops. Leaving /
+# returning to the app, a service restart or a Discord reconnect never re-arm it.
+_run_started_ts = None
+_run_deadline_ts = None
+_run_limit_handler = None
 
 
 def _title() -> str:
@@ -369,35 +378,86 @@ def is_fgs_running() -> bool:
     return _fgs_running
 
 
+def set_run_limit_handler(fn) -> None:
+    """Register the callable that really stops the bot (Server.stop_bot).
+    A callback keeps this module from importing Server (circular import)."""
+    global _run_limit_handler
+    _run_limit_handler = fn
+
+
+def run_limit_remaining():
+    """Seconds left in the current run window, or None when none is armed.
+
+    Wall-clock on purpose: asyncio.sleep() runs on the monotonic clock, which can
+    stop while the phone sleeps, so one long sleep could wake hours late (or
+    never) and leave the service and its notification alive past the limit."""
+    if _run_deadline_ts is None:
+        return None
+    return _run_deadline_ts - time.time()
+
+
+def run_limit_expired() -> bool:
+    remaining = run_limit_remaining()
+    return remaining is not None and remaining <= 0
+
+
 def _start_limit_task():
+    """Make sure the deadline watcher is alive. It never moves the deadline:
+    calling this again (leave/return, service restart) only re-creates the
+    watcher if it was lost."""
     global _fgs_timer_task
-    if _fgs_timer_task and not _fgs_timer_task.done():
-        _fgs_timer_task.cancel()
-    _fgs_timer_task = asyncio.create_task(_fgs_limit_loop())
-
-
-async def _fgs_limit_loop():
-    try:
-        await asyncio.sleep(_FGS_MAX_SECONDS)
-        if not _fgs_running:
+    task = _fgs_timer_task
+    if task is not None and not task.done():
+        if task.get_loop() is asyncio.get_running_loop():
             return
-        print("[FGS] Reached safe limit (5h50m). Stopping foreground service.")
-        await _finish_by_limit()
+        task.cancel()
+    _fgs_timer_task = asyncio.create_task(_run_limit_loop())
+
+
+async def _run_limit_loop():
+    """Wake up every _LIMIT_CHECK_INTERVAL seconds, compare the wall clock with
+    the fixed deadline, and finish the run as soon as it has passed."""
+    try:
+        while True:
+            remaining = run_limit_remaining()
+            if remaining is None:
+                return                      # the run ended normally
+            if remaining <= 0:
+                break
+            await asyncio.sleep(min(_LIMIT_CHECK_INTERVAL, remaining))
     except asyncio.CancelledError:
-        pass
+        return
+    await _finish_by_limit()
 
 
 async def _finish_by_limit():
+    """The 5h50m window is over: stop the bot itself (so the toggle returns to
+    'start' and nothing keeps running in the background), remove the service,
+    wakelock and ongoing notification, then tell the user why."""
     global _limit_reached
+    if _limit_reached:
+        return                              # already being handled
     _limit_reached = True
-    await stop_android_foreground_service()
-    await _cancel_alert(_FGS_NOTIFICATION_ID)
-    await _cancel_alert(_LEAVE_NOTIFICATION_ID)
+    print("[FGS] Reached safe limit (5h50m). Stopping the bot and the foreground service.")
+    handler = _run_limit_handler
+    if handler is not None:
+        try:
+            handler()
+        except Exception as e:
+            print(f"[FGS] run-limit handler failed: {e}")
+    await stop_background_mode()
     await _show_alert(
         _LIMIT_NOTIFICATION_ID,
         _title(),
         _t('fgs_limit_reached'),
     )
+
+
+async def enforce_run_limit():
+    """Second, independent trigger: the bot's own watchdog (another thread)
+    schedules this on the Flet loop when it sees the deadline has passed."""
+    if _bot_should_run and run_limit_expired():
+        await _finish_by_limit()
 
 
 async def start_android_foreground_service(bot_name: str, bot_image: str = ""):
@@ -407,6 +467,7 @@ async def start_android_foreground_service(bot_name: str, bot_image: str = ""):
 
 async def _start_android_foreground_service_locked(bot_name: str, bot_image: str = ""):
     global _fgs_running, _fgs_bot_name, _fgs_bot_image, _fgs_start_time
+    global _run_started_ts, _run_deadline_ts
     if not _is_android():
         return
     n = _android_notifications
@@ -415,18 +476,27 @@ async def _start_android_foreground_service_locked(bot_name: str, bot_image: str
         return
     if _fgs_running:
         return
+    if _limit_reached or run_limit_expired():
+        return
     title = bot_name or _title()
     _fgs_bot_name = title
     _fgs_bot_image = bot_image or _fgs_bot_image
 
+    first_start = _run_started_ts is None
     try:
         if not await ensure_notification_permission():
             print("[FGS] notification permission denied")
             send_flet_notification(_t('fgs_start_failed', error=_t('fgs_permission_denied')))
             return
         await request_background_permissions()
+        if not _bot_should_run:
+            return                          # the bot was stopped while we waited for permissions
 
-        _fgs_start_time = datetime.now()
+        if first_start:
+            _run_started_ts = time.time()
+            _run_deadline_ts = _run_started_ts + _FGS_MAX_SECONDS
+        # Chronometer and deadline both come from the ORIGINAL start of the run.
+        _fgs_start_time = datetime.fromtimestamp(_run_started_ts)
         await n.start_foreground_service(
             notification_id=_FGS_NOTIFICATION_ID,
             title=title,
@@ -453,6 +523,9 @@ async def _start_android_foreground_service_locked(bot_name: str, bot_image: str
     except Exception as e:
         _fgs_running = False
         _fgs_start_time = None
+        if first_start:
+            _run_started_ts = None
+            _run_deadline_ts = None
         print(f"[FGS] start failed: {e}")
         send_flet_notification(_t('fgs_start_failed', error=e))
 
@@ -507,6 +580,11 @@ async def _handle_user_leaving():
     _app_in_background = True
     if not _is_android() or not _bot_should_run or _limit_reached:
         return
+    if run_limit_expired():
+        await _finish_by_limit()
+        return
+    if _fgs_running:
+        _start_limit_task()                 # same deadline; only revives a lost watcher
     if already_in_background:
         return
     if not _fgs_running:
@@ -530,7 +608,12 @@ async def _handle_user_returning():
     await _cancel_alert(_LIMIT_NOTIFICATION_ID)
     if not _bot_should_run or _limit_reached:
         return
-    if not _fgs_running:
+    if run_limit_expired():
+        await _finish_by_limit()
+        return
+    if _fgs_running:
+        _start_limit_task()                 # same deadline; only revives a lost watcher
+    else:
         await start_android_foreground_service(_title(), _fgs_bot_image)
 
 # ══════════════════════════════════════════════════════════════
@@ -558,17 +641,27 @@ async def _disable_wakelock():
 
 async def start_background_mode(bot_name: str, bot_image: str = ""):
     global _bot_should_run, _leave_notified, _limit_reached
-    if not _bot_should_run:
+    if _bot_should_run:
+        # Same run again (on_ready after start_bot, a Discord reconnect, ...):
+        # keep the existing deadline, never open a new window.
+        if _limit_reached:
+            return
+        if run_limit_expired():
+            await _finish_by_limit()
+            return
+    else:
+        _bot_should_run = True
         _leave_notified = False
-    _limit_reached = False
-    await _cancel_alert(_LIMIT_NOTIFICATION_ID)
-    _bot_should_run = True
+        _limit_reached = False
+        await _cancel_alert(_LIMIT_NOTIFICATION_ID)
     await _enable_wakelock()
     await start_android_foreground_service(bot_name, bot_image)
 
 
 async def stop_background_mode():
-    global _bot_should_run, _leave_notified
+    global _bot_should_run, _leave_notified, _run_started_ts, _run_deadline_ts
+    _run_started_ts = None                  # the run is over: the next start gets a fresh window
+    _run_deadline_ts = None
     if not _bot_should_run and not _fgs_running:
         return
     _bot_should_run = False
@@ -577,7 +670,8 @@ async def stop_background_mode():
     await stop_android_foreground_service()
     await _cancel_alert(_FGS_NOTIFICATION_ID)
     await _cancel_alert(_LEAVE_NOTIFICATION_ID)
-    await _cancel_alert(_LIMIT_NOTIFICATION_ID)
+    if not _limit_reached:                  # keep the "limit reached" notice the user must see
+        await _cancel_alert(_LIMIT_NOTIFICATION_ID)
 
 
 async def update_android_status_notification(bot_name: str, online: bool, bot_image: str = ""):

@@ -572,7 +572,45 @@ class BotMainTab:
 
         ThemeEngine.subscribe(self._on_theme)
 
+    def _client_alive(self) -> bool:
+        _, client = self._bot_client()
+        try:
+            return client is not None and not client.is_closed()
+        except Exception:
+            return False
+
+    def _sync_with_server(self):
+        """Put the toggle back in line with the real bot state, e.g. when the bot was
+        stopped in the background by the run-time limit or the inactivity stop."""
+        if self._busy:
+            return
+        if self._server_online and not self._client_alive():
+            self._on_server_state_changed(False)
+        elif not self._server_online and self._client_is_ready():
+            self._on_server_state_changed(True)
+
+    def on_show(self):
+        self._sync_with_server()
+
+    def _ensure_sync_loop(self):
+        ev = getattr(self, '_sync_stop', None)
+        if ev is not None and not ev.is_set():
+            return
+        stop = self._sync_stop = threading.Event()
+
+        def loop():
+            while not stop.wait(5):
+                try:
+                    self._sync_with_server()
+                except Exception:
+                    pass
+
+        threading.Thread(target=loop, daemon=True).start()
+
     def dispose(self):
+        ev = getattr(self, '_sync_stop', None)
+        if ev is not None:
+            ev.set()
         _theme_unsub(self._on_theme)
         srv, _ = self._bot_client()
         unreg = getattr(srv, 'unregister_state_listener', None)
@@ -979,6 +1017,7 @@ class BotMainTab:
         self._page.update()
 
     def build(self) -> ft.Control:
+        self._ensure_sync_loop()
         if self._avatar_picker not in self._page.services:
             self._page.services.append(self._avatar_picker)
 

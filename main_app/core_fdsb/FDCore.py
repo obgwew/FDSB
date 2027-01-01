@@ -178,6 +178,7 @@ class ExecutionContext(ResolverMixin, InlineCmdsMixin, MathOpsMixin):
         self.suppress_errors_message: str | None = None
         self.remove_links: bool = False
         self.ephemeral: bool = False
+        self.decimals_enabled: bool = False
         self._ephemeral_prepared: bool = False
         self.view = None
         self._view_dirty: bool = False

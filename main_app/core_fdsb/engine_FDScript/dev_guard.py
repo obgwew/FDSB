@@ -100,13 +100,36 @@ def is_command_blocked(name: str) -> bool:
     return False
 
 
+# Diagnostics for the restrictions are deliberately NOT localised: like a stack
+# trace, they always read the same (English) whatever the app language is, so
+# they can be searched for, quoted in bug reports and compared between users.
+# They are shown after the engine's own "Logic Error" prefix and location, e.g.
+#   🟠 Logic Error — [Line 3, Col 1] <message below>
+
+_HOW_TO_LIFT = "Disable it under Settings > Developer > Restrictions."
+
+
+def _restriction(label: str, key: str) -> str:
+    return f'developer restriction "{label}" ({key}=true)'
+
+
 def blocked_command_message(name: str) -> str:
-    return _translate("dev_blocked_command", name=f"${name}")
+    cmd = f"${name}"
+    if (name or "").strip().lower() in HTTP_COMMANDS:
+        by = _restriction("Block HTTP commands", "dev_block_http")
+    else:
+        by = "an active developer restriction"
+    return (f"{cmd} is disabled by {by}. "
+            f"Rejected during validation; the script was not executed. {_HOW_TO_LIFT}")
 
 
 def blocked_loops_message() -> str:
-    return _translate("dev_blocked_loops")
+    by = _restriction("Block loops", "dev_block_loops")
+    return (f"Loop constructs ($while / $for) are disabled by {by}. "
+            f"Rejected during validation; the script was not executed. {_HOW_TO_LIFT}")
 
 
 def blocked_scripts_message() -> str:
-    return _translate("dev_blocked_scripts")
+    by = _restriction("Block script execution", "dev_block_scripts")
+    return (f"Script execution is disabled by {by}. "
+            f"The script was not executed. {_HOW_TO_LIFT}")

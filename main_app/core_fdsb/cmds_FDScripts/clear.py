@@ -1,5 +1,4 @@
 # cmds_FDScripts/clear.py
-
 import re
 from datetime import timedelta
 
@@ -16,6 +15,57 @@ _USER_RE    = re.compile(r'^(?:<@!?(\d{15,25})>|(\d{15,25}))$')
 _TRUE_WORDS  = {"true", "yes", "1", "on"}
 _FALSE_WORDS = {"false", "no", "0", "off"}
 
+_URL_RE           = re.compile(r'https?://\S+', re.IGNORECASE)
+_CUSTOM_EMOJI_RE  = re.compile(r'<a?:\w{2,32}:\d{15,25}>')
+_UNICODE_EMOJI_RE = re.compile(
+    "[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B50\u2B55\u231A\u231B\u23E9-\u23F3\u23F8-\u23FA]"
+)
+_IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".tiff", ".avif", ".heic")
+
+def _is_image_attachment(a) -> bool:
+    ct = (getattr(a, "content_type", None) or "").lower()
+    if ct:
+        return ct.startswith("image/")
+    return (getattr(a, "filename", "") or "").lower().endswith(_IMAGE_EXT)
+
+
+def _f_images(m) -> bool:
+    if any(_is_image_attachment(a) for a in m.attachments):
+        return True
+    return any(getattr(e, "type", None) == "image" for e in m.embeds)
+
+
+def _f_emoji(m) -> bool:
+    c = m.content or ""
+    return bool(_CUSTOM_EMOJI_RE.search(c) or _UNICODE_EMOJI_RE.search(c))
+
+
+_FILTERS = {
+    "all":       lambda m: True,
+    "mentions":  lambda m: bool(m.mentions or m.role_mentions or m.mention_everyone),
+    "images":    _f_images,
+    "files":     lambda m: bool(m.attachments),
+    "stickers":  lambda m: bool(m.stickers),
+    "links":     lambda m: bool(_URL_RE.search(m.content or "")),
+    "embeds":    lambda m: bool(m.embeds),
+    "reactions": lambda m: bool(m.reactions),
+    "emoji":     _f_emoji,
+    "bot":       lambda m: m.author.bot,
+    "human":     lambda m: not m.author.bot,
+    "webhook":   lambda m: m.webhook_id is not None,
+    "system":    lambda m: m.is_system(),
+    "replies":   lambda m: m.type is discord.MessageType.reply,
+    "text":      lambda m: bool((m.content or "").strip())
+                           and not (m.attachments or m.embeds or m.stickers),
+    "voice":     lambda m: bool(getattr(m.flags, "voice", False)),
+    "edited":    lambda m: m.edited_at is not None,
+}
+
+_FILTER_NAMES = " ".join(f"`{n}`" for n in _FILTERS)
+
+
+def _matches(msg, filters: list[str]) -> bool:
+    return any(_FILTERS[f](msg) for f in filters)
 
 def _target_channel(ctx: ExecutionContext):
     override = getattr(ctx, "_channel_override", None)
@@ -44,7 +94,10 @@ async def _delete_messages(channel, msgs: list) -> int:
     for i in range(0, len(recent), 100):
         chunk = recent[i:i + 100]
         if len(chunk) == 1:
-            await chunk[0].delete()
+            try:
+                await chunk[0].delete()
+            except discord.NotFound:
+                continue
         else:
             await channel.delete_messages(chunk)
         done += len(chunk)
@@ -57,18 +110,17 @@ async def _delete_messages(channel, msgs: list) -> int:
             pass
     return done
 
-
 async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: discord.abc.Messageable) -> None:
-    if len(args) > 3:
+    if len(args) > 4:
         await _send_error(ch, FDSyntaxError(
-            f"`$clear` — takes at most 3 arguments `$clear[Amount;user id;remove pinned]`, got {len(args)}"
+            f"`$clear` — takes at most 4 arguments "
+            f"`$clear[Amount;User/Bot ID;Filter;Remove pinned]`, got {len(args)}"
         ))
         return
 
-    raw = [ctx.resolve(a).strip() for a in args] + [""] * (3 - len(args))
-    raw_amount, raw_user, raw_pinned = raw
+    raw = [ctx.resolve(a).strip() for a in args] + [""] * (4 - len(args))
+    raw_amount, raw_user, raw_filter, raw_pinned = raw
 
-    # ── Amount ───────────────────────────────────────────────
     if not raw_amount:
         amount = _CLEAR_DEFAULT
     else:
@@ -89,7 +141,6 @@ async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: disc
             ))
             return
 
-    # ── User id (optional) ───────────────────────────────────
     user_id = None
     if raw_user:
         m = _USER_RE.match(raw_user)
@@ -100,7 +151,22 @@ async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: disc
             return
         user_id = int(m.group(1) or m.group(2))
 
-    # ── Remove pinned (optional, default: keep pinned) ───────
+    filters = ["all"]
+    if raw_filter:
+        names = [p.strip().lower() for p in raw_filter.split(",")]
+        for name in names:
+            if not name:
+                await _send_error(ch, FDLogicError(
+                    f"`$clear` — empty filter name in: `{raw_filter}`. Valid filters: {_FILTER_NAMES}"
+                ))
+                return
+            if name not in _FILTERS:
+                await _send_error(ch, FDLogicError(
+                    f"`$clear` — unknown filter `{name}`. Valid filters: {_FILTER_NAMES}"
+                ))
+                return
+        filters = names
+
     remove_pinned = False
     if raw_pinned:
         word = raw_pinned.lower()
@@ -114,7 +180,6 @@ async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: disc
             ))
             return
 
-    # ── Channel & permissions ────────────────────────────────
     channel = _target_channel(ctx)
     guild   = getattr(channel, "guild", None)
     if channel is None or guild is None or not hasattr(channel, "delete_messages"):
@@ -130,13 +195,14 @@ async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: disc
         ))
         return
 
-    # ── Collect exactly `amount` matching messages, then delete ──
     try:
         found = []
         async for msg in channel.history(limit=_SCAN_CAP, before=_trigger_anchor(ctx, channel)):
             if user_id is not None and msg.author.id != user_id:
                 continue
             if msg.pinned and not remove_pinned:
+                continue
+            if not _matches(msg, filters):
                 continue
             found.append(msg)
             if len(found) >= amount:
@@ -157,4 +223,6 @@ async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: disc
 
     scope = f"user {user_id}" if user_id is not None else "everyone"
     pins  = "pinned included" if remove_pinned else "pinned kept"
-    ctx.log_event(f"clear [{amount}; {scope}; {pins}] → deleted {deleted} message(s)")
+    ctx.log_event(
+        f"clear [{amount}; {scope}; filter={','.join(filters)}; {pins}] → deleted {deleted} message(s)"
+    )

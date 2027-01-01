@@ -36,37 +36,68 @@ def _bot_id_from_token(token: str) -> str:
         return ''
 
 
-def _discord_request(path: str, token: str = '', timeout: float = 6.0):
+_LAST_ERROR = ''
+
+
+def _ssl_contexts():
+    """SSL contexts to try in order: certifi bundle first, then the system store.
+    Certificate verification is never disabled (the bot token is sent over this connection)."""
     import ssl
+    ctxs = []
+    try:
+        import certifi
+        ctxs.append(ssl.create_default_context(cafile=certifi.where()))
+    except Exception:
+        pass
+    try:
+        ctxs.append(ssl.create_default_context())
+    except Exception:
+        pass
+    return ctxs or [None]
+
+
+def _discord_request(path: str, token: str = '', timeout: float = 10.0):
+    global _LAST_ERROR
+    import re
     import urllib.request
     import urllib.error
-
-    try:
-        ctx = ssl.create_default_context()
-    except Exception:
-        ctx = ssl._create_unverified_context()
 
     try:
         from main_app.version import get_app_version
         app_ver = get_app_version()
     except Exception:
-        app_ver = 'unknown'
-    headers = {'User-Agent': f'DiscordBot (https://github.com/obgwew/FDSB, v{app_ver})'}
+        app_ver = ''
+    app_ver = re.sub(r'[^0-9.]', '', str(app_ver)) or '1.0'
+
+    headers = {'User-Agent': f'DiscordBot (https://github.com/obgwew/FDSB, {app_ver})'}
     if token:
         headers['Authorization'] = f'Bot {token}'
     req = urllib.request.Request(f'{_DISCORD_API}{path}', headers=headers, method='GET')
 
     start = time.perf_counter()
-    try:
-        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
-            status = resp.status
-            body = resp.read().decode('utf-8')
-    except urllib.error.HTTPError as he:
-        return he.code, None, (time.perf_counter() - start) * 1000
-    except Exception:
-        return 0, None, (time.perf_counter() - start) * 1000
+    body = None
+    status = 0
+    _LAST_ERROR = ''
+
+    for ctx in _ssl_contexts():
+        try:
+            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+                status = resp.status
+                body = resp.read().decode('utf-8')
+            _LAST_ERROR = ''
+            break
+        except urllib.error.HTTPError as he:
+            _LAST_ERROR = f'HTTP {he.code}'
+            print(f'[Intents] {path} -> HTTP {he.code}')
+            return he.code, None, (time.perf_counter() - start) * 1000
+        except Exception as e:
+            _LAST_ERROR = f'{type(e).__name__}: {e}'
+            print(f'[Intents] {path} failed: {_LAST_ERROR}')
+            # try the next SSL context (certifi -> system)
 
     elapsed = (time.perf_counter() - start) * 1000
+    if body is None:
+        return 0, None, elapsed
     try:
         data = json.loads(body)
     except Exception:
@@ -86,7 +117,7 @@ def _read_bot_intents(token: str):
 
 
 def _ping_discord():
-    status, _data, ms = _discord_request('/gateway', timeout=5.0)
+    status, _data, ms = _discord_request('/gateway', timeout=10.0)
     return round(ms) if status == 200 else None
 
 
@@ -401,7 +432,10 @@ class BotIntentsView:
             for k in _INTENT_KEYS:
                 self._state[k] = None
             self._reach = (err == 'invalid_bot_token')
-            self._notify(self._t(err))
+            msg = self._t(err)
+            if err == 'intents_check_failed' and _LAST_ERROR:
+                msg = f'{msg} ({_LAST_ERROR})'
+            self._notify(msg)
 
         self._busy = False
         self._refresh()

@@ -1,19 +1,10 @@
-welcome to update 2.5.2
+What's new in 2.5.3
 
-# add:
+New:
+• More commands
+• Unlock custom themes by watching an ad
+• More UI elements
 
-- ability to switch between bots with ease 
-
-- more random & reaction commands 
-
-- developer & codeEditing settings
-
-- edit make bot ui
-
-# fixdded:
-
-- some commands
-
-- some ui
-
-- return Bot flies on backup
+Fixed and improved:
+• Fixes for some commands
+• UI fixes and improvements

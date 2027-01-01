@@ -205,6 +205,7 @@ class _PreScanDirectives:
         _PreScanDirectives._suppress_errors(interpreter, ctx)
         _PreScanDirectives._remove_links(interpreter, ctx)
         _PreScanDirectives._ephemeral(interpreter, ctx, tokens=tokens)
+        _PreScanDirectives._decimals(interpreter, ctx, tokens=tokens)
 
     @staticmethod
     def _suppress_errors(interpreter: 'Interpreter', ctx: ExecutionContext) -> None:
@@ -213,6 +214,15 @@ class _PreScanDirectives:
     @staticmethod
     def _remove_links(interpreter: 'Interpreter', ctx: ExecutionContext) -> None:
         ctx.remove_links = _scan_remove_links(interpreter.script_text)
+
+    @staticmethod
+    def _decimals(interpreter: 'Interpreter', ctx: ExecutionContext, tokens: list | None = None) -> None:
+        if tokens is None:
+            tokens = interpreter._tokenise_all()
+
+        ctx.decimals_enabled = any(
+            isinstance(tok, Command) and tok.name == "enableDecimals" for tok in tokens
+        )
 
     @staticmethod
     def _ephemeral(interpreter: 'Interpreter', ctx: ExecutionContext, tokens: list | None = None) -> None:
@@ -258,6 +268,14 @@ class Interpreter(ControlFlowMixin, FunctionsMixin, SyncModeMixin):
             message = dev_guard.blocked_scripts_message()
             ctx.log_event(message)
             print(f"[FDScript] {message}")
+            err = FDLogicError(message)
+            ch = getattr(getattr(ctx, 'message', None), 'channel', None)
+            if ch is not None:
+                try:
+                    await ch.send(f"{err._icon} **{err._category}** — {err.display()}",
+                                  allowed_mentions=discord.AllowedMentions.none())
+                except Exception as e:
+                    print(f"[FDScript] Failed to send script-blocked message: {e}")
             return
 
         ctx.script_lines = self.source_lines
@@ -901,9 +919,6 @@ class Interpreter(ControlFlowMixin, FunctionsMixin, SyncModeMixin):
             ctx.log_event(f"syncMode → ${cmd.name}: sending the batch so far, then waiting")
             await self._flush_sync_batch(ctx)
 
-        # reaction commands never go through the syncMode batch: they run right
-        # away on the real channel. Commands that need a message that already
-        # exists on Discord ($addBotReactions) get the batch sent first.
         sync_flush_first = ctx.sync_mode and cmd.name in self._SYNC_FLUSH_FIRST
         if sync_flush_first:
             ctx.log_event(f"syncMode → ${cmd.name}: sending the batch so far, then running it right away")

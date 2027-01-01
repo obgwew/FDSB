@@ -64,8 +64,11 @@ class InlineCmdsMixin:
         if cmd_name == 'randomint':
             parts = [x.strip() for x in inner.split(';')]
             if len(parts) == 2:
-                a = int(float(parts[0])) if parts[0] else 0
-                b = int(float(parts[1])) if parts[1] else 0
+                a = float(parts[0]) if parts[0] else 0.0
+                b = float(parts[1]) if parts[1] else 0.0
+                if self.decimals_enabled:
+                    return self._format_number(round(random.uniform(min(a, b), max(a, b)), 3))
+                a, b = int(a), int(b)
                 return str(random.randint(min(a, b), max(a, b)))
             self._abort_with_error(FDLogicError("`$randomint` requires two arguments: `$randomint[min; max]`"), pos)
         if cmd_name == 'randomstr':

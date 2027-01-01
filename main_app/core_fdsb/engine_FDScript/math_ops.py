@@ -23,6 +23,14 @@ class MathOpsMixin:
             return self._math_power(inner, pos)
         return None
 
+    def _format_number(self, res) -> str:
+        if math.isfinite(res):
+            if not self.decimals_enabled:
+                return str(math.trunc(round(res, 9)))
+            if float(res).is_integer():
+                return str(int(res))
+        return str(res)
+
     def _math_basic(self, cmd_name: str, inner: str, pos: int) -> str:
 
         parts = _split_args(inner)
@@ -66,7 +74,7 @@ class MathOpsMixin:
                     self._abort_with_error(FDRuntimeError("Division by zero in math operation (mod)"), pos)
                 res %= v
 
-        return str(int(res)) if float(res).is_integer() else str(res)
+        return self._format_number(res)
 
     def _math_rounding(self, cmd_name: str, inner: str, pos: int) -> str:
 
@@ -128,4 +136,4 @@ class MathOpsMixin:
                 pos
             )
 
-        return str(int(res)) if float(res).is_integer() else str(res)
+        return self._format_number(res)

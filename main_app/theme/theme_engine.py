@@ -94,7 +94,13 @@ ACCENTS = {
 DEFAULT_THEME  = 'midnight'
 DEFAULT_ACCENT = 'blurple'
 VISIBLE_THEMES = ['midnight', 'amoled', 'graphite']
-HIDDEN_THEME   = 'navy'      
+HIDDEN_THEME   = 'navy'
+
+# User-made surface: the user picks the background and the card colour, every
+# other surface colour is derived from those two (see derive_surface).
+CUSTOM_SURFACE     = 'custom_surface'
+DEFAULT_CUSTOM_BG   = '#1F1A2E'
+DEFAULT_CUSTOM_CARD = '#2B2342'
 
 LEGACY_THEMES = {
     'system_da':   ('midnight', 'sky',     False),
@@ -103,6 +109,38 @@ LEGACY_THEMES = {
     'blue_sky':    (DEFAULT_THEME, DEFAULT_ACCENT, False),
     'yellow_bile': (DEFAULT_THEME, DEFAULT_ACCENT, False),
 }
+
+def derive_surface(bg: str, card: str) -> dict:
+    """Build a full surface (same keys as SURFACES entries) from two colours.
+
+    Text colour is picked for contrast, so light backgrounds work too; borders,
+    inputs and dividers are nudged away from the card colour.
+    """
+    light_ink, dark_ink = '#F2F4F8', '#14161C'
+    worst = lambda ink: min(_contrast(ink, bg), _contrast(ink, card))
+    text  = light_ink if worst(light_ink) >= worst(dark_ink) else dark_ink
+    dark  = text == light_ink          # light text  <=>  dark surface
+    toward = '#FFFFFF' if dark else '#000000'
+
+    # dim text: as faint as possible while staying readable on the card
+    text_dim = text
+    for step in range(8, -1, -1):
+        cand = _mix(text, card, step * 0.07)
+        if _contrast(cand, card) >= 4.5:
+            text_dim = cand
+            break
+
+    card_border = _mix(card, toward, 0.12)
+    footer      = _mix(bg, card, 0.5)
+    return {
+        'name_key': 'surface_custom', 'dark': dark,
+        'bg': bg, 'card_bg': card, 'card_border': card_border,
+        'footer_bg': footer, 'input_bg': _mix(card, toward, 0.06),
+        'input_border': _mix(card, toward, 0.20),
+        'text': text, 'text_dim': text_dim,
+        'divider': card_border, 'nav_bg': footer,
+    }
+
 
 _SEMANTIC = {'success': '#3FBF86', 'danger': '#EF6A7D', 'warning': '#E6C757'}
 
@@ -197,6 +235,19 @@ class _ThemeEngine:
     @property
     def current_outline(self) -> bool:
         return self._current_outline
+
+    @property
+    def custom_key(self) -> str:
+        return CUSTOM_SURFACE
+
+    def register_custom_surface(self, bg: str, card: str):
+        """Create / refresh the user-made surface. Call before resolve()/apply()."""
+        SURFACES[CUSTOM_SURFACE] = derive_surface(bg, card)
+        ALL_THEMES[CUSTOM_SURFACE] = {
+            'swatch_a': ACCENTS[DEFAULT_ACCENT][0],
+            'swatch_b': bg,
+            'data': build_theme(CUSTOM_SURFACE, DEFAULT_ACCENT, False),
+        }
 
     def legacy(self, theme_key: str):
         return LEGACY_THEMES.get(theme_key)

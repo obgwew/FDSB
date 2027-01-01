@@ -4,6 +4,21 @@ import discord
 from FDScript import ExecutionContext, Command, FDLogicError, _send_error
 
 
+def _is_prime(n: int) -> bool:
+    if n < 2:
+        return False
+    if n < 4:
+        return True
+    if n % 2 == 0 or n % 3 == 0:
+        return False
+    i = 5
+    while i * i <= n:
+        if n % i == 0 or n % (i + 2) == 0:
+            return False
+        i += 6
+    return True
+
+
 def _check(formula: str, value: str) -> bool:
     f = formula.strip().lower()
     v = value.strip()
@@ -56,6 +71,13 @@ def _check(formula: str, value: str) -> bool:
             except ValueError:
                 return False
 
+        case "prime":
+            try:
+                n = int(v)
+                return "." not in v and _is_prime(n)
+            except ValueError:
+                return False
+
         case "dec":
             try:
                 float(v)
@@ -94,7 +116,7 @@ async def execute(cmd: Command, args: list[str], ctx: ExecutionContext, ch: disc
     if len(args) < 2:
         await _send_error(ch, FDLogicError(
             "`$isNumber` requires two arguments: `$isNumber[formula; value]`\n"
-            "Formulas: `int` `nat` `pos` `neg` `zero` `even` `odd` `dec` `frac` `num`"
+            "Formulas: `int` `nat` `pos` `neg` `zero` `even` `odd` `prime` `dec` `frac` `num`"
         ))
         return
 

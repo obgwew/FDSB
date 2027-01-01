@@ -21,7 +21,7 @@ import urllib.parse
 import flet as ft
 
 from main_app.status.status_view import BotStatusView
-from main_app.status.intents_view import BotIntentsView
+from main_app.status.intents_view import BotIntentsView, _ssl_contexts
 from main_app.load.token_vault import TokenVault
 from main_app.load.loading_view import LoadingScreen
 
@@ -122,53 +122,36 @@ def _inspect_bot_token(token: str) -> tuple[bool, str]:
     except Exception:
         return False, 'invalid_bot_token'
 
-    try:
-        import urllib.request
-        import urllib.error
-        import ssl
+    import urllib.request
+    import urllib.error
 
+    req = urllib.request.Request(
+        "https://discord.com/api/v10/users/@me",
+        headers={
+            "Authorization": f"Bot {clean}",
+            "User-Agent": "DiscordBot (https://github.com/obgwew, 1.0)",
+        },
+        method="GET",
+    )
+
+    for ctx in _ssl_contexts():
         try:
-            ssl_ctx = ssl.create_default_context()
-        except Exception:
-            ssl_ctx = ssl._create_unverified_context()
-
-        bot_req = urllib.request.Request(
-            "https://discord.com/api/v10/users/@me",
-            headers={
-                "Authorization": f"Bot {clean}",
-                "User-Agent": "DiscordBot (https://github.com/obgwew, v1.0)",
-            },
-            method="GET",
-        )
-
-        try:
-            with urllib.request.urlopen(bot_req, timeout=5, context=ssl_ctx) as resp:
-                if resp.status == 200:
-                    user_data = json.loads(resp.read().decode('utf-8'))
-                    if user_data.get("bot") is True:
-                        return True, 'token_valid'
-                    else:
-                        return False, 'selfbot_token_blocked'
+            with urllib.request.urlopen(req, timeout=10, context=ctx) as resp:
+                user_data = json.loads(resp.read().decode('utf-8'))
+            if user_data.get("bot") is True:
+                return True, 'token_valid'
+            return False, 'selfbot_token_blocked'
         except urllib.error.HTTPError as he:
+            print(f'[Token] HTTP {he.code}')
             if he.code == 401:
-                try:
-                    user_req = urllib.request.Request(
-                        "https://discord.com/api/v10/users/@me",
-                        headers={
-                            "Authorization": clean,
-                            "User-Agent": "Mozilla/5.0",
-                        },
-                        method="GET",
-                    )
-                    with urllib.request.urlopen(user_req, timeout=4, context=ssl_ctx) as u_resp:
-                        if u_resp.status == 200:
-                            return False, 'selfbot_token_blocked'
-                except Exception:
-                    pass
                 return False, 'invalid_bot_token'
-    except Exception:
-        pass
+            # 403 / 429 / 5xx: cannot decide, do not block saving
+            return True, 'token_valid'
+        except Exception as e:
+            print(f'[Token] network error: {type(e).__name__}: {e}')
+            # try the next SSL context (certifi -> system)
 
+    # Discord could not be reached at all: do not block saving
     return True, 'token_valid'
 
 
@@ -227,13 +210,15 @@ class BotSettingsTab:
             content=ft.Row(
                 [
                     ft.Icon(ft.Icons.DELETE_FOREVER, color='#FFFFFF', size=18),
-                    ft.Text(_t('delete_bot_perm'), color='#FFFFFF', weight=ft.FontWeight.BOLD),
+                    ft.Text(_t('delete_bot_perm'), color='#FFFFFF', weight=ft.FontWeight.BOLD,
+                            text_align=ft.TextAlign.CENTER, expand=True, expand_loose=True),
                 ],
                 spacing=8,
-                tight=True,
                 alignment=ft.MainAxisAlignment.CENTER,
             ),
             on_click=self._show_captcha,
+            height=52 if is_mobile() else 46,
+            col={'xs': 12, 'sm': 8, 'md': 6, 'lg': 4, 'xl': 3},
             style=ft.ButtonStyle(
                 bgcolor=_c('danger'),
                 color='#FFFFFF',
@@ -278,9 +263,6 @@ class BotSettingsTab:
         self._root_col: ft.Column = None
         self._status_view: BotStatusView | None = None
         self._intents_view: BotIntentsView | None = None
-
-    async def _open_link(self, url: str):
-        await self._page.launch_url(url)
 
     def swipe_blocked(self) -> bool:
         return self._status_view is not None or self._intents_view is not None
@@ -330,7 +312,6 @@ class BotSettingsTab:
                         self._build_status_bot_section(),
                         self._build_export_section(),
                         self._build_intents_section(),
-                        self._build_info_section(),
                         self._build_delete_section(),
                         ft.Container(height=24),
                     ],
@@ -358,7 +339,6 @@ class BotSettingsTab:
             self._build_status_bot_section(),
             self._build_export_section(),
             self._build_intents_section(),
-            self._build_info_section(),
             self._build_delete_section(),
             ft.Container(height=24),
         ]
@@ -614,24 +594,6 @@ class BotSettingsTab:
         self._container.content = self._root_col
         self._page.update()
 
-    def _build_info_section(self) -> ft.Control:
-        rows = [
-            ('github',  'https://github.com/obgwew/FDSB'),
-            ('discord', 'https://discord.gg/y8ka8fezb5'),
-        ]
-        return ft.Column(
-            [
-                self._section_title(_t('info_section'), ft.Icons.INFO_OUTLINE_ROUNDED),
-                _card_container(
-                    ft.Column(
-                        [self._info_row(lk, url) for lk, url in rows],
-                        spacing=8,
-                    ),
-                ),
-            ],
-            spacing=8,
-        )
-
     def _generate_noise_captcha_content(self) -> ft.Control:
         noise_layers = []
 
@@ -762,23 +724,27 @@ class BotSettingsTab:
                     [self._captcha_field],
                     alignment=ft.MainAxisAlignment.CENTER,
                 ),
-                ft.Row(
+                ft.ResponsiveRow(
                     [
                         ft.TextButton(
                             content=ft.Text(_t('cancel'), color=_c('text_dim'), weight=ft.FontWeight.W_500),
                             on_click=self._hide_captcha,
+                            height=48 if is_mobile() else 42,
+                            col={'xs': 12, 'sm': 6, 'md': 4, 'lg': 3, 'xl': 2},
                         ),
                         ft.FilledButton(
                             content=ft.Row(
                                 [
                                     ft.Icon(ft.Icons.WARNING_ROUNDED, color='#FFFFFF', size=18),
-                                    ft.Text(_t('confirm_delete'), color='#FFFFFF', weight=ft.FontWeight.BOLD),
+                                    ft.Text(_t('confirm_delete'), color='#FFFFFF', weight=ft.FontWeight.BOLD,
+                                            text_align=ft.TextAlign.CENTER, expand=True, expand_loose=True),
                                 ],
                                 spacing=6,
-                                tight=True,
                                 alignment=ft.MainAxisAlignment.CENTER,
                             ),
                             on_click=self._execute_deletion,
+                            height=48 if is_mobile() else 42,
+                            col={'xs': 12, 'sm': 6, 'md': 4, 'lg': 3, 'xl': 2},
                             style=ft.ButtonStyle(
                                 bgcolor='#991B1B',
                                 color='#FFFFFF',
@@ -796,7 +762,7 @@ class BotSettingsTab:
             visible=False,
         )
 
-        delete_init_row = ft.Row(
+        delete_init_row = ft.ResponsiveRow(
             [self._delete_init_btn],
             alignment=ft.MainAxisAlignment.CENTER,
         )
@@ -842,33 +808,6 @@ class BotSettingsTab:
             ],
             spacing=8,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
-        )
-
-    def _info_row(self, label_key: str, url: str) -> ft.Control:
-        icons = {'github': ft.Icons.CODE_ROUNDED,
-                 'discord': ft.Icons.TAG}
-
-        colors = {'github': _c('accent'),
-                  'discord': '#5865F2'}
-
-        return ft.Container(
-            content=ft.Row(
-                [
-                    _icon_chip(icons.get(label_key, ft.Icons.LINK),
-                               bgcolor=_c('bg'),
-                               icon_color=colors.get(label_key, _c('accent')), size=32),
-                    ft.Text(_t(label_key), size=13, color=_c('text'),
-                            weight=ft.FontWeight.W_500, expand=True),
-                    ft.Icon(ft.Icons.OPEN_IN_NEW_ROUNDED, color=_c('text_dim'), size=16),
-                ],
-                spacing=10,
-                vertical_alignment=ft.CrossAxisAlignment.CENTER,
-            ),
-            height=52,
-            border_radius=10,
-            padding=ft.Padding(left=6, right=10, top=0, bottom=0),
-            ink=True,
-            on_click=lambda _, u=url: self._page.run_task(self._open_link, u),
         )
 
     async def _copy_text(self, text: str) -> bool:
@@ -1129,18 +1068,16 @@ class BotSettingsTab:
 
         async def _work(screen: LoadingScreen):
             existing = [p for p in targets if os.path.exists(p)]
-            total = len(existing) + 2          # folders + token + navigation
+            total = len(existing) + 2
             done = 0
             screen.set_progress(0.0)
 
-            # 1) folders first: if one fails, nothing else is touched and we stay here.
             for path in existing:
                 await asyncio.to_thread(shutil.rmtree, path)
                 print(f'[Settings] Deleted: {path}')
                 done += 1
                 screen.set_progress(done / total)
 
-            # 2) token (best effort: the bot is already gone at this point)
             if bot_id is not None:
                 try:
                     TokenVault.forget_cached(bot_id)
@@ -1152,7 +1089,7 @@ class BotSettingsTab:
 
             # 3) go to the main screen while the loading overlay is still covering the page
             self._bot_data = {}
-            go_home = self._on_bot_deleted or getattr(self._page, '_go_home', None)
+            go_home = getattr(self._page, '_go_home', None) or self._on_bot_deleted
             if callable(go_home):
                 go_home()
             elif self._on_bot_save:
@@ -1182,7 +1119,7 @@ class BotSettingsTab:
             or ''
         ).strip()
         if new_token != old_token:
-            is_valid, reason = _inspect_bot_token(new_token)
+            is_valid, reason = await asyncio.to_thread(_inspect_bot_token, new_token)
             if not is_valid:
                 err_msg = _t(reason)
                 self._token_field.error_text = err_msg
@@ -1202,7 +1139,7 @@ class BotSettingsTab:
                 cfg.pop('token', None)
                 cfg['token_storage'] = 'secure'
                 if new_token != old_token:
-                    cfg.pop('token_notice_ack', None)   # token is back: forget the "archived" notice
+                    cfg.pop('token_notice_ack', None)
                     await TokenVault.set(TokenVault.bot_id_from_dir(bot_dir), new_token)
                 with open(config_path, 'w', encoding='utf-8') as f:
                     json.dump(cfg, f, ensure_ascii=False, indent=2)

@@ -12,7 +12,6 @@ import shutil
 import logging
 import asyncio
 import time
-import zipfile 
 
 import flet as ft
 
@@ -128,13 +127,14 @@ def get_resource_path(*parts: str) -> str:
 from main_app.langs._translations import Translations
 from main_app.settings_app import (
     get_current_lang, init_theme, init_app_settings, apply_page_theme,
+    watch_premium,
 )
 from main_app.theme.theme_engine import ThemeEngine
 from main_app.main import BotDashboardScreen, TOKEN_NOTICE, token_notice_seen
 from main_app.load.motion import SlideStack
-from main_app.load.updater import check_for_updates
 from main_app.load.token_vault import TokenVault
 from main_app.settings_app import SettingsAppScreen
+from main_app.load import ad_gate
 
 logging.getLogger('discord').setLevel(logging.INFO)
 
@@ -287,106 +287,6 @@ def bot_exists(bot_name: str) -> bool:
     return os.path.isfile(
         os.path.join(get_bot_dir(bot_name), 'bot_files', 'config.json')
     )
-
-_BACKUP_ROOTS      = ('bot_commands', 'bot_events', 'bot_vars')
-_BACKUP_KNOWN_TOPS = _BACKUP_ROOTS + ('bot_files',)
-_BACKUP_MAX_BYTES  = 300 * 1024 * 1024
-_CONFIG_PROTECTED  = {'id', 'name', 'image', 'token_storage', 'token', '_dir'}
-
-
-def _backup_members(zf: zipfile.ZipFile) -> list:
-    """[(ZipInfo, [path parts], is_dir)] with unsafe names dropped and a single
-    wrapper folder (e.g. "MyBot_backup/") stripped."""
-    entries = []
-    for info in zf.infolist():
-        name  = info.filename.replace('\\', '/')
-        parts = [p for p in name.split('/') if p not in ('', '.')]
-        if (not parts or name.startswith('/') or '..' in parts
-                or re.match(r'^[A-Za-z]:', parts[0]) or parts[0] == '__MACOSX'):
-            continue
-        entries.append((info, parts, info.is_dir() or name.endswith('/')))
-
-    tops = {p[0] for _, p, _ in entries}
-    if (len(tops) == 1 and next(iter(tops)) not in _BACKUP_KNOWN_TOPS
-            and any(len(p) > 1 for _, p, _ in entries)):
-        entries = [(i, p[1:], d) for i, p, d in entries if len(p) > 1]
-    return entries
-
-
-def is_valid_backup_zip(path: str) -> bool:
-    try:
-        with zipfile.ZipFile(path, 'r') as zf:
-            entries = _backup_members(zf)
-    except Exception:
-        return False
-    return any(parts[0] in _BACKUP_ROOTS for _, parts, _ in entries)
-
-
-def restore_bot_backup(bot_dir: str, zip_path: str, keep_image: bool = False) -> tuple:
-    """Blocking. Returns (restored_file_count, error_text). keep_image=True when the
-    user picked an image for the new bot (the backup's avatar is then ignored)."""
-    root        = os.path.realpath(bot_dir)
-    restored    = 0
-    old_cfg     = None
-    avatar_dest = ''
-
-    try:
-        with zipfile.ZipFile(zip_path, 'r') as zf:
-            entries = _backup_members(zf)
-            if sum(i.file_size for i, _, d in entries if not d) > _BACKUP_MAX_BYTES:
-                return 0, 'backup is too large'
-
-            for info, parts, is_dir in entries:
-                if is_dir:
-                    continue
-                rel = '/'.join(parts)
-
-                if rel == 'bot_files/config.json':
-                    try:
-                        old_cfg = json.loads(zf.read(info).decode('utf-8'))
-                    except Exception:
-                        old_cfg = None
-                    continue
-                if rel.endswith('.tmp'):
-                    continue
-
-                is_avatar = len(parts) == 1 and os.path.splitext(parts[0])[0] == 'avatar'
-                if is_avatar and keep_image:
-                    continue
-
-                dest = os.path.realpath(os.path.join(root, *parts))
-                if dest != root and not dest.startswith(root + os.sep):
-                    continue                       # path escapes the bot folder
-                os.makedirs(os.path.dirname(dest), exist_ok=True)
-                with zf.open(info) as src, open(dest, 'wb') as out:
-                    shutil.copyfileobj(src, out)
-                restored += 1
-                if is_avatar:
-                    avatar_dest = dest
-    except Exception as ex:
-        return restored, str(ex)
-
-    # Merge the backup's extra config keys into the NEW bot's config
-    cfg_path = os.path.join(root, 'bot_files', 'config.json')
-    try:
-        with open(cfg_path, 'r', encoding='utf-8') as f:
-            cfg = json.load(f)
-        changed = False
-        if isinstance(old_cfg, dict):
-            for k, v in old_cfg.items():
-                if k not in _CONFIG_PROTECTED:
-                    cfg[k] = v
-                    changed = True
-        if avatar_dest and not cfg.get('image'):
-            cfg['image'] = avatar_dest
-            changed = True
-        if changed:
-            with open(cfg_path, 'w', encoding='utf-8') as f:
-                json.dump(cfg, f, ensure_ascii=False, indent=2)
-    except Exception as ex:
-        return restored, str(ex)
-
-    return restored, ''
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -778,20 +678,9 @@ def build_bot_card(
         border=ft.Border(left=side, top=side, right=side, bottom=side),
         data={'dir': bot_data.get('_dir', ''), 'cmds': cmds_lbl, 'vars': vars_lbl,
               'badge': badge},
-        # tapping anywhere on the card opens the bot (the arrow button still works)
         ink=True,
         on_click=lambda _: on_open_dashboard(bot_data),
     )
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-#  COMMUNITY CARD (compact strip shown under the bots list)
-#  The banner lives inside the same strip: a wave that is faint on one side and
-#  fully visible on the other. It is drawn from a small generated SVG, so it
-#  always follows the theme's Discord colour.
-#  Optional artwork: main_app/icons/community_banner.png (shown with the same
-#  fade instead of the wave) and main_app/icons/community_logo.png (square logo).
-# ══════════════════════════════════════════════════════════════════════════════
 
 def _community_wave_svg(color: str) -> str:
     return (
@@ -938,9 +827,16 @@ def build_community_card(on_open) -> ft.Container:
 # ══════════════════════════════════════════════════════════════════════════════
 
 async def create_bot(page: ft.Page, data: dict) -> bool:
-    """Create the bot folder, store the token in the vault and (optionally)
-    restore a backup into it. Returns True when the bot exists afterwards."""
+    """Create the bot folder and store the token in the vault.
+    Returns True when the bot exists afterwards."""
     token = data.get('token', '')
+
+    # first bot is free, later ones need an ad
+    if ad_gate.ads_required(APP_DATA_DIR, bool(load_all_bots())):
+        if not await ad_gate.show_ad(page):
+            _show_warning(page, _tr('ad_unavailable',
+                'The ad could not be shown. Check your connection and try again.'))
+            return False
 
     try:
         config = save_bot_data(data)
@@ -962,21 +858,7 @@ async def create_bot(page: ft.Page, data: dict) -> bool:
         _show_warning(page, _t('token_store_failed'))
         return False
 
-    import_zip = data.get('import_zip', '')
-    if import_zip and os.path.isfile(import_zip):
-        count, err = await asyncio.to_thread(
-            restore_bot_backup, bot_dir, import_zip, bool(data.get('image')))
-        if os.path.basename(os.path.dirname(import_zip)) == '_import_tmp':
-            shutil.rmtree(os.path.dirname(import_zip), ignore_errors=True)
-        if err:
-            print(f'[FDSB] backup restore failed after {count} files: {err}')
-            _show_warning(
-                page,
-                _tr('import_zip_restore_failed',
-                    'The bot was created, but restoring the backup failed: {error}'
-                    ).format(error=err),
-            )
-
+    ad_gate.enable_ads(APP_DATA_DIR)
     return True
 
 
@@ -994,8 +876,6 @@ class CreateBotScreen:
         self._agree_privacy = False
 
         self._file_picker        = ft.FilePicker()
-        self._import_file_picker = ft.FilePicker()
-        self._import_zip_path    = ''
 
         # ── avatar ───────────────────────────────────────────────────────────
         self._avatar_stack = ft.Stack(
@@ -1064,31 +944,6 @@ class CreateBotScreen:
                 spacing=6, tight=True,
             ),
             on_click=lambda _: self._page.run_task(_open_url, self._page, DISCORD_PORTAL_URL),
-        )
-
-        # ── backup import ────────────────────────────────────────────────────
-        self._import_status_text = ft.Text('', size=11)
-        self._import_btn = ft.OutlinedButton(
-            content=ft.Row(
-                [ft.Icon(ft.Icons.UNARCHIVE_OUTLINED, size=16, color=_c('accent')),
-                 ft.Text(_t('import_zip_btn'), size=13, color=_c('accent'))],
-                spacing=6, tight=True,
-            ),
-            on_click=self._pick_import_zip,
-            disabled=True,
-            style=ft.ButtonStyle(
-                side=ft.BorderSide(1, _c('accent')),
-                shape=ft.RoundedRectangleBorder(radius=10),
-                padding=ft.Padding(left=12, top=8, right=12, bottom=8),
-            ),
-        )
-        self._import_clear_btn = ft.IconButton(
-            icon=ft.Icons.CLOSE,
-            icon_size=16,
-            icon_color=_c('danger'),
-            visible=False,
-            tooltip=_t('import_zip_clear'),
-            on_click=self._clear_import_zip,
         )
 
         # ── agreements ───────────────────────────────────────────────────────
@@ -1169,21 +1024,6 @@ class CreateBotScreen:
         return self._agree_policy and self._agree_privacy
 
     def _refresh_state(self):
-        name_ok  = bool((self._name_field.value or '').strip())
-        token    = (self._token_field.value or '').strip()
-        token_ok = bool(token) and is_valid_discord_token(token)
-        ready    = name_ok and token_ok
-
-        self._import_btn.disabled = (not ready) or self._busy
-
-        if self._import_zip_path:
-            pass
-        elif not ready:
-            self._import_status_text.value = _t('import_zip_disabled_hint')
-            self._import_status_text.color = _c('text_dim')
-        else:
-            self._import_status_text.value = ''
-
         self._create_btn.disabled  = (not self._consent_ok()) or self._busy
         self._consent_hint.visible = not self._consent_ok()
 
@@ -1203,7 +1043,7 @@ class CreateBotScreen:
         self._agree_privacy = bool(e.control.value)
         self._refresh_state()
 
-    # ── image / backup pickers ───────────────────────────────────────────────
+    # ── image picker ────────────────────────────────────────────────────
 
     async def _pick_image(self, _):
         self._ensure_service(self._file_picker)
@@ -1235,76 +1075,6 @@ class CreateBotScreen:
         )
         self._page.update()
 
-    def _import_msg(self, text: str, color_key: str = 'danger'):
-        self._import_status_text.value = text
-        self._import_status_text.color = _c(color_key)
-        self._page.update()
-
-    async def _pick_zip_files(self, with_data: bool = False):
-        # On phones the system picker greys out files whose MIME type it does not
-        # map to "zip" (zips sent through chat apps often arrive as octet-stream),
-        # so there the extension filter is dropped; the content is validated below.
-        kwargs = dict(dialog_title=_t('import_zip_pick_title'))
-        if is_mobile():
-            kwargs['file_type'] = ft.FilePickerFileType.ANY
-        else:
-            kwargs['file_type'] = ft.FilePickerFileType.CUSTOM
-            kwargs['allowed_extensions'] = ['zip']
-        if with_data:
-            kwargs['with_data'] = True
-        return await self._import_file_picker.pick_files(**kwargs)
-
-    async def _pick_import_zip(self, _):
-        try:
-            self._ensure_service(self._import_file_picker)
-            files = await self._pick_zip_files()
-            if not files:
-                return
-            path = files[0].path
-
-            if not path or not os.path.isfile(path):
-                # The platform gave no usable file path (happens on some phones):
-                # ask again, this time receiving the file content itself.
-                files = await self._pick_zip_files(with_data=True)
-                if not files:
-                    return
-                f = files[0]
-                data = getattr(f, 'bytes', None)
-                if not data:
-                    self._import_msg(_tr(
-                        'import_zip_no_access',
-                        'The system did not give the app access to this file. '
-                        'Move it to the Downloads folder and pick it again.'))
-                    return
-                tmp_dir = os.path.join(APP_DATA_DIR, '_import_tmp')
-                os.makedirs(tmp_dir, exist_ok=True)
-                path = os.path.join(tmp_dir, 'backup.zip')
-                with open(path, 'wb') as out:
-                    out.write(data)
-
-            if not await asyncio.to_thread(is_valid_backup_zip, path):
-                self._import_zip_path = ''
-                self._import_clear_btn.visible = False
-                self._import_msg(_t('import_zip_invalid'))
-                return
-
-            self._import_zip_path = path
-            self._import_clear_btn.visible = True
-            self._import_msg(
-                _t('import_zip_selected').format(file_name=os.path.basename(path)),
-                'success')
-        except Exception as ex:
-            print(f'[CreateBot] import zip pick failed: {ex!r}')
-            self._import_zip_path = ''
-            self._import_clear_btn.visible = False
-            self._import_msg(
-                f"{_tr('import_zip_error', 'Could not read the file')}: {ex}")
-
-    def _clear_import_zip(self, _):
-        self._import_zip_path = ''
-        self._import_clear_btn.visible = False
-        self._refresh_state()
-
     # ── submit ───────────────────────────────────────────────────────────────
 
     async def _submit(self, _):
@@ -1335,7 +1105,6 @@ class CreateBotScreen:
                 'name': name,
                 'token': token,
                 'image': self._img_path,
-                'import_zip': self._import_zip_path,
             })
         finally:
             if not ok:
@@ -1392,24 +1161,6 @@ class CreateBotScreen:
             spacing=12,
         ))
 
-        import_card = _card(ft.Column(
-            [
-                ft.Row(
-                    [self._import_btn, self._import_clear_btn],
-                    spacing=4,
-                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                ),
-                ft.Text(
-                    _tr('import_zip_includes',
-                        'Restores commands, events, variables and all other bot data '
-                        'from the backup.'),
-                    size=11, color=_c('text_dim'),
-                ),
-                self._import_status_text,
-            ],
-            spacing=8,
-        ))
-
         agree_card = _card(ft.Column(
             [
                 self._consent_row(
@@ -1438,8 +1189,6 @@ class CreateBotScreen:
             [
                 self._section_label(_t('new_bot')),
                 info_card,
-                self._section_label(_t('import_zip_btn')),
-                import_card,
                 self._section_label(_tr('agreements_title', 'Agreements')),
                 agree_card,
                 self._create_btn,
@@ -1734,6 +1483,7 @@ def _show_dashboard(page: ft.Page, bot_data: dict, push: bool = True):
 
 def _show_settings(page: ft.Page):
     screen = SettingsAppScreen(page=page, on_back=lambda: _show_main(page))
+    _CURRENT_SCREEN['settings'] = screen
 
     _CURRENT_SCREEN['kind']      = 'settings'
     _CURRENT_SCREEN['dashboard'] = None
@@ -1809,16 +1559,22 @@ async def main(page: ft.Page):
 
     _configure_window(page)
 
+    # ── fonts ────────────────────────────────────────────────────────────────
     fonts_dir = get_resource_path('main_app', 'langs', 'fonts')
     fonts = {}
     if os.path.isdir(fonts_dir):
-        for file in os.listdir(fonts_dir):
-            if file.lower().endswith('.ttf'):
-                name = os.path.splitext(file)[0]
-                fonts[name] = os.path.join(fonts_dir, file)
+        for file in sorted(os.listdir(fonts_dir)):
+            if file.lower().endswith(('.ttf', '.otf')):
+                fonts[os.path.splitext(file)[0]] = os.path.abspath(
+                    os.path.join(fonts_dir, file))
+
+    # regular.ttf if present, otherwise font1
+    default_font = next(
+        (n for n in ('regular', 'font1', 'font2') if n in fonts), None)
+    print(f'[Fonts] dir={fonts_dir}')
+    print(f'[Fonts] found={list(fonts)} default={default_font}')
 
     page.fonts = fonts
-    default_font = "Cairo" if "Cairo" in fonts else next(iter(fonts), "Cairo")
     page.theme = ft.Theme(font_family=default_font)
     page.dark_theme = ft.Theme(font_family=default_font)
 
@@ -1832,9 +1588,20 @@ async def main(page: ft.Page):
 
     page._bg_sync = _sync_page_bg
     ThemeEngine.subscribe(page._bg_sync)
+    # used after a bot is deleted: rebuild the bots list and show it
+    page._go_home = lambda: _show_main(page)
     page.bgcolor = ThemeEngine.hex('bg')
     
     _show_main(page)
+
+    def _on_premium_expired():
+        kind = _CURRENT_SCREEN.get('kind')
+        if kind == 'main':
+            _show_main(page)
+        elif kind == 'settings':
+            _CURRENT_SCREEN['settings'].refresh_theme()
+
+    page.run_task(watch_premium, page, _on_premium_expired)
 
     async def _initialize_background_mode():
         await asyncio.sleep(0.2)
@@ -1881,7 +1648,6 @@ async def main(page: ft.Page):
 
     page.on_keyboard_event = _on_key
 
-    page.run_task(check_for_updates, page, APP_DATA_DIR, get_platform())
 
 if __name__ == '__main__':
     ft.run(main)

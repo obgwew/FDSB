@@ -3,9 +3,10 @@
 
 # main_app/core_fdsb/engine_FDScript/definitions.py
 
-
+# Commands Triggers.
 KNOWN_COMMANDS: set[str] = {
     # a
+    "abs",
     "addBotReactions", "addButton", "addMessageReactions", "addSelectMenuOption", "addTimestamp", "addUserReactions",
     "and", "author", "authorAvatar", "authorIcon", "authorID",
     "authorName", "authorServerAvatar", "authorURL", "awaitInput", "awaitReactions",
@@ -24,7 +25,7 @@ KNOWN_COMMANDS: set[str] = {
     # e
     "editButton", "editChannelPerms", "editChannelTopic", "editEmbed", "editEmbedIn",
     "editIn", "editMessage", "editSelectMenu", "editSelectMenuOption", "editSplitOut",
-    "elif", "else", "emojiExists", "emojiName", "emoteCount", "endfor",
+    "elif", "else", "emojiExists", "emojiName", "emoteCount", "enableDecimals", "endfor",
     "endfunc", "endif", "endwhile", "ephemeral",
     # f
     "findChannel", "findRole", "findUser", "floor", "footer", "footerIcon",
@@ -38,7 +39,7 @@ KNOWN_COMMANDS: set[str] = {
     "hour", "httpAddHeader", "httpDelete", "httpGet", "httpPatch",
     "httpPost", "httpPut", "httpResult", "httpStatus",
     # i
-    "if", "image", "isAdmin", "isBooster", "isBot",
+    "if", "image", "isAdmin", "isBooster", "isBot", "isEmojiGif",
     "isNSFW", "isNumber", "isOwner",
     # j
     "joinSplitOut",
@@ -47,8 +48,8 @@ KNOWN_COMMANDS: set[str] = {
     # l
     "lastBotMessageID", "lastUserMessageID", "lineCount", "log", "lastPinTimestamp",
     # m
-    "math", "membersCount", "mention", "mentioned", "message", "messageID",
-    "minute", "mod", "modifyChannel", "modifyRolePerms", "month",
+    "math", "max", "membersCount", "mention", "mentioned", "message", "messageID",
+    "min", "minute", "mod", "modifyChannel", "modifyRolePerms", "month",
     "moveChannel", "mul",
     # n
     "newSelectMenu", "not", "numberAbbreviate", "numberSeparator",
@@ -67,8 +68,8 @@ KNOWN_COMMANDS: set[str] = {
     "round",
     # s
     "second", "sendEmbedMessage", "sendMessage", "serverIcon", "serverLeaderboard",
-    "serverOwnerID", "setBotStatus", "setGuildVar", "setUserVar", "setVar",
-    "slowmode", "sort", "splitIn", "splitOut", "strictArgs", "sub",
+    "serverOwnerID", "setBotStatus", "shardID", "sign", "sine", "setGuildVar", "setUserVar", "setVar",
+    "slowmode", "sort", "splitIn", "splitOut", "sqrt", "strictArgs", "sub",
     "sum", "suppressErrors", "switch", "syncChannel", "syncMode",
     # t
     "textCount", "thumbnail", "time", "timeout", "title", "toLowercase",
@@ -96,6 +97,23 @@ CONTROL_FLOW_COMMANDS: set[str] = {
 
 FUNCTION_COMMANDS: set[str] = {
     "func", "endfunc", "call",
+}
+
+# Events Triggers.
+EVENT_COMMANDS: set[str] = {
+    # messages
+    "$alwaysReply", "$messageContains", "$messageContainsAll", "$onBotMessage",
+    "$awaitedCommand", "$awaitedCommandError",
+    
+    # members, voice, server
+    "$onJoined", "$onLeave", "$onVoiceJoined", "$onVoiceLeave",
+    "$onBanAdd", "$onBanRemove", "$onBoostServer",
+    
+    # reactions, components
+    "$onReaction", "$onReactionChange", "$onInteraction",
+    
+    # bot
+    "$onBotOnline", "$task",
 }
 
 def get_reserved_names() -> set[str]:

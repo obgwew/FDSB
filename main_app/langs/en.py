@@ -3,7 +3,7 @@
 
 ENGLISH_DICT = {
     # ── Main Interface ────────────────────────────────────────
-    'main_title':          (1001, 'FDSB'),
+    'main_title':          (1001, 'Free Design Studio Bot - FDSB'),
     'no_bots_hint':        (1002, 'No bots found. Click "New Bot" to create one.'),
     'new_bot':             (1003, 'New Bot'),
     'discord':             (1004, 'Discord'),
@@ -498,4 +498,47 @@ ENGLISH_DICT = {
     # ── Archived bot (token missing after reinstall) ──────────
     'token_archived_badge':           (1454, 'Token needed'),
     'token_archived_banner':          (1455, 'This bot was archived in your storage before. Please re-enter the token to be able to use it.'),
+
+    # ── App info & licenses (full-page viewer) ────────────────
+    'app_info_tooltip':         (1456, 'About & licenses'),
+    'copyright_notice':         (1457, 'Copyright © {year} {holder}'),
+    'licenses_title':           (1458, 'Licenses'),
+    'licenses_open_hint':       (1459, 'Open-source components and their license texts'),
+    'licenses_components':      (1460, 'components'),
+    'licenses_types':           (1461, 'license types'),
+    'licenses_search':          (1462, 'Search components'),
+    'licenses_empty':           (1463, 'Nothing found'),
+    'licenses_not_generated':   (1464, 'The full license list has not been generated yet. Run main_app/load/gen_licenses.py before building.'),
+    'licenses_no_text':         (1465, 'No license text is bundled for this component.'),
+    'licenses_read_error':      (1466, 'Could not read the license text'),
+    'licenses_truncated':       (1467, 'The text is long and was cut here.'),
+    'licenses_load_more':       (1468, 'Show more'),
+    'about_section':          (1469, 'About'),
+    'discord_server':         (1470, 'Discord Server'),
+    'about_licensed_under':   (1471, 'Free software, licensed under {license}.'),
+    'accent_custom':          (1472, 'Custom color'),
+    'color_picker_title':     (1473, 'Pick a color'),
+    'color_picker_palette':   (1474, 'Palette'),
+    'color_picker_adjust':    (1475, 'Fine tune'),
+    'color_hue':              (1476, 'Hue'),
+    'color_saturation':       (1477, 'Saturation'),
+    'color_brightness':       (1478, 'Brightness'),
+    'color_hex_label':        (1479, 'Hex code'),
+    'color_hex_invalid':      (1480, 'Invalid color code'),
+    'color_apply':            (1481, 'Apply'),
+    'surface_custom':         (1482, 'Custom'),
+    'custom_colors_title':    (1483, 'Custom theme colors'),
+    'custom_bg_color':        (1484, 'Background'),
+    'custom_card_color':      (1485, 'Cards'),
+    'editor_stay_after_save_label': (1486, 'Stay in editor after saving'),
+    'editor_stay_after_save_desc':  (1487, 'Keep the editor open after Save. When off, you return to the commands list'),
+
+    # ── Premium themes (rewarded ads) ─────────────────────────
+    'premium_title':          (1488, 'Custom themes'),
+    'premium_watch':          (1489, 'Watch ad +24 h'),
+    'premium_offer':          (1490, 'Watch an ad to unlock custom themes for 24 hours. Each extra ad adds another day.'),
+    'premium_cancel':         (1491, 'Not now'),
+    'premium_locked':         (1492, 'Locked. Watch an ad to unlock for 24 hours.'),
+    'premium_left':           (1493, 'Time left: {d} d {h} h {m} min'),
+    'ad_unavailable':         (1494, 'The ad could not be shown. Check your connection and try again.'),
 }

@@ -15,6 +15,7 @@ import time
 import flet as ft
 
 from main_app.core_fdsb.FDScript import run_script
+from main_app.core_fdsb.engine_FDScript.definitions import EVENT_COMMANDS
 from main_app.core_fdsb.FDCore import set_vars_dir, set_bot_start_time
 from main_app.langs._translations import Translations
 
@@ -26,6 +27,7 @@ from main_app.core_fdsb.server_FDScript.fgs_service import (
     schedule_on_flet_loop, set_fgs_state,
     start_background_mode, stop_background_mode,
     update_android_status_notification, is_fgs_running,
+    set_run_limit_handler, run_limit_expired, enforce_run_limit,
 )
 
 def get_language() -> str:
@@ -63,6 +65,17 @@ async def _inactivity_watchdog(bot) -> None:
 
     while not bot.is_closed():
         await asyncio.sleep(15)
+        
+        if run_limit_expired():
+            print("[Bot] run-time limit reached - stopping the bot")
+            schedule_on_flet_loop(enforce_run_limit())
+            await asyncio.sleep(10)
+            if not bot.is_closed():
+                try:
+                    await bot.close()
+                except Exception as e:
+                    print(f"[Bot] run-limit shutdown failed: {e}")
+            return
 
         enabled, minutes = _get_inactivity_config()
         if not enabled or minutes <= 0:
@@ -81,25 +94,7 @@ async def _inactivity_watchdog(bot) -> None:
             print(f"[Bot] inactivity shutdown failed: {e}")
         return
 
-EVENT_PREFIXES: set[str] = {
-    '$onJoined',
-    '$onLeave',
-    '$onInteraction',
-    '$onVoiceJoined',
-    '$onVoiceLeave',
-    '$alwaysReply',
-    '$awaitedCommand',
-    '$awaitedCommandError',
-    '$messageContains',
-    '$messageContainsAll',
-    '$onBotOnline',
-    '$onBotMessage',
-    '$onBoostServer',
-    '$onBanAdd',
-    '$onBanRemove',
-    '$task',
-    '$onReaction',
-}
+EVENT_PREFIXES: set[str] = EVENT_COMMANDS
 
 _BOOST_MESSAGE_TYPES = {
     discord.MessageType.premium_guild_subscription,
@@ -477,7 +472,22 @@ def _make_bot(bot_dir: str, bot_image: str = ''):
             await handle_event(payload, bot, prefix_manager._bot_events_dir)
         except Exception as e:
             print(f"[Bot] Error executing $onReaction event: {e}")
-            
+        await _run_reaction_change(payload)
+
+    @bot.event
+    async def on_raw_reaction_remove(payload: discord.RawReactionActionEvent):
+        if bot.user and payload.user_id == bot.user.id:
+            return
+        _touch_activity()
+        await _run_reaction_change(payload)
+
+    async def _run_reaction_change(payload: discord.RawReactionActionEvent):
+        try:
+            from main_app.core_fdsb.event_FDScripts.onReactionChange import handle_event
+            await handle_event(payload, bot, prefix_manager._bot_events_dir)
+        except Exception as e:
+            print(f"[Bot] Error executing reaction add/remove event: {e}")
+
     @bot.event
     async def on_message(message):
         if not message.author.bot:
@@ -616,3 +626,5 @@ def stop_bot() -> None:
     _notify_state_change(False)
     send_flet_notification(_t('server_status_stopped'))
     schedule_on_flet_loop(stop_background_mode())
+
+set_run_limit_handler(stop_bot)
